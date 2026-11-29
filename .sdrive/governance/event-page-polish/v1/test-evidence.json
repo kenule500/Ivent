@@ -6,17 +6,17 @@
   "exitCode": 0,
   "timedOut": false,
   "signal": null,
-  "commit": "ccfa961a350f513084011e381ee1456f23d545e3",
+  "commit": "88d299a560b7d57604ebb8865953a4d8b8df94d9",
   "branch": "feature/BP-005",
-  "startedAt": "2026-11-29T12:04:35.566Z",
-  "finishedAt": "2026-11-29T12:07:40.434Z",
-  "durationMs": 184833,
-  "outputHash": "sha256:c3db341129c370e6717d190ba96e6a57b2386b531a073d1a4bdcb7f159939434",
+  "startedAt": "2026-11-29T23:35:43.958Z",
+  "finishedAt": "2026-11-29T23:37:35.584Z",
+  "durationMs": 111482,
+  "outputHash": "sha256:43262d2236a1ecd2cbd8e81760e2fd1aa0dd4a5ec52ada2754aa9b9538bb0740",
   "summary": {
-    "passed": 223,
+    "passed": 260,
     "failed": 0,
     "skipped": 0,
-    "total": 223
+    "total": 260
   },
   "testIds": [],
   "acIds": [
@@ -55,6 +55,6 @@
     "AC-033",
     "AC-034"
   ],
-  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/suite-vitest.json\nTests: 0 failed, 223 passed, 223 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 AC-024 AC-025 AC-026 AC-027 AC-028 AC-029 AC-030 AC-031 AC-032 AC-033 AC-034\n\n",
-  "recordedAt": "2026-11-29T12:07:49.827Z"
+  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/suite-vitest.json\nTests: 0 failed, 260 passed, 260 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017 AC-018 AC-019 AC-020 AC-021 AC-022 AC-023 AC-024 AC-025 AC-026 AC-027 AC-028 AC-029 AC-030 AC-031 AC-032 AC-033 AC-034\n\n",
+  "recordedAt": "2026-11-29T23:37:36.540Z"
 }

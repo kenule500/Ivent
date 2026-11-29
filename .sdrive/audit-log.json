@@ -709,6 +709,49 @@
       "event": "test_passed",
       "prevHash": "35d6096045f423adab6b3afc0955001d7fb94d86083fb8a75a0b2a97c57af4da",
       "hash": "d76d0556ea9059bdc987b36479ce3f853294bd03760b3d7bedeb4725b3471998"
+    },
+    {
+      "timestamp": "2026-11-29T23:32:50.249Z",
+      "actor": "Developer",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "total": 260,
+      "durationMs": 143589,
+      "event": "test_passed",
+      "prevHash": "d76d0556ea9059bdc987b36479ce3f853294bd03760b3d7bedeb4725b3471998",
+      "hash": "7f3b0cc2167953abea3b6954782fef5224db7a0144d1b084728f3107e5a9f93f"
+    },
+    {
+      "timestamp": "2026-11-29T23:37:36.638Z",
+      "actor": "Developer",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "total": 260,
+      "durationMs": 111482,
+      "event": "test_passed",
+      "prevHash": "7f3b0cc2167953abea3b6954782fef5224db7a0144d1b084728f3107e5a9f93f",
+      "hash": "96b674390982d4f19f94aa7af6b7d839e70162aec06f2a32e434aa427d8ba8db"
+    },
+    {
+      "timestamp": "2026-11-29T23:45:34.072Z",
+      "actor": "Developer",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "96b674390982d4f19f94aa7af6b7d839e70162aec06f2a32e434aa427d8ba8db",
+      "hash": "b905be4c6d79e246253415391cbbf1ada74e4ec1cb1b2dbf5b707f9b9454d48d"
+    },
+    {
+      "timestamp": "2026-11-29T23:49:25.694Z",
+      "actor": "Developer",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "b905be4c6d79e246253415391cbbf1ada74e4ec1cb1b2dbf5b707f9b9454d48d",
+      "hash": "13daf8ae732fbda15830ac9cd7ad8e17c7f074f5d0a5632b3d9ae701ee1dec6b"
     }
   ]
 }

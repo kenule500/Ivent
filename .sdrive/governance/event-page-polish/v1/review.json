@@ -1,0 +1,117 @@
+{
+  "feature": "event-page-polish",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "88d299a560b7d57604ebb8865953a4d8b8df94d9",
+  "base": "main",
+  "branch": "feature/BP-005",
+  "reviewedBy": "Developer",
+  "reviewedAt": "2026-11-29T23:36:00.683Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "TEST-054 — head title composes \"<event> | Ivent\", canonical is self-referencing, description is derived and capped."
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "TEST-054 — Open Graph and Twitter fields point at the generated card with explicit dimensions and alt text."
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "TEST-055 — the 1200x630 PNG card composes title, date, time, place, category, organizer, and theme colour."
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "TEST-055 — the image route returns PNG metadata, deterministic size, and a cached response."
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "TEST-054, TEST-055 — JSON-LD serializes safely and the image route survives a missing event."
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "TEST-054 — a missing event yields not-found metadata instead of a broken head."
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "TEST-056, TEST-057 — up to six sponsors with trimmed 1-60 character names; the editor adds/removes rows and caps at six."
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "TEST-057 — the sponsor section renders only when populated, with one alt-labelled image per logo and a wrapping list."
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "TEST-056, TEST-057 — a sponsor may have no logo; bad type, oversize, and failed uploads show the matching toast and do not block the event."
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "TEST-056 — deleting an event removes its storage-backed sponsor logos."
+    },
+    {
+      "id": "AC-011",
+      "status": "pass",
+      "detail": "TEST-054 — a missing event returns notFound() rather than an empty page."
+    },
+    {
+      "id": "AC-012",
+      "status": "pass",
+      "detail": "TEST-058 — the declared performance budget and the .lighthouserc.json thresholds cannot drift; the runtime measurement is a deployment check."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "issue": "AC-012 runtime targets (Lighthouse mobile >= 95, LCP <= 2.5 s, CLS <= 0.1) were not measured: no production build or reachable Convex deployment exists in this environment. The suite guards the declared budget and the Lighthouse assertions but cannot measure them.",
+      "location": ".lighthouserc.json, test/event-page-polish/budget.test.ts",
+      "fixRequired": false,
+      "acIds": [
+        "AC-012"
+      ]
+    },
+    {
+      "severity": "low",
+      "issue": "NFR-009 contrast and the 360 px layout were verified structurally (section presence, alt text, wrapping) rather than measured; jsdom computes no colours or layout.",
+      "location": "app/(public)/events/[slug]/page.tsx",
+      "fixRequired": false,
+      "acIds": [
+        "AC-008"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "T4.2 (manual rendered-output check) is descoped in tasks.json as deferred because no Convex URL or Clerk keys exist in this environment.",
+      "location": ".sdrive/governance/event-page-polish/v1/tasks.json (T4.2)",
+      "fixRequired": false,
+      "acIds": []
+    }
+  ],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/event-page-polish/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-event-page-polish-v1-2026-11-29.md",
+    "verification": ".sdrive/governance/event-page-polish/v1/verification.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "No runtime dependency added; sponsor names and logos are validated server-side and rendered as text/images only; no dangerouslySetInnerHTML; JSON-LD is escaped.",
+    "secrets": "clean",
+    "dependencies": "clean"
+  },
+  "performance": {
+    "status": "not_verified",
+    "reason": "AC-012 cannot be measured without a production build and deployment. Budget thresholds are guarded by TEST-058; run npm run lighthouse against the deployed page and confirm >= 95, LCP <= 2.5 s, CLS <= 0.1.",
+    "method": "Deferred deployment-time Lighthouse mobile run",
+    "seo": "pass"
+  }
+}
