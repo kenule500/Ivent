@@ -552,6 +552,30 @@
       "event": "feature_archived",
       "prevHash": "127203b37b5f6bcce19a952f8373683db75194607fa453904f8df2ead825c44c",
       "hash": "34268b875756333c2248abb46bfa31a0e8029a01510b49620dd78a160d2622d5"
+    },
+    {
+      "timestamp": "2026-11-29T10:21:49.656Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "34268b875756333c2248abb46bfa31a0e8029a01510b49620dd78a160d2622d5",
+      "hash": "03c46f22b9ee9a341ba386b9c87c55f646803fcad7adeb881d01a8dee4e726fc"
+    },
+    {
+      "timestamp": "2026-11-29T10:29:25.013Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "03c46f22b9ee9a341ba386b9c87c55f646803fcad7adeb881d01a8dee4e726fc",
+      "hash": "f3bca4d3c788bb215cf5af95fcfa436ea87db91a743983abddcfa11a54dc0879"
     }
   ]
 }

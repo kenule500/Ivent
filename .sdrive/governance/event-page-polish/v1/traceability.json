@@ -1,0 +1,298 @@
+{
+  "feature": "event-page-polish",
+  "version": 1,
+  "rows": [
+    {
+      "requirementId": "FR-001",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-012"
+      ],
+      "taskIds": [
+        "T2.1",
+        "T2.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-002",
+      "acceptanceCriteriaIds": [
+        "AC-002"
+      ],
+      "taskIds": [
+        "T2.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-003",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-002"
+      ],
+      "taskIds": [
+        "T2.1"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-004",
+      "acceptanceCriteriaIds": [
+        "AC-006"
+      ],
+      "taskIds": [
+        "T2.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-005",
+      "acceptanceCriteriaIds": [
+        "AC-003",
+        "AC-004"
+      ],
+      "taskIds": [
+        "T2.3"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-006",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-006"
+      ],
+      "taskIds": [
+        "T1.3"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "FR-007",
+      "acceptanceCriteriaIds": [
+        "AC-007"
+      ],
+      "taskIds": [
+        "T1.1",
+        "T1.2"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "FR-008",
+      "acceptanceCriteriaIds": [
+        "AC-007",
+        "AC-009"
+      ],
+      "taskIds": [
+        "T3.1"
+      ],
+      "status": "not_started",
+      "planSection": "P2"
+    },
+    {
+      "requirementId": "FR-009",
+      "acceptanceCriteriaIds": [
+        "AC-007",
+        "AC-008"
+      ],
+      "taskIds": [
+        "T1.3",
+        "T3.2"
+      ],
+      "status": "not_started",
+      "planSection": "P2"
+    },
+    {
+      "requirementId": "FR-010",
+      "acceptanceCriteriaIds": [
+        "AC-010"
+      ],
+      "taskIds": [
+        "T1.4"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "FR-011",
+      "acceptanceCriteriaIds": [
+        "AC-005"
+      ],
+      "taskIds": [
+        "T2.3",
+        "T2.4"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-012",
+      "acceptanceCriteriaIds": [
+        "AC-011"
+      ],
+      "taskIds": [
+        "T2.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "FR-013",
+      "acceptanceCriteriaIds": [
+        "AC-012"
+      ],
+      "taskIds": [
+        "T2.3"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-001",
+      "acceptanceCriteriaIds": [
+        "AC-007",
+        "AC-009"
+      ],
+      "taskIds": [
+        "T1.2"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "NFR-002",
+      "acceptanceCriteriaIds": [
+        "AC-009",
+        "AC-010"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T1.4"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "NFR-003",
+      "acceptanceCriteriaIds": [
+        "AC-009"
+      ],
+      "taskIds": [
+        "T1.2"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "NFR-004",
+      "acceptanceCriteriaIds": [
+        "AC-009"
+      ],
+      "taskIds": [
+        "T1.1",
+        "T1.2",
+        "T3.1"
+      ],
+      "status": "not_started",
+      "planSection": "P0"
+    },
+    {
+      "requirementId": "NFR-005",
+      "acceptanceCriteriaIds": [
+        "AC-006",
+        "AC-007"
+      ],
+      "taskIds": [
+        "T2.2",
+        "T3.1"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-006",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-006"
+      ],
+      "taskIds": [
+        "T2.1"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-007",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-002"
+      ],
+      "taskIds": [
+        "T2.1"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-008",
+      "acceptanceCriteriaIds": [
+        "AC-012"
+      ],
+      "taskIds": [
+        "T2.3",
+        "T4.1",
+        "T4.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-009",
+      "acceptanceCriteriaIds": [
+        "AC-008"
+      ],
+      "taskIds": [
+        "T3.1",
+        "T3.2",
+        "T4.2"
+      ],
+      "status": "not_started",
+      "planSection": "P2"
+    },
+    {
+      "requirementId": "NFR-010",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-005"
+      ],
+      "taskIds": [
+        "T2.1",
+        "T2.4",
+        "T4.3"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    },
+    {
+      "requirementId": "NFR-011",
+      "acceptanceCriteriaIds": [
+        "AC-004",
+        "AC-011"
+      ],
+      "taskIds": [
+        "T2.2",
+        "T4.2"
+      ],
+      "status": "not_started",
+      "planSection": "P1"
+    }
+  ]
+}

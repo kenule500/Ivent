@@ -1,0 +1,225 @@
+{
+  "feature": "event-page-polish",
+  "version": 1,
+  "phases": [
+    {
+      "phaseId": "P0",
+      "name": "Data and server data path",
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Add the sponsors array to the events schema",
+          "description": "Add v.optional(v.array(v.object({ name: v.string(), logo: v.optional(v.string()) }))) to the events table so existing rows stay valid and no migration is required.",
+          "linkedRequirements": [
+            "FR-007",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "Validate and persist sponsors on create",
+          "description": "Extend createEvent args and insert path with the sponsors array: trim names, reject more than six, reject empty names, and keep createEventRateLimit in force.",
+          "linkedRequirements": [
+            "FR-007",
+            "NFR-001",
+            "NFR-002",
+            "NFR-003",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007",
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Resolve sponsor logo URLs in the public event query",
+          "description": "Map each sponsor logo through the existing resolveImageUrl helper so getEventBySlug returns sponsorLogoUrl values next to coverImageUrl, tolerating storage ids, data URLs, and external URLs.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.4",
+          "title": "Delete sponsor logos with the event",
+          "description": "Extend the deleteEvent storage pass so storage-backed sponsor logos are deleted alongside the cover image; non-storage values are ignored.",
+          "linkedRequirements": [
+            "FR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P1",
+      "name": "Metadata and share image",
+      "dependencies": [
+        "P0"
+      ],
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "Add the site URL and SEO helper module",
+          "description": "Create lib/event-seo.ts with the absolute URL resolver (SITE_URL with localhost fallback), the metadata builder, the JSON-LD builder with < escaping, and the place/category/date field pickers used by the image route. Add metadataBase and a %s | Ivent title template to app/layout.tsx.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-003",
+            "NFR-006",
+            "NFR-007",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Add the event segment layout with metadata and JSON-LD",
+          "description": "Create app/(public)/events/[slug]/layout.tsx as a server component: read params, fetch the event with convex/nextjs fetchQuery against getEventBySlug inside a bounded try/catch, emit generateMetadata (title, description, canonical, robots, Open Graph, Twitter) and inject exactly one application/ld+json script, falling back to site defaults on failure.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-002",
+            "FR-004",
+            "FR-012",
+            "NFR-005",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-006",
+            "AC-011"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.3",
+          "title": "Generate the per-event Open Graph image",
+          "description": "Create app/(public)/events/[slug]/opengraph-image.tsx returning a 1200x630 PNG from next/og ImageResponse: theme-colour background, cover image when present, title with bounded lines and ellipsis, date and time, city or venue with Online event fallback, category, organizer name, and an alt export. Declare revalidate of one hour.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-011",
+            "FR-013",
+            "NFR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003",
+            "AC-004",
+            "AC-012"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.4",
+          "title": "Return not-found metadata and a 404 image",
+          "description": "When the slug matches no event, have the layout emit noindex metadata for a not-found page and have the image route return a 404 response without leaking another event's data.",
+          "linkedRequirements": [
+            "FR-011",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Sponsor editor and page",
+      "dependencies": [
+        "P0"
+      ],
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Build the sponsor editor in the create-event form",
+          "description": "Create app/(main)/create-event/_components/sponsor-editor.tsx and wire it into the form: zero to six rows, name input, logo upload through api.events.generateUploadUrl with size and type checks, thumbnail preview, remove control, add disabled at six, Zod rules mirroring the server, and per-row error display.",
+          "linkedRequirements": [
+            "FR-008",
+            "NFR-004",
+            "NFR-005",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007",
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Render the sponsor section on the event page",
+          "description": "Add a sponsor block after the description: renders only when the resolved sponsor list is non-empty, one logo per sponsor with the sponsor name as alt, SmartImage for fallback handling, wrapping at 360px without horizontal scroll, and no empty container when absent.",
+          "linkedRequirements": [
+            "FR-009",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007",
+            "AC-008"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Verification",
+      "dependencies": [
+        "P1",
+        "P2"
+      ],
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Run formatter, linter, and typechecker",
+          "description": "Run the project formatter, npm run lint, and tsc --noEmit; fix only issues introduced by this feature.",
+          "linkedRequirements": [
+            "NFR-008"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Check the rendered outputs manually",
+          "description": "Fetch the page HTML and confirm title, description, canonical, Open Graph, Twitter, and one JSON-LD block; fetch the image route and confirm 1200x630; render at 360px with and without sponsors; load the page with JavaScript disabled.",
+          "linkedRequirements": [
+            "NFR-008",
+            "NFR-009",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-008",
+            "AC-011",
+            "AC-012"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Validate governance artifacts",
+          "description": "Run node .sdrive/scripts/validate-governance.js and sdrive verify, then update traceability and workflow-state.",
+          "linkedRequirements": [
+            "NFR-010"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}

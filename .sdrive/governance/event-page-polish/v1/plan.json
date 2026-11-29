@@ -1,0 +1,315 @@
+{
+  "feature": "event-page-polish",
+  "version": 1,
+  "architecture": {
+    "approach": "The public event page stays a client component. A new server layout for the same segment owns per-event metadata and the schema.org Event JSON-LD, reading the event through the existing public getEventBySlug query with Convex's Next server client. A colocated opengraph-image route renders a 1200x630 image with next/og ImageResponse from the same public query and revalidates hourly. Title, description, canonical, and image URL logic lives in one pure helper module so the layout and the image route agree. Sponsor logos are an optional embedded array on events, validated by Convex validators and Zod, uploaded through the existing generateUploadUrl mutation, rendered with the existing SmartImage wrapper, and cleaned up by the existing deleteEvent storage pass.",
+    "components": [
+      {
+        "name": "app/(public)/events/[slug]/layout.tsx",
+        "action": "create",
+        "description": "Server segment layout: generateMetadata (title, description, canonical, robots, Open Graph, Twitter) and the JSON-LD script."
+      },
+      {
+        "name": "app/(public)/events/[slug]/opengraph-image.tsx",
+        "action": "create",
+        "description": "ImageResponse route: 1200x630 PNG from event data, alt export, one-hour revalidation, 404 for unknown slugs."
+      },
+      {
+        "name": "lib/event-seo.ts",
+        "action": "create",
+        "description": "Pure helpers: absolute site URL resolution, metadata object, JSON-LD object, and image-field picking (title, date, place, category)."
+      },
+      {
+        "name": "app/layout.tsx",
+        "action": "modify",
+        "description": "metadataBase plus a %s | Ivent title template so event titles compose with the site title."
+      },
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Optional sponsors array on events (max six, name plus storage-id logo)."
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "createEvent accepts and validates sponsors; getEventBySlug resolves each logo through resolveImageUrl; deleteEvent deletes sponsor logos with the cover."
+      },
+      {
+        "name": "app/(main)/create-event/page.tsx",
+        "action": "modify",
+        "description": "Wires the sponsor editor into the form schema, defaults, submit payload, and layout."
+      },
+      {
+        "name": "app/(main)/create-event/_components/sponsor-editor.tsx",
+        "action": "create",
+        "description": "Client editor: up to six rows, name input, logo upload with preview, per-row errors, add/remove controls."
+      },
+      {
+        "name": "app/(public)/events/[slug]/page.tsx",
+        "action": "modify",
+        "description": "Renders the sponsor section after the description, only when sponsors exist, with SmartImage logos and alt text."
+      },
+      {
+        "name": "components/SmartImage.tsx",
+        "action": "reuse",
+        "description": "Existing client image wrapper with error fallback and base64 handling; used for sponsor logos."
+      },
+      {
+        "name": "components/ui/card.tsx",
+        "action": "reuse",
+        "description": "Existing card surface and theme-colour treatment for the sponsor section."
+      },
+      {
+        "name": "components/ui/input.tsx",
+        "action": "reuse",
+        "description": "Existing input primitive for sponsor names and file selection."
+      },
+      {
+        "name": "components/ui/button.tsx",
+        "action": "reuse",
+        "description": "Existing button primitive for add, remove, and upload controls."
+      },
+      {
+        "name": "components/ui/label.tsx",
+        "action": "reuse",
+        "description": "Existing label primitive for accessible sponsor fields."
+      },
+      {
+        "name": "hooks/useConvexQuery.ts",
+        "action": "reuse",
+        "description": "Existing query hook; the client page keeps using it unchanged."
+      },
+      {
+        "name": "lib/data.ts",
+        "action": "reuse",
+        "description": "Category labels for the generated image and structured data."
+      },
+      {
+        "name": "convex/helpers.ts",
+        "action": "reuse",
+        "description": "Existing secureQuery/secureMutation wrappers and rate-limit hooks."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008",
+      "NFR-009",
+      "NFR-010",
+      "NFR-011"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "events",
+        "action": "update",
+        "fields": [
+          {
+            "name": "sponsors",
+            "type": "array<{ name: string, logo?: string }>",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "coverImage",
+            "type": "string",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "themeColor",
+            "type": "string",
+            "nullable": true,
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "users",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "name",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "freeEventsCreated",
+            "type": "number",
+            "nullable": true,
+            "action": "no_change"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "Organizer submits the create-event form with zero to six sponsors; createEvent validates count, name length, and logo ids, then inserts the event with the array. Public reads (page, metadata, image route) resolve each logo storage id to a URL with resolveImageUrl, so the client page and the server metadata describe the same event. deleteEvent deletes storage-backed sponsor logos alongside the cover image."
+  },
+  "apiContracts": [
+    {
+      "method": "GET",
+      "path": "/events/[slug]",
+      "action": "modify",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-002",
+        "FR-004",
+        "FR-011",
+        "FR-012"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/events/[slug]/opengraph-image",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-005",
+        "FR-011",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/events.createEvent",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007",
+        "FR-008",
+        "NFR-001",
+        "NFR-002",
+        "NFR-003",
+        "NFR-004"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/events.deleteEvent",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-010",
+        "NFR-002"
+      ]
+    }
+  ],
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "description": "createEvent and generateUploadUrl remain secureMutation calls; no public action can attach a logo. The sponsor array is only accepted on creation, which already requires a Clerk identity."
+    },
+    {
+      "requirementId": "NFR-002",
+      "description": "deleteEvent keeps its organizerId check and deletes only the event's own logos; no new mutation accepts a sponsor without owning the event."
+    },
+    {
+      "requirementId": "NFR-003",
+      "description": "The existing createEventRateLimit stays on createEvent; logo upload-URL minting goes through the same authenticated mutation family."
+    },
+    {
+      "requirementId": "NFR-004",
+      "description": "Convex validators cap the array at six, trim names to 1-60 characters, and accept only string logo references; Zod mirrors the limits in the form."
+    },
+    {
+      "requirementId": "NFR-005",
+      "description": "Sponsor names render as text nodes; the JSON-LD helper serialises with < escaped; no dangerouslySetInnerHTML is added."
+    },
+    {
+      "requirementId": "NFR-006",
+      "description": "SITE_URL is read in server code only and never serialised into the page beyond absolute public URLs."
+    },
+    {
+      "requirementId": "NFR-007",
+      "description": "The helper builds absolute URLs from SITE_URL, which is HTTPS in production; the localhost fallback is development-only."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-008",
+      "strategy": "Metadata and image generation are server-only, so the route's client bundle is unchanged. The image route declares a one-hour revalidate so a warm crawler hit does not query Convex. No new client component is added to the event page."
+    },
+    {
+      "requirementId": "NFR-011",
+      "strategy": "Metadata generation is wrapped in a bounded try/catch with a site-default fallback; the image route returns 404 for a missing event rather than throwing, so a data failure never fails the page render."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "next/og",
+      "type": "library",
+      "action": "no_change",
+      "notes": "ImageResponse ships with Next.js 16; no install."
+    },
+    {
+      "name": "convex/nextjs",
+      "type": "library",
+      "action": "no_change",
+      "notes": "fetchQuery server client inside the installed convex package; first use in this app."
+    },
+    {
+      "name": "convex",
+      "type": "library",
+      "action": "no_change",
+      "notes": "v1.41 already installed."
+    },
+    {
+      "name": "zod",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Already used by the create-event form."
+    },
+    {
+      "name": "next",
+      "type": "library",
+      "action": "no_change",
+      "notes": "v16 provides metadata, ImageResponse, and next/image."
+    }
+  ],
+  "risks": [
+    {
+      "description": "Two reads per view: the server layout and the client page both query the event.",
+      "mitigation": "Read once on the server for metadata and let the client keep its existing hook; the query is indexed by slug and cheap. No preloaded payload is added."
+    },
+    {
+      "description": "A stale image or metadata after an event changes.",
+      "mitigation": "One-hour revalidation bounds staleness; when BP-009 adds editing, add an explicit revalidation call."
+    },
+    {
+      "description": "Sponsor logos orphaned in storage when a draft is abandoned.",
+      "mitigation": "Best-effort deletion on row removal and on deleteEvent; storage cost is bounded and visible."
+    },
+    {
+      "description": "Generated image throws on unusual content (emoji, long text).",
+      "mitigation": "Pure field picking with truncation and defaults; no external font fetch beyond what the runtime provides."
+    },
+    {
+      "description": "Metadata and page disagree on the canonical host.",
+      "mitigation": "Both call the same helper in lib/event-seo.ts, which is the only place SITE_URL is read."
+    }
+  ]
+}

@@ -1,0 +1,441 @@
+{
+  "feature": "event-page-polish",
+  "title": "Event Page Polish",
+  "version": 1,
+  "overview": {
+    "problemStatement": "An event page is shared into WhatsApp, X, and group chats, but the link carries no per-event identity: one site-wide title, no metadata on the client-rendered event route, and no Open Graph image. Every shared event looks like a generic Ivent card and every event indexes under the same title, and the page has nowhere to credit sponsors.",
+    "proposedSolution": "A server layout for the public event segment exports per-event metadata (title, description, canonical, robots, Open Graph and Twitter card) and a schema.org Event JSON-LD block; an opengraph-image route generates a 1200x630 image from event data; and events gain an optional sponsors array, editable in the create-event form, rendered on the page and cleaned up on deletion.",
+    "targetAudience": "Organizers who share event links, attendees who receive them, search and social crawlers, and sponsors who are credited on the page.",
+    "assumptions": [
+      "SITE_URL is set in production; the codebase already uses it with a localhost fallback.",
+      "The Next.js server can reach the Convex deployment at request time using NEXT_PUBLIC_CONVEX_URL.",
+      "convex/nextjs fetchQuery is available in the installed Convex 1.41 package; it is not imported yet and is verified during implementation.",
+      "No design reference exists; the sponsor section follows the existing card and theme-colour treatment.",
+      "No skills exist under .sdrive/skills and none was approved, so the plan relies on repository context plus the cited Next.js and Convex documentation.",
+      "node_modules is absent in this checkout, so the bundled Next.js guides could not be read; API shapes come from the published v16.4.6 docs."
+    ],
+    "outOfScope": [
+      "Editing metadata or sponsors after publication (BP-009).",
+      "Sponsor marketplace, accounts, payments, or analytics.",
+      "Custom domains and organizer profiles (BP-006, BP-012).",
+      "Sitemap, broader robots policy, or SEO for explore pages.",
+      "Manual Open Graph image uploads or per-event brand kits.",
+      "Localisation of metadata copy (BP-014)."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Share an event that looks like an event",
+      "role": "organizer",
+      "want": "the link I share to preview with my event's title, date, and image",
+      "benefit": "people trust it enough to click",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-002",
+          "text": "Given a published event page URL, fetching it returns Open Graph og:title, og:description, og:url, og:type of website, a Twitter summary_large_image card, and an og:image that is that event's generated image with width 1200 and height 630."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given the generated image request for an event, the image contains the event title, its start date and time, its city or venue, its category, and the organizer name, drawn on the event theme colour (or the default), and the cover image when one exists."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Be found and read correctly by search engines",
+      "role": "organizer",
+      "want": "search results and crawlers to read my event's own name, date, and place",
+      "benefit": "discovery does not route every event through one title",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given a published event, the served HTML has a title of <event title> | Ivent, a meta description derived from the event description capped near 160 characters, and a self-referencing absolute canonical URL for that event."
+        },
+        {
+          "id": "AC-006",
+          "text": "Given the served HTML, a single application/ld+json block describes the event as a schema.org Event with name, startDate, endDate, eventStatus, location (place or virtual), and organizer; the block parses as valid JSON."
+        },
+        {
+          "id": "AC-005",
+          "text": "Given a slug that matches no event, the route responds with a not-found status and noindex metadata, the image route responds 404, and no other event's title, image, or location appears in either response."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Credit sponsors while creating the event",
+      "role": "organizer",
+      "want": "to add sponsor names and logos in the create-event form",
+      "benefit": "the page I publish already credits them",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-007",
+          "text": "Given the create-event form, the organizer can add and remove up to six sponsors, each with a required name and an optional uploaded logo; saved sponsors appear on the published event page with the sponsor name as the image alt text."
+        },
+        {
+          "id": "AC-009",
+          "text": "Given a logo upload that fails, exceeds 2 MB, or is not PNG, JPEG, or WebP, the form shows an error for that sponsor, keeps every other field, and still allows the event to be created without that logo."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "See sponsors on the page",
+      "role": "attendee",
+      "want": "to see who sponsored the event",
+      "benefit": "the page shifts less and looks intentional",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-008",
+          "text": "Given an event with no sponsors, the page renders no sponsor section, heading, or empty gap; given an event with sponsors, the section appears after the description with one logo per sponsor and no horizontal scroll at 360px wide."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given an event with sponsor logos is deleted, those logos are removed from Convex storage along with the cover image, and no orphaned file remains referenced."
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Never ship a wrong or broken preview",
+      "role": "visitor or crawler",
+      "want": "missing or extreme event data handled explicitly",
+      "benefit": "a stale or misleading card is never cached",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-004",
+          "text": "Given an event with a very long title, a missing city, no cover image, no theme colour, or no organizer name, the metadata and the generated image still render within their bounds with a deliberate fallback rather than overflow, blank fields, or a thrown error."
+        },
+        {
+          "id": "AC-011",
+          "text": "Given the metadata data fetch fails or exceeds its bound, the page still renders through its existing client path and metadata falls back to the site defaults instead of failing the request."
+        }
+      ]
+    },
+    {
+      "id": "US-006",
+      "title": "Keep the event page as fast as it is today",
+      "role": "attendee on a slow connection",
+      "want": "the page to stay as fast as it was before the metadata work",
+      "benefit": "I do not pay for the organizer's share preview",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-012",
+          "text": "Given the metadata, structured data, and sponsor additions, the event route's first-load JavaScript does not grow beyond the existing 180 KB gzip budget, and the page still meets the recorded budget of Lighthouse mobile 95+, LCP 2.5 s, and CLS 0.1."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The public event segment MUST export metadata from a server component for that segment (a layout), because the page itself is a client component; the output MUST include title, description, canonical, robots, and metadataBase resolution.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The same metadata MUST include Open Graph and Twitter card fields whose image is the event's generated image route, with explicit width, height, and alt text.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "Canonical and image URLs MUST be absolute, derived server-side from SITE_URL, falling back to http://localhost:3000 outside production.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "The page MUST include exactly one application/ld+json script for schema.org Event, built from public event fields only.",
+      "linkedAcceptanceCriteria": [
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "An opengraph-image route for the segment MUST return a 1200 x 630 PNG generated with ImageResponse from next/og, composing title, start date and time, city or venue, category, organizer name, theme colour, and cover image when present.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "Server-side metadata and image generation MUST read the event through the existing public getEventBySlug query using a Convex server client; no authenticated query and no attendee data may be involved.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "The events table MUST gain an optional sponsors array of at most six { name, logo } objects, where logo is a Convex storage id; existing events without the field MUST keep working.",
+      "linkedAcceptanceCriteria": [
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "The create-event flow MUST offer a sponsor editor (add, remove, name, upload, preview), validated client-side with Zod and submitted with the event in one createEvent call.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "The event page MUST render a sponsor section only when sponsors exist, resolving each logo through the existing image resolver and rendering it with next/image and the sponsor name as alt text.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "deleteEvent MUST delete sponsor logos from storage using the same guarded cleanup applied to the cover image.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "An unknown slug MUST produce a not-found response with noindex; the image route MUST return 404 rather than a generic card.",
+      "linkedAcceptanceCriteria": [
+        "AC-005"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "Metadata generation MUST be bounded and MUST fall back to the site defaults on a data error or timeout, without changing the page's render path.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "The generated image MUST be cached with a revalidation window of one hour so repeat crawler hits do not re-query Convex on every request.",
+      "linkedAcceptanceCriteria": [
+        "AC-012"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "Security baseline CON-511 (authentication): event creation and upload-URL minting MUST remain behind secureMutation; there MUST be no unauthenticated path to attach a sponsor logo.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Security baseline CON-512 (authorization): only the event's organizer may set sponsors; server code MUST reject any other caller, and deleteEvent MUST keep its ownership check.",
+      "linkedAcceptanceCriteria": [
+        "AC-009",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Security baseline CON-514 (rate limiting): createEventRateLimit MUST remain in force on creation, and logo upload-URL minting MUST reuse the existing authenticated mutation or an equivalent token bucket.",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Security baseline CON-515 (input validation): Convex validators MUST enforce at most six sponsors, a trimmed name of 1 to 60 characters, and a logo value that is a storage id; the Zod schema MUST mirror these rules.",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Security baseline CON-517 (XSS): sponsor names and all event-derived text MUST render as text, dangerouslySetInnerHTML MUST NOT be introduced, and the JSON-LD serializer MUST escape < characters.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "Security baseline CON-519 (environment): SITE_URL MUST be read on the server only, and no credential or private field may appear in metadata, structured data, or the image.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "text": "Security baseline CON-520 (HTTPS): in production, canonical and image URLs MUST be absolute HTTPS URLs.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "text": "Performance: no client JavaScript may be added by this feature; a warm image request SHOULD complete within 500 ms at p95 and produce a PNG under 300 KB, and the event page MUST keep the recorded Lighthouse 95+, LCP 2.5 s, CLS 0.1 budget.",
+      "linkedAcceptanceCriteria": [
+        "AC-012"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "text": "Accessibility: the sponsor section MUST meet WCAG 2.1 AA contrast, give every logo a meaningful alt text, and remain usable at 360 px without horizontal scrolling.",
+      "linkedAcceptanceCriteria": [
+        "AC-008"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "text": "SEO correctness: every event page MUST serve exactly one canonical, self-referencing URL, and a not-found page MUST NOT be indexable or carry another event's identity.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-005"
+      ]
+    },
+    {
+      "id": "NFR-011",
+      "text": "Resilience: a metadata or image failure MUST degrade to site defaults or 404; it MUST NOT throw into the page render, and the page MUST remain readable without JavaScript metadata support.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-011"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "Slug matches no event.",
+      "expectedBehavior": "404 status, noindex, generic site metadata; image route 404; no other event data in the response."
+    },
+    {
+      "id": "EC-002",
+      "description": "Event deleted after a link was shared.",
+      "expectedBehavior": "Not-found behaviour applies; cached previews expire on the image revalidation window."
+    },
+    {
+      "id": "EC-003",
+      "description": "Title longer than the image can hold.",
+      "expectedBehavior": "Image truncates to a bounded line count with an ellipsis; the HTML title is not truncated."
+    },
+    {
+      "id": "EC-004",
+      "description": "No city, venue, or country.",
+      "expectedBehavior": "Fall back to Online event or the country, in that order, never an empty field."
+    },
+    {
+      "id": "EC-005",
+      "description": "No cover image.",
+      "expectedBehavior": "Theme colour with a category accent in the image; no broken image or empty frame on the page."
+    },
+    {
+      "id": "EC-006",
+      "description": "Invalid or missing themeColor.",
+      "expectedBehavior": "Fall back to #1e3a8a, the existing default."
+    },
+    {
+      "id": "EC-007",
+      "description": "Sponsor logo fails to load on the page.",
+      "expectedBehavior": "Logo omitted, sponsor name still renders; no broken-image icon and no layout gap."
+    },
+    {
+      "id": "EC-008",
+      "description": "Sponsor name contains HTML or script.",
+      "expectedBehavior": "Rendered as text; JSON-LD escapes it; nothing executes."
+    },
+    {
+      "id": "EC-009",
+      "description": "Organizer removes a sponsor before saving.",
+      "expectedBehavior": "Storage object deleted best-effort; a failure is logged, never blocks the save."
+    },
+    {
+      "id": "EC-010",
+      "description": "Convex unreachable during metadata generation.",
+      "expectedBehavior": "Site defaults within the bound; the client page still loads and shows its own error state."
+    },
+    {
+      "id": "EC-011",
+      "description": "Crawler requests the image repeatedly.",
+      "expectedBehavior": "Served from cache for the revalidation window; no Convex query per hit after the first."
+    },
+    {
+      "id": "EC-012",
+      "description": "Event with six sponsors.",
+      "expectedBehavior": "All six render, wrapping at narrow widths without overflow."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "next/og (ImageResponse)",
+      "type": "library",
+      "notes": "Ships with Next.js 16; no install."
+    },
+    {
+      "name": "convex/nextjs fetchQuery",
+      "type": "library",
+      "notes": "Server client inside the installed convex package; first use in this app."
+    },
+    {
+      "name": "convex/events.getEventBySlug",
+      "type": "internal",
+      "notes": "Public query; reused for metadata and image."
+    },
+    {
+      "name": "convex/events.generateUploadUrl",
+      "type": "internal",
+      "notes": "Authenticated upload URL for sponsor logos."
+    },
+    {
+      "name": "convex/events.resolveImageUrl",
+      "type": "internal",
+      "notes": "Resolves sponsor logos like the cover image."
+    },
+    {
+      "name": "convex createEventRateLimit",
+      "type": "internal",
+      "notes": "Existing token bucket on event creation."
+    },
+    {
+      "name": "app/(main)/create-event form",
+      "type": "internal",
+      "notes": "Extended with the sponsor editor."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "Image generation re-queries Convex on every crawler hit.",
+      "mitigation": "Revalidation window (FR-013), bounded query, 404 short-circuit."
+    },
+    {
+      "id": "RISK-002",
+      "description": "Two data reads per view: server metadata plus client page.",
+      "mitigation": "Public query is cheap and indexed by slug; cache the metadata read; no page preload."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Sponsor logos orphaned in storage when creation is abandoned.",
+      "mitigation": "Best-effort delete on removal and on deleteEvent; document the residue as acceptable."
+    },
+    {
+      "id": "RISK-004",
+      "description": "Metadata diverges from the client-rendered page as events change.",
+      "mitigation": "Both read the same public query; add an explicit revalidation call when BP-009 adds editing."
+    },
+    {
+      "id": "RISK-005",
+      "description": "Image route becomes an abuse vector.",
+      "mitigation": "Cache plus hosting-level limits; only stored event fields are rendered."
+    }
+  ]
+}
