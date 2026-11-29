@@ -115,6 +115,8 @@ export default function EventDetailPage() {
   const isEventFull = event.registrationCount >= event.capacity;
   const isEventPast = event.endDate < Date.now();
   const isOrganizer = currentUser?._id === event.organizerId;
+  // Events created before sponsors existed, and cached payloads, may omit it.
+  const sponsors = event.sponsors ?? [];
 
   return (
     <div
@@ -180,7 +182,7 @@ export default function EventDetailPage() {
             </Card>
 
             {/* Sponsors */}
-            {event.sponsors.length > 0 && (
+            {sponsors.length > 0 && (
               <Card
                 className={"pt-0"}
                 style={{
@@ -192,7 +194,7 @@ export default function EventDetailPage() {
                 <CardContent className="pt-6">
                   <h2 className="text-2xl font-bold mb-4">Sponsors</h2>
                   <ul className="flex flex-wrap items-center gap-x-8 gap-y-6">
-                    {event.sponsors.map((sponsor, index) => (
+                    {sponsors.map((sponsor, index) => (
                       <li
                         key={`${sponsor.name}-${index}`}
                         className="flex max-w-[160px] flex-col items-center gap-2 text-center"
