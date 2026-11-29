@@ -576,6 +576,28 @@
       "event": "gate_approved",
       "prevHash": "03c46f22b9ee9a341ba386b9c87c55f646803fcad7adeb881d01a8dee4e726fc",
       "hash": "f3bca4d3c788bb215cf5af95fcfa436ea87db91a743983abddcfa11a54dc0879"
+    },
+    {
+      "timestamp": "2026-11-29T11:07:52.861Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 2,
+      "event": "test_failed",
+      "prevHash": "f3bca4d3c788bb215cf5af95fcfa436ea87db91a743983abddcfa11a54dc0879",
+      "hash": "0b1d6b7435317058a3937f21da7a11efa078f7b2e9ee061e1de14f7a8e30b12e"
+    },
+    {
+      "timestamp": "2026-11-29T11:12:30.663Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 2,
+      "event": "test_failed",
+      "prevHash": "0b1d6b7435317058a3937f21da7a11efa078f7b2e9ee061e1de14f7a8e30b12e",
+      "hash": "f211437ad2d73e968b85180a5256cdfa6b2810bdeee8f0a3f025878bf0a46409"
     }
   ]
 }
