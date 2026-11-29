@@ -461,8 +461,8 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "backlog",
-          "currentStep": "planning",
+          "phase": "ongoing",
+          "currentStep": "implementation",
           "gates": {
             "specification": "approved",
             "planning": "approved",
@@ -493,6 +493,11 @@
               "actor": "kenule500",
               "previousValue": "pending",
               "timestamp": "2026-11-29T10:29:24.726Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "sdrive:apply",
+              "timestamp": "2026-11-29T10:33:18.458Z"
             }
           ]
         }
