@@ -1,16 +1,21 @@
 {
-  "feature": "accessibility-and-performance-hardening",
+  "feature": "event-page-polish",
   "version": "v1",
-  "recordedAt": "2026-11-08T10:57:44.574Z",
+  "recordedAt": "2026-11-29T10:31:02.210Z",
   "by": null,
   "steps": [
     {
-      "command": "/sdrive:propose accessibility-and-performance-hardening",
-      "kind": "slash",
-      "why": "The \"specification\" gate needs the artifact that command writes."
+      "command": "sdrive verify event-page-polish",
+      "kind": "cli",
+      "why": "Verify compares plan.json to the code before any gate reads it."
     },
     {
-      "command": "sdrive approve accessibility-and-performance-hardening specification",
+      "command": "sdrive test event-page-polish",
+      "kind": "cli",
+      "why": "The implementation gate needs a recorded passing run."
+    },
+    {
+      "command": "sdrive approve event-page-polish implementation",
       "kind": "human",
       "why": "Approving is a sign-off, so it stays with you."
     }
