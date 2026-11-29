@@ -85,7 +85,7 @@
             "AC-001",
             "AC-002"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.2",
@@ -104,7 +104,7 @@
             "AC-006",
             "AC-011"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.3",
@@ -121,7 +121,7 @@
             "AC-004",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.4",
@@ -134,7 +134,7 @@
           "linkedAcceptanceCriteria": [
             "AC-005"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     },
@@ -159,7 +159,7 @@
             "AC-007",
             "AC-009"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T3.2",
@@ -173,7 +173,7 @@
             "AC-007",
             "AC-008"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     },
@@ -192,7 +192,7 @@
           "linkedRequirements": [
             "NFR-008"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T4.2",
@@ -208,7 +208,12 @@
             "AC-011",
             "AC-012"
           ],
-          "completed": false
+          "completed": false,
+          "resolution": {
+            "kind": "deferred",
+            "reason": "No Convex deployment URL or Clerk keys exist in this environment, so the rendered HTML and image cannot be fetched; run this against a deployment before sign-off.",
+            "at": "2026-11-29T10:53:32.199Z"
+          }
         },
         {
           "id": "T4.3",
@@ -217,7 +222,7 @@
           "linkedRequirements": [
             "NFR-010"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     }

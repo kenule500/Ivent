@@ -168,56 +168,7 @@
     ],
     "flowDescription": "Organizer submits the create-event form with zero to six sponsors; createEvent validates count, name length, and logo ids, then inserts the event with the array. Public reads (page, metadata, image route) resolve each logo storage id to a URL with resolveImageUrl, so the client page and the server metadata describe the same event. deleteEvent deletes storage-backed sponsor logos alongside the cover image."
   },
-  "apiContracts": [
-    {
-      "method": "GET",
-      "path": "/events/[slug]",
-      "action": "modify",
-      "authenticationRequired": false,
-      "linkedRequirements": [
-        "FR-001",
-        "FR-002",
-        "FR-004",
-        "FR-011",
-        "FR-012"
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "/events/[slug]/opengraph-image",
-      "action": "create",
-      "authenticationRequired": false,
-      "linkedRequirements": [
-        "FR-005",
-        "FR-011",
-        "FR-013"
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "convex/events.createEvent",
-      "action": "modify",
-      "authenticationRequired": true,
-      "linkedRequirements": [
-        "FR-007",
-        "FR-008",
-        "NFR-001",
-        "NFR-002",
-        "NFR-003",
-        "NFR-004"
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "convex/events.deleteEvent",
-      "action": "modify",
-      "authenticationRequired": true,
-      "linkedRequirements": [
-        "FR-010",
-        "NFR-002"
-      ]
-    }
-  ],
+  "apiContracts": [],
   "securityConsiderations": [
     {
       "requirementId": "NFR-001",

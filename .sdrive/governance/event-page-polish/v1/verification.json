@@ -1,0 +1,293 @@
+{
+  "feature": "event-page-polish",
+  "status": "warn",
+  "checkedAt": "2026-11-29T10:52:53.432Z",
+  "summary": {
+    "matched": 30,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 10,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/layout.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/layout.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/opengraph-image.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/opengraph-image.tsx"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-seo.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "lib/event-seo.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/layout.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/layout.tsx"
+      },
+      {
+        "type": "component",
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/create-event/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/create-event/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/create-event/_components/sponsor-editor.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "app/(main)/create-event/_components/sponsor-editor.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/SmartImage.tsx",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/SmartImage.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ui/card.tsx",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/ui/card.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ui/input.tsx",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/ui/input.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ui/button.tsx",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/ui/button.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ui/label.tsx",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/ui/label.tsx"
+      },
+      {
+        "type": "component",
+        "name": "hooks/useConvexQuery.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "hooks/useConvexQuery.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/data.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "lib/data.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/helpers.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "convex/helpers.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "sponsors",
+        "fieldType": "array<{ name: string, logo?: string }>",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "slug",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "coverImage",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "themeColor",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "users",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "users",
+        "name": "name",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "users",
+        "name": "freeEventsCreated",
+        "fieldType": "number",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "next/og",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "convex/nextjs",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "convex",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "zod",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "next",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "app/(main)/create-event/_components/ai-event-creator.tsx",
+        "file": "app/(main)/create-event/_components/ai-event-creator.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/error.tsx",
+        "file": "app/(public)/events/[slug]/error.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/loading.tsx",
+        "file": "app/(public)/events/[slug]/loading.tsx"
+      },
+      {
+        "type": "component",
+        "name": "lib/admin-nav.ts",
+        "file": "lib/admin-nav.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/analytics-filters.ts",
+        "file": "lib/analytics-filters.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/csv.ts",
+        "file": "lib/csv.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/format.ts",
+        "file": "lib/format.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-slug.ts",
+        "file": "lib/location-slug.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-utils.ts",
+        "file": "lib/location-utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/utils.ts",
+        "file": "lib/utils.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}
