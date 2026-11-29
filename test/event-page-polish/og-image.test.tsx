@@ -109,7 +109,7 @@ async function renderCard(event: SeoEvent) {
   mocks.event = event as unknown as Record<string, unknown>;
   mocks.captured = null;
   await Image(route(event.slug));
-  return mocks.captured as Captured;
+  return mocks.captured as unknown as Captured;
 }
 
 beforeEach(() => {

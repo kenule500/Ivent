@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  event: null as Record<string, unknown> | null,
+  event: null as SeoEvent | null,
   failure: null as Error | null,
   calls: [] as string[],
 }));
