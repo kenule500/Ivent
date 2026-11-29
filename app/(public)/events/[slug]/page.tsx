@@ -179,6 +179,46 @@ export default function EventDetailPage() {
               </CardContent>
             </Card>
 
+            {/* Sponsors */}
+            {event.sponsors.length > 0 && (
+              <Card
+                className={"pt-0"}
+                style={{
+                  backgroundColor: event.themeColor
+                    ? darkenColor(event.themeColor, 0.04)
+                    : "#1e3a8a",
+                }}
+              >
+                <CardContent className="pt-6">
+                  <h2 className="text-2xl font-bold mb-4">Sponsors</h2>
+                  <ul className="flex flex-wrap items-center gap-x-8 gap-y-6">
+                    {event.sponsors.map((sponsor, index) => (
+                      <li
+                        key={`${sponsor.name}-${index}`}
+                        className="flex max-w-[160px] flex-col items-center gap-2 text-center"
+                      >
+                        {sponsor.logoUrl ? (
+                          // Plain <img>: deployment storage hosts are not in the
+                          // Next image allow-list (next.config.ts).
+                          <img
+                            src={sponsor.logoUrl}
+                            alt={`${sponsor.name} logo`}
+                            width={96}
+                            height={96}
+                            loading="lazy"
+                            className="h-16 w-auto max-w-[140px] object-contain"
+                          />
+                        ) : null}
+                        <span className="text-sm font-medium break-words">
+                          {sponsor.name}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+              </Card>
+            )}
+
             {/* Location Details */}
             <Card
               className={"pt-0"}
