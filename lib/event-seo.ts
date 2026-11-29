@@ -122,7 +122,8 @@ export function eventLocationLine(
   event: Pick<SeoEvent, "locationType" | "city" | "country">
 ): string {
   if (event.locationType === "online") return "Online event";
-  return [event.city, event.country].filter(Boolean).join(", ") || "Location to be announced";
+  if (!event.city) return "Location to be announced";
+  return [event.city, event.country].filter(Boolean).join(", ");
 }
 
 export function eventCategoryLabel(event: Pick<SeoEvent, "category">): string {
