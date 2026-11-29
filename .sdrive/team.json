@@ -3,6 +3,10 @@
     {
       "username": "kenule500",
       "role": "admin"
+    },
+    {
+      "username": "Developer",
+      "role": "admin"
     }
   ],
   "rules": {

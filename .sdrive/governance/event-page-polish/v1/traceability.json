@@ -13,7 +13,11 @@
         "T2.2"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054",
+        "TEST-058"
+      ]
     },
     {
       "requirementId": "FR-002",
@@ -24,7 +28,10 @@
         "T2.2"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "FR-003",
@@ -36,7 +43,10 @@
         "T2.1"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "FR-004",
@@ -47,7 +57,10 @@
         "T2.2"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "FR-005",
@@ -59,7 +72,10 @@
         "T2.3"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-055"
+      ]
     },
     {
       "requirementId": "FR-006",
@@ -71,7 +87,10 @@
         "T1.3"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "FR-007",
@@ -83,7 +102,11 @@
         "T1.2"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056",
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "FR-008",
@@ -95,7 +118,11 @@
         "T3.1"
       ],
       "status": "complete",
-      "planSection": "P2"
+      "planSection": "P2",
+      "testIds": [
+        "TEST-056",
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "FR-009",
@@ -108,7 +135,10 @@
         "T3.2"
       ],
       "status": "complete",
-      "planSection": "P2"
+      "planSection": "P2",
+      "testIds": [
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "FR-010",
@@ -119,7 +149,10 @@
         "T1.4"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056"
+      ]
     },
     {
       "requirementId": "FR-011",
@@ -131,7 +164,11 @@
         "T2.4"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054",
+        "TEST-055"
+      ]
     },
     {
       "requirementId": "FR-012",
@@ -142,7 +179,10 @@
         "T2.2"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "FR-013",
@@ -153,7 +193,10 @@
         "T2.3"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-058"
+      ]
     },
     {
       "requirementId": "NFR-001",
@@ -165,7 +208,11 @@
         "T1.2"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056",
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "NFR-002",
@@ -178,7 +225,10 @@
         "T1.4"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056"
+      ]
     },
     {
       "requirementId": "NFR-003",
@@ -189,7 +239,11 @@
         "T1.2"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056",
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "NFR-004",
@@ -202,7 +256,11 @@
         "T3.1"
       ],
       "status": "complete",
-      "planSection": "P0"
+      "planSection": "P0",
+      "testIds": [
+        "TEST-056",
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "NFR-005",
@@ -215,7 +273,11 @@
         "T3.1"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054",
+        "TEST-056"
+      ]
     },
     {
       "requirementId": "NFR-006",
@@ -227,7 +289,10 @@
         "T2.1"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "NFR-007",
@@ -239,7 +304,10 @@
         "T2.1"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054"
+      ]
     },
     {
       "requirementId": "NFR-008",
@@ -251,8 +319,11 @@
         "T4.1",
         "T4.2"
       ],
-      "status": "in_progress",
-      "planSection": "P1"
+      "status": "complete",
+      "planSection": "P1",
+      "testIds": [
+        "TEST-058"
+      ]
     },
     {
       "requirementId": "NFR-009",
@@ -264,8 +335,11 @@
         "T3.2",
         "T4.2"
       ],
-      "status": "in_progress",
-      "planSection": "P2"
+      "status": "complete",
+      "planSection": "P2",
+      "testIds": [
+        "TEST-057"
+      ]
     },
     {
       "requirementId": "NFR-010",
@@ -279,7 +353,11 @@
         "T4.3"
       ],
       "status": "complete",
-      "planSection": "P1"
+      "planSection": "P1",
+      "testIds": [
+        "TEST-054",
+        "TEST-055"
+      ]
     },
     {
       "requirementId": "NFR-011",
@@ -291,8 +369,12 @@
         "T2.2",
         "T4.2"
       ],
-      "status": "in_progress",
-      "planSection": "P1"
+      "status": "complete",
+      "planSection": "P1",
+      "testIds": [
+        "TEST-055",
+        "TEST-054"
+      ]
     }
   ]
 }
