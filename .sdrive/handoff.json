@@ -1,21 +1,16 @@
 {
   "feature": "event-page-polish",
   "version": "v1",
-  "recordedAt": "2026-11-29T11:13:13.166Z",
+  "recordedAt": "2026-11-29T12:16:14.458Z",
   "by": null,
   "steps": [
     {
-      "command": "sdrive verify event-page-polish",
-      "kind": "cli",
-      "why": "Verify compares plan.json to the code before any gate reads it."
-    },
-    {
       "command": "sdrive test event-page-polish",
       "kind": "cli",
-      "why": "The implementation gate needs a recorded passing run."
+      "why": "Review needs passing test evidence; run the tests first."
     },
     {
-      "command": "sdrive approve event-page-polish implementation",
+      "command": "sdrive approve event-page-polish review",
       "kind": "human",
       "why": "Approving is a sign-off, so it stays with you."
     }

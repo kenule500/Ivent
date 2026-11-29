@@ -598,6 +598,62 @@
       "event": "test_failed",
       "prevHash": "0b1d6b7435317058a3937f21da7a11efa078f7b2e9ee061e1de14f7a8e30b12e",
       "hash": "f211437ad2d73e968b85180a5256cdfa6b2810bdeee8f0a3f025878bf0a46409"
+    },
+    {
+      "timestamp": "2026-11-29T11:33:44.159Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 1,
+      "event": "test_failed",
+      "prevHash": "f211437ad2d73e968b85180a5256cdfa6b2810bdeee8f0a3f025878bf0a46409",
+      "hash": "68f20b89283b600aa22fcc61c8f7b2854c5f2ad3147ecd1f9d65c70026bfd1a4"
+    },
+    {
+      "timestamp": "2026-11-29T11:46:38.083Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "exitCode": 0,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "68f20b89283b600aa22fcc61c8f7b2854c5f2ad3147ecd1f9d65c70026bfd1a4",
+      "hash": "cc444308ef8538e0a7202fee0c586fa46964ff3a9b65e12e542e29e403cb38af"
+    },
+    {
+      "timestamp": "2026-11-29T11:51:04.854Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "exitCode": 0,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "cc444308ef8538e0a7202fee0c586fa46964ff3a9b65e12e542e29e403cb38af",
+      "hash": "6b64dd1866a28d608a164388e80f0bdf543afe35c4555f1d60344d39bd600cf6"
+    },
+    {
+      "timestamp": "2026-11-29T12:07:49.962Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "total": 223,
+      "durationMs": 184833,
+      "event": "test_passed",
+      "prevHash": "6b64dd1866a28d608a164388e80f0bdf543afe35c4555f1d60344d39bd600cf6",
+      "hash": "5293896d95b8f6b730696effbedcc39d41d818284f3bef09fc931c5128f695b3"
+    },
+    {
+      "timestamp": "2026-11-29T12:14:10.028Z",
+      "actor": "kenule500",
+      "feature": "event-page-polish",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "5293896d95b8f6b730696effbedcc39d41d818284f3bef09fc931c5128f695b3",
+      "hash": "03df1da04d8c6d56b3ca8f998e2fd9b0705c5ce03b490ebc3af44a083baf961d"
     }
   ]
 }

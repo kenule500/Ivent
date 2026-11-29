@@ -466,7 +466,7 @@
           "gates": {
             "specification": "approved",
             "planning": "approved",
-            "implementation": "pending",
+            "implementation": "approved",
             "review": "pending"
           },
           "history": [
@@ -503,6 +503,13 @@
               "event": "implementation_complete",
               "by": "sdrive:apply",
               "timestamp": "2026-11-29T10:54:11.502Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "kenule500",
+              "actor": "kenule500",
+              "previousValue": "pending",
+              "timestamp": "2026-11-29T12:14:09.506Z"
             }
           ]
         }
