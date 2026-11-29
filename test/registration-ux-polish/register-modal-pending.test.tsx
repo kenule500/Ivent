@@ -53,8 +53,15 @@ const event = {
 describe("AC-002: the dialog cannot be double-submitted", () => {
   test("AC-002: submitting shows progress and disables the control until it settles", async () => {
     const user = userEvent.setup();
+    // The mutation stays in flight until this test settles it. A timed promise
+    // made the pending window a race: under parallel workers the 100ms timer
+    // expired before the assertion polled, so the dialog had already advanced.
+    let settleRegister: (value: unknown) => void = () => {};
     mocks.register.mockImplementation(
-      () => new Promise((resolve) => setTimeout(() => resolve({ ok: true }), 100))
+      () =>
+        new Promise((resolve) => {
+          settleRegister = resolve;
+        })
     );
 
     render(
@@ -72,6 +79,9 @@ describe("AC-002: the dialog cannot be double-submitted", () => {
     await user.click(pending);
 
     expect(mocks.register).toHaveBeenCalledTimes(1);
+
+    settleRegister({ ok: true });
+    await screen.findByRole("button", { name: /view my ticket/i });
   });
 });
 
