@@ -7,10 +7,15 @@ import { dark } from '@clerk/themes';
 import { Toaster } from "@/components/ui/sonner";
 import AdminAwareLayout from "@/components/AdminAwareLayout";
 import { LiveRegionProvider } from "@/components/a11y/live-region";
+import { SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/event-seo";
 
 export const metadata: Metadata = {
-  title: "Ivent",
-  description: "Discover and create amazing events",
+  metadataBase: new URL(siteUrl()),
+  title: {
+    default: SITE_NAME,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
 };
 
 export default function RootLayout({
