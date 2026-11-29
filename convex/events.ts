@@ -52,6 +52,14 @@ export const createEvent = secureMutation({
     ticketPrice: v.optional(v.number()),
     coverImage: v.optional(v.string()),
     themeColor: v.optional(v.string()),
+    sponsors: v.optional(
+      v.array(
+        v.object({
+          name: v.string(),
+          logo: v.optional(v.string()),
+        })
+      )
+    ),
     hasPro: v.optional(v.boolean()),
   },
   rateLimitName: "createEventRateLimit",
@@ -73,16 +81,32 @@ export const createEvent = secureMutation({
 
     const themeColor = hasPro ? (args.themeColor ?? defaultColor) : defaultColor;
 
+    const sponsorList = (args.sponsors ?? []).map((sponsor) => ({
+      name: sponsor.name.trim(),
+      logo: sponsor.logo || undefined,
+    }));
+
+    if (sponsorList.length > 6) {
+      throw new Error("An event can list at most 6 sponsors.");
+    }
+
+    if (sponsorList.some((sponsor) => sponsor.name.length === 0 || sponsor.name.length > 60)) {
+      throw new Error("Each sponsor needs a name between 1 and 60 characters.");
+    }
+
+    const sponsors = sponsorList.length > 0 ? sponsorList : undefined;
+
     const slug = args.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
-    const { hasPro: _, themeColor: __, ...dbArgs } = args;
+    const { hasPro: _, themeColor: __, sponsors: ___, ...dbArgs } = args;
 
     const eventId = await ctx.db.insert("events", {
       ...dbArgs,
       themeColor,
+      sponsors,
       slug: `${slug}-${Date.now()}`,
       organizerId: ctx.user._id,
       organizerName: ctx.user.name,
@@ -119,10 +143,17 @@ export const getEventBySlug = query({
     if (!event) return null;
 
     const coverImageUrl = await resolveImageUrl(ctx, event.coverImage);
+    const sponsors = await Promise.all(
+      (event.sponsors ?? []).map(async (sponsor) => ({
+        name: sponsor.name,
+        logoUrl: await resolveImageUrl(ctx, sponsor.logo),
+      }))
+    );
 
     return {
       ...event,
       coverImageUrl,
+      sponsors,
     };
   },
 });
@@ -172,6 +203,21 @@ export const deleteEvent = secureMutation({
         await ctx.storage.delete(event.coverImage);
       } catch {
         // Silently catch if file is missing in storage
+      }
+    }
+
+    // Delete storage-backed sponsor logos, ignoring external and inline images
+    for (const sponsor of event.sponsors ?? []) {
+      if (
+        sponsor.logo &&
+        !sponsor.logo.startsWith("http") &&
+        !sponsor.logo.startsWith("data:")
+      ) {
+        try {
+          await ctx.storage.delete(sponsor.logo);
+        } catch {
+          // Silently catch if file is missing in storage
+        }
       }
     }
 

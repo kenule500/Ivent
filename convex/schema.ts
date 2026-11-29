@@ -80,6 +80,16 @@ export default defineSchema({
         coverImage: v.optional(v.string()),
         themeColor: v.optional(v.string()),
 
+        //sponsors
+        sponsors: v.optional(
+            v.array(
+                v.object({
+                    name: v.string(),
+                    logo: v.optional(v.string()),
+                })
+            )
+        ),
+
         //Timestamps
         createdAt: v.optional(v.number()),
         updatedAt: v.optional(v.number()),
