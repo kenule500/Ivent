@@ -188,7 +188,7 @@
     },
     {
       "requirementId": "NFR-005",
-      "description": "Sponsor names render as text nodes; the JSON-LD helper serialises with < escaped; no dangerouslySetInnerHTML is added."
+      "description": "Sponsor names render as text nodes. The JSON-LD block is the only dangerouslySetInnerHTML: its payload comes from serializeJsonLd, which escapes <, >, & and U+2028/U+2029, so event text cannot close the script. No other raw HTML is injected."
     },
     {
       "requirementId": "NFR-006",
