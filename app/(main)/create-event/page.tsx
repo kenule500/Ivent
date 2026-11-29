@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import ImagePicker from "@/components/ImagePicker";
 import { SmartImage } from "@/components/SmartImage";
+import { MAX_SPONSORS, SponsorEditor, type SponsorValue } from "./_components/sponsor-editor";
 
 // HH:MM in 24h format validator
 const timeRegex = /^([01]\d|2[0-3]):([0-5]\d)$/;
@@ -48,6 +49,19 @@ const eventSchema = z.object({
   ticketPrice: z.number().optional(),
   coverImage: z.string().optional(),
   themeColor: z.string().default("#1e3a8a"),
+  sponsors: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .trim()
+          .min(1, "Sponsor name is required")
+          .max(60, "Keep sponsor names under 60 characters"),
+        logo: z.string().optional(),
+      })
+    )
+    .max(MAX_SPONSORS, `An event can list at most ${MAX_SPONSORS} sponsors`)
+    .default([]),
 });
 
 export default function CreateEventPage() {
@@ -62,6 +76,9 @@ export default function CreateEventPage() {
   const { data: currentUser } = useConvexQuery(api.users.getCurrentUser);
   const { mutate: createEvent, isLoading } = useConvexMutation(
     api.events.createEvent
+  );
+  const { mutate: generateUploadUrl } = useConvexMutation(
+    api.events.generateUploadUrl
   );
 
   const {
@@ -91,6 +108,7 @@ export default function CreateEventPage() {
   const startDate = watch("startDate");
   const endDate = watch("endDate");
   const coverImage = watch("coverImage");
+  const sponsors = watch("sponsors") ?? [];
 
   // `country-state-city` ships a worldwide dataset. Loading it lazily keeps it
   // out of this route's first-load bundle, which Next would otherwise prefetch
@@ -191,6 +209,9 @@ export default function CreateEventPage() {
         ticketPrice: data.ticketPrice || undefined,
         coverImage: data.coverImage || undefined,
         themeColor: data.themeColor,
+        sponsors: (data.sponsors ?? [])
+          .filter((sponsor) => sponsor.name.trim().length > 0)
+          .map((sponsor) => ({ name: sponsor.name.trim(), logo: sponsor.logo })),
         hasPro,
       });
 
@@ -539,6 +560,19 @@ export default function CreateEventPage() {
               <p className="text-sm text-red-400">{errors.capacity.message}</p>
             )}
           </div>
+
+          {/* Sponsors */}
+          <SponsorEditor
+            value={sponsors as SponsorValue[]}
+            onChange={(next) =>
+              setValue("sponsors", next, { shouldValidate: true })
+            }
+            error={errors.sponsors?.message}
+            nameErrors={sponsors.map(
+              (_, index) => errors.sponsors?.[index]?.name?.message
+            )}
+            getUploadUrl={() => generateUploadUrl({})}
+          />
 
           {/* Submit */}
           <Button
