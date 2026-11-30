@@ -850,6 +850,51 @@
       "event": "test_passed",
       "prevHash": "16e02113a6d2a9f58147308820eef20532548521ca35d641cda835f7ed560c53",
       "hash": "d96d99dfbab71a01d28c17731708afd06459fb7936d4d8307ad550f797471f04"
+    },
+    {
+      "timestamp": "2026-11-30T16:08:42.249Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "total": 27,
+      "durationMs": 49465,
+      "event": "test_passed",
+      "prevHash": "d96d99dfbab71a01d28c17731708afd06459fb7936d4d8307ad550f797471f04",
+      "hash": "4abd7b917d85e57e0e27fd6725dbe97b899ada744ed739c7cad91fa3fef57dae"
+    },
+    {
+      "timestamp": "2026-11-30T16:10:15.238Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "total": 27,
+      "durationMs": 34556,
+      "event": "test_passed",
+      "prevHash": "4abd7b917d85e57e0e27fd6725dbe97b899ada744ed739c7cad91fa3fef57dae",
+      "hash": "a20ff2c3dae177b2fc1e41dcb6cf0d61aae6d3f2d2e1341ff43a71c194f697f4"
+    },
+    {
+      "timestamp": "2026-11-30T16:36:19.474Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "total": 27,
+      "durationMs": 19908,
+      "event": "test_passed",
+      "prevHash": "a20ff2c3dae177b2fc1e41dcb6cf0d61aae6d3f2d2e1341ff43a71c194f697f4",
+      "hash": "5153d7d2ba0ad446f3b7a69f9bd1353e8472c5801c27cc133769d5fea3c44ae4"
+    },
+    {
+      "timestamp": "2026-11-30T16:42:37.059Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "5153d7d2ba0ad446f3b7a69f9bd1353e8472c5801c27cc133769d5fea3c44ae4",
+      "hash": "1118765f300a8b995fa0666d98c52a271f6d3a7f538b1e4c96e6e99354076138"
     }
   ]
 }
