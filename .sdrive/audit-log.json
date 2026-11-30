@@ -762,6 +762,14 @@
       "reason": "Stored hash did not match content; links were intact and all later entries re-verified. Content preserved, chain recomputed, backup at %TEMP%\\audit-log.before-repair.json.",
       "prevHash": "58ea16853a5e093f314f1a8b6c267b279df9abb552d573c81d43a69b961c90b8",
       "hash": "320e7468cda3c2f72ecf20200de845dae15f1d5ea767aff9906e7a63844ba7fc"
+    },
+    {
+      "timestamp": "2026-11-30T00:33:19.520Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "event": "feature_created",
+      "prevHash": "320e7468cda3c2f72ecf20200de845dae15f1d5ea767aff9906e7a63844ba7fc",
+      "hash": "a3beb821d0c2bf4d19b01b0f4896b0f9b246ee224a3a321b261df9f1bdfd0fe1"
     }
   ]
 }

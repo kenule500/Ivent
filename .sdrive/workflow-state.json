@@ -529,6 +529,35 @@
           ]
         }
       ]
+    },
+    {
+      "name": "add-to-calendar",
+      "branch": "feature/add-to-calendar",
+      "base": "main",
+      "productItems": [
+        "BP-002"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "ongoing",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "pending",
+            "planning": "pending",
+            "implementation": "pending",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-11-30T00:36:17.032Z"
+            }
+          ]
+        }
+      ]
     }
   ],
   "onboarding": {
