@@ -782,6 +782,74 @@
       "event": "gate_approved",
       "prevHash": "a3beb821d0c2bf4d19b01b0f4896b0f9b246ee224a3a321b261df9f1bdfd0fe1",
       "hash": "0c3b22e5dedef465ed44363f875dc4ac37fcf5966930b81f73adf03af6c6f19e"
+    },
+    {
+      "timestamp": "2026-11-30T14:53:49.287Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "0c3b22e5dedef465ed44363f875dc4ac37fcf5966930b81f73adf03af6c6f19e",
+      "hash": "dfb75133ac585a3cc905d0f4b5d73db3c474e8b9746cce89541c0e6758ab8f81"
+    },
+    {
+      "timestamp": "2026-11-30T15:33:04.010Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "exitCode": 124,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "dfb75133ac585a3cc905d0f4b5d73db3c474e8b9746cce89541c0e6758ab8f81",
+      "hash": "5b27a523c430f6f7463f1ba4a36045be1a56978f2fcd8a5094e74e1cf34906b4"
+    },
+    {
+      "timestamp": "2026-11-30T15:39:32.100Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "exitCode": 0,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "5b27a523c430f6f7463f1ba4a36045be1a56978f2fcd8a5094e74e1cf34906b4",
+      "hash": "2a79354131ae3180564f2328fee97ed603e1a2285dd8bb509fcb72772373787c"
+    },
+    {
+      "timestamp": "2026-11-30T15:46:09.476Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "total": 27,
+      "durationMs": 332209,
+      "event": "test_passed",
+      "prevHash": "2a79354131ae3180564f2328fee97ed603e1a2285dd8bb509fcb72772373787c",
+      "hash": "d1ecab102eaaf99a7da074aecdd0713bde5020fe14e42e9b52a8c52346e173d1"
+    },
+    {
+      "timestamp": "2026-11-30T16:00:00.222Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "d1ecab102eaaf99a7da074aecdd0713bde5020fe14e42e9b52a8c52346e173d1",
+      "hash": "16e02113a6d2a9f58147308820eef20532548521ca35d641cda835f7ed560c53"
+    },
+    {
+      "timestamp": "2026-11-30T16:05:32.802Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "total": 27,
+      "durationMs": 32767,
+      "event": "test_passed",
+      "prevHash": "16e02113a6d2a9f58147308820eef20532548521ca35d641cda835f7ed560c53",
+      "hash": "d96d99dfbab71a01d28c17731708afd06459fb7936d4d8307ad550f797471f04"
     }
   ]
 }

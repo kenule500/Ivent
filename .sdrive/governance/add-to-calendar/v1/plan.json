@@ -28,11 +28,6 @@
         "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
         "action": "modify",
         "description": "Render CalendarActions in the success state before the redirect."
-      },
-      {
-        "name": "test/add-to-calendar/",
-        "action": "create",
-        "description": "Unit tests for serializer, timezone/DST and links; component tests for the actions and their placement."
       }
     ],
     "referencedRequirementIds": [

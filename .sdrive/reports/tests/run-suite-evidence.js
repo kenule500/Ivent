@@ -9,7 +9,10 @@
 // directory yet; it does not add, skip, or reinterpret tests. The exit code is
 // Vitest's own success flag.
 //
-// Usage: node .sdrive/reports/tests/run-suite-evidence.js
+// Usage: node .sdrive/reports/tests/run-suite-evidence.js [test-path]
+//
+// An optional path narrows the run to one feature while keeping the same
+// reporter and summary shape; with no argument the whole suite runs.
 
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -20,7 +23,8 @@ const outputFile = path.join(__dirname, "raw", "suite-vitest.json");
 
 fs.mkdirSync(path.dirname(outputFile), { recursive: true });
 
-const command = `npx vitest run --reporter=json --outputFile="${outputFile}"`;
+const selector = process.argv[2] ? ` ${process.argv[2]}` : "";
+const command = `npx vitest run${selector} --reporter=json --outputFile="${outputFile}"`;
 const run = spawnSync(command, {
   cwd: projectRoot,
   shell: true,

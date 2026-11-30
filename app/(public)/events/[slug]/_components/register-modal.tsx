@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import CalendarActions from "@/components/calendar-actions";
 import { useAnnounce } from "@/components/a11y/live-region";
 import { Id } from "@/convex/_generated/dataModel";
 
@@ -27,6 +28,17 @@ interface RegisterModalProps {
     title: string;
     ticketType: string;
     ticketPrice?: number;
+    slug?: string;
+    description?: string;
+    startDate?: number;
+    endDate?: number;
+    timezone?: string;
+    locationType?: "physical" | "online";
+    venue?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    country?: string;
   } & Record<string, unknown>;
   isOpen: boolean;
   onClose: () => void;
@@ -147,6 +159,12 @@ export default function RegisterModal({ event, isOpen, onClose }: RegisterModalP
                 <Ticket className="w-4 h-4" />
                 View My Ticket
               </Button>
+              <div className="pt-1">
+                <p className="mb-2 text-xs text-muted-foreground">
+                  Add it to your calendar
+                </p>
+                <CalendarActions event={event} className="justify-center" />
+              </div>
               <Button variant="outline" className="w-full" onClick={onClose}>
                 Close
               </Button>

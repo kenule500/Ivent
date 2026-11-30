@@ -14,7 +14,7 @@
         "T1.2",
         "T2.1"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.2"
     },
     {
@@ -25,7 +25,7 @@
       "taskIds": [
         "T1.1"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.1"
     },
     {
@@ -37,7 +37,7 @@
       "taskIds": [
         "T1.3"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.3"
     },
     {
@@ -48,7 +48,7 @@
       "taskIds": [
         "T3.2"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.4"
     },
     {
@@ -59,7 +59,7 @@
       "taskIds": [
         "T3.3"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.4"
     },
     {
@@ -70,7 +70,7 @@
       "taskIds": [
         "T1.1"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.1"
     },
     {
@@ -82,7 +82,7 @@
       "taskIds": [
         "T2.2"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.2"
     },
     {
@@ -94,7 +94,7 @@
       "taskIds": [
         "T3.2"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.4"
     },
     {
@@ -105,7 +105,7 @@
       "taskIds": [
         "T2.1"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.2"
     },
     {
@@ -117,7 +117,7 @@
       "taskIds": [
         "T3.1"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.4"
     },
     {
@@ -130,7 +130,7 @@
         "T4.1",
         "T4.2"
       ],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "§2.5"
     }
   ]

@@ -15,7 +15,6 @@ Why not a library: the document is one VEVENT with twelve properties, and a depe
 | `components/calendar-actions.tsx` | create | Accessible Download / Google / Outlook group. |
 | `app/(main)/my-tickets/page.tsx` | modify | Render actions on confirmed upcoming tickets. |
 | `app/(public)/events/[slug]/_components/register-modal.tsx` | modify | Render actions in the success state. |
-| `test/add-to-calendar/` | create | Unit and component tests. |
 
 ## Data and flow
 
@@ -31,7 +30,8 @@ No schema change. The route performs one `getEventBySlug` read, passes the event
 
 ## Time and place rules
 
-- `DTSTART`/`DTEND` carry `TZID` plus the offset computed with `Intl.DateTimeFormat` for that date, so a DST transition inside the event is handled per instant.
+- `DTSTART`/`DTEND` are UTC instants, computed per instant with `Intl.DateTimeFormat`, so a DST transition inside the event is handled. The event zone still appears in `X-WR-TIMEZONE`, the human "When" line, and Google's `ctz`.
+- **Deviation:** the plan first said "TZID plus offset". RFC 5545 has no offset on a TZID line, and a TZID without a VTIMEZONE block is treated as floating local time by some clients - the exact bug this feature removes. UTC was chosen instead.
 - Unknown zone: render UTC and continue; do not fail the request.
 - Physical: join `venue`, `address`, `city`, `state`, `country`, skipping blanks.
 - Online: `LOCATION:Online` and the event URL in `DESCRIPTION`.
@@ -45,5 +45,5 @@ No schema change. The route performs one `getEventBySlug` read, passes the event
 ## Test strategy
 
 - Unit: folding at 75 octets, CRLF, escaping of `, ; \\ \n`, DST boundary, cross-midnight, invalid zone fallback, physical vs online location.
-- Parse the generated document with an ICS parser; assert the event fields survive the round trip.
+- Unfold the generated document in the test and assert the fields, octet limits, and escaping survive the round trip. No parser dependency was added: the conformance rules are checked directly.
 - Component: actions present and accessible on an upcoming confirmed ticket; absent for cancelled or past tickets; present in the success view.

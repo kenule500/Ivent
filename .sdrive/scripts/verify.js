@@ -330,6 +330,29 @@ function detectEndpoints(files) {
       });
     }
 
+    // Next.js App Router route handlers. Without this a plan HTTP contract under
+    // `app/**` could never match: the scanner only understood `pages/api`, so every
+    // app-route endpoint was reported missing. Route groups are dropped and the
+    // dynamic segments stay in brackets, matching the plan path.
+    if (/^app\/.*\/route\.[jt]sx?$/.test(relative)) {
+      const routePath = relative
+        .replace(/^app\//, "")
+        .replace(/\/route\.[jt]sx?$/, "")
+        .split("/")
+        .filter((segment) => segment && !/^\(.*\)$/.test(segment))
+        .join("/");
+
+      const methods = new Set(
+        Array.from(
+          content.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s*\(/g)
+        ).map((match) => match[1])
+      );
+
+      for (const method of methods) {
+        endpoints.push({ method, path: `/${routePath}`, file: relative });
+      }
+    }
+
     // Convex functions. A plan names one as "convex/<module>:<function>", which is
     // exactly how the Convex client addresses it (`api.health.getOverview`).
     // Queries are read-only, so they take GET; mutations and actions take POST.
