@@ -1,0 +1,187 @@
+{
+  "feature": "add-to-calendar",
+  "version": 1,
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Calendar core",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Time and location formatting",
+          "description": "Implement seconds-precision UTC formatting, IANA offset lookup with Intl and a UTC fallback, and location formatting for physical and online events.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-008"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "RFC 5545 serializer",
+          "description": "Build the VEVENT with UID, DTSTAMP, DTSTART, DTEND, SUMMARY, DESCRIPTION, LOCATION, STATUS, escaping and 75-octet folding.",
+          "linkedRequirements": [
+            "FR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-003",
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Calendar link builders",
+          "description": "Build Google and Outlook compose URLs with UTC timestamps, encoded text, and capped description length.",
+          "linkedRequirements": [
+            "FR-003"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005",
+            "AC-006"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Public route",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "ICS route handler",
+          "description": "Add the GET handler with the correct content type, attachment filename, cache header, and the by_slug read.",
+          "linkedRequirements": [
+            "FR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Not-found and past events",
+          "description": "Return 404 for unknown slugs and keep past events downloadable; test both.",
+          "linkedRequirements": [
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Surfaces",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Shared calendar actions",
+          "description": "Build the accessible action group: labelled download, Google and Outlook links, 44px targets, visible focus.",
+          "linkedRequirements": [
+            "FR-003",
+            "NFR-003"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Ticket card integration",
+          "description": "Render the actions on confirmed upcoming registrations only.",
+          "linkedRequirements": [
+            "FR-004",
+            "NFR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.3",
+          "title": "Success view integration",
+          "description": "Render the same actions in the registration success state.",
+          "linkedRequirements": [
+            "FR-005",
+            "NFR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P4",
+      "name": "Verification",
+      "dependencies": [
+        "P2",
+        "P3"
+      ],
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Serializer and time tests",
+          "description": "Cover folding, escaping, DST boundaries, invalid zones, cross-midnight events, and parse output with an ICS parser.",
+          "linkedRequirements": [
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-003"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Surface tests",
+          "description": "Cover actions on ticket cards and success view, absence for cancelled/past tickets, and accessible names.",
+          "linkedRequirements": [
+            "NFR-003",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Static checks",
+          "description": "Run tsc, eslint, and the full suite; confirm no client-JS regression.",
+          "linkedRequirements": [
+            "NFR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}

@@ -10,16 +10,23 @@
         "AC-003",
         "AC-009"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T1.2",
+        "T2.1"
+      ],
+      "status": "not_started",
+      "planSection": "§2.2"
     },
     {
       "requirementId": "FR-002",
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T1.1"
+      ],
+      "status": "not_started",
+      "planSection": "§2.1"
     },
     {
       "requirementId": "FR-003",
@@ -27,32 +34,44 @@
         "AC-005",
         "AC-006"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T1.3"
+      ],
+      "status": "not_started",
+      "planSection": "§2.3"
     },
     {
       "requirementId": "FR-004",
       "acceptanceCriteriaIds": [
         "AC-004"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T3.2"
+      ],
+      "status": "not_started",
+      "planSection": "§2.4"
     },
     {
       "requirementId": "FR-005",
       "acceptanceCriteriaIds": [
         "AC-007"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T3.3"
+      ],
+      "status": "not_started",
+      "planSection": "§2.4"
     },
     {
       "requirementId": "FR-006",
       "acceptanceCriteriaIds": [
         "AC-008"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T1.1"
+      ],
+      "status": "not_started",
+      "planSection": "§2.1"
     },
     {
       "requirementId": "FR-007",
@@ -60,8 +79,11 @@
         "AC-009",
         "AC-010"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T2.2"
+      ],
+      "status": "not_started",
+      "planSection": "§2.2"
     },
     {
       "requirementId": "NFR-001",
@@ -69,16 +91,22 @@
         "AC-004",
         "AC-007"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T3.2"
+      ],
+      "status": "not_started",
+      "planSection": "§2.4"
     },
     {
       "requirementId": "NFR-002",
       "acceptanceCriteriaIds": [
         "AC-001"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T2.1"
+      ],
+      "status": "not_started",
+      "planSection": "§2.2"
     },
     {
       "requirementId": "NFR-003",
@@ -86,8 +114,11 @@
         "AC-004",
         "AC-007"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T3.1"
+      ],
+      "status": "not_started",
+      "planSection": "§2.4"
     },
     {
       "requirementId": "NFR-004",
@@ -95,8 +126,12 @@
         "AC-002",
         "AC-003"
       ],
-      "taskIds": [],
-      "status": "not_started"
+      "taskIds": [
+        "T4.1",
+        "T4.2"
+      ],
+      "status": "not_started",
+      "planSection": "§2.5"
     }
   ]
 }

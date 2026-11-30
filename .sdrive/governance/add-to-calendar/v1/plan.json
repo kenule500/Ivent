@@ -1,0 +1,187 @@
+{
+  "feature": "add-to-calendar",
+  "version": 1,
+  "architecture": {
+    "approach": "Generate the calendar artifacts server-side from the existing event read. A single pure module owns RFC 5545 serialization, timezone/DST conversion, and link building; a route handler wraps it; one small client component renders the three actions on the ticket card and the success view.",
+    "components": [
+      {
+        "name": "lib/calendar.ts",
+        "action": "create",
+        "description": "Pure module: IANA-zone/UTC formatting, RFC 5545 escaping and 75-octet folding, VEVENT serializer, location formatting, Google and Outlook URL builders."
+      },
+      {
+        "name": "app/api/events/[slug]/calendar.ics/route.ts",
+        "action": "create",
+        "description": "GET handler: resolve the event through getEventBySlug, return text/calendar with attachment filename, 404 for unknown slugs, Cache-Control: public, max-age=300."
+      },
+      {
+        "name": "components/calendar-actions.tsx",
+        "action": "create",
+        "description": "Server-renderable actions: Download .ics anchor plus Google and Outlook links, shared by ticket card and success view."
+      },
+      {
+        "name": "app/(main)/my-tickets/page.tsx",
+        "action": "modify",
+        "description": "Render CalendarActions on confirmed upcoming ticket cards only."
+      },
+      {
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "description": "Render CalendarActions in the success state before the redirect."
+      },
+      {
+        "name": "test/add-to-calendar/",
+        "action": "create",
+        "description": "Unit tests for serializer, timezone/DST and links; component tests for the actions and their placement."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "events",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "title",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "startDate",
+            "type": "number",
+            "action": "no_change"
+          },
+          {
+            "name": "endDate",
+            "type": "number",
+            "action": "no_change"
+          },
+          {
+            "name": "timezone",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "locationType",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "venue",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "address",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "action": "no_change"
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "action": "no_change"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "The route reads one event by slug, formats its stored epoch-ms instants and IANA zone into an ICS document, and returns it. No persistence, no new table, no schema migration."
+  },
+  "apiContracts": [
+    {
+      "method": "GET",
+      "path": "/api/events/[slug]/calendar.ics",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-002",
+        "FR-006",
+        "FR-007"
+      ]
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "strategy": "Actions are plain anchors and one download link; no new client component bundle beyond the small shared component."
+    },
+    {
+      "requirementId": "NFR-002",
+      "strategy": "One by_slug read, no registration scan; string building only. Cache-Control public, max-age=300 at the route."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "convex/events.ts getEventBySlug",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Existing public query; returns the fields the ICS needs."
+    },
+    {
+      "name": "lib/event-seo.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Formatting conventions; calendar module stays separate to avoid pulling metadata code into the route."
+    },
+    {
+      "name": "Google Calendar compose endpoint",
+      "type": "external",
+      "action": "no_change",
+      "notes": "Public URL scheme, no key."
+    },
+    {
+      "name": "Outlook deeplink compose endpoint",
+      "type": "external",
+      "action": "no_change",
+      "notes": "Public URL scheme, no key."
+    }
+  ],
+  "risks": [
+    {
+      "description": "Strict clients reject a hand-built ICS.",
+      "mitigation": "Parse output with a real ICS parser in tests and assert fields, folding, and CRLF."
+    },
+    {
+      "description": "Invalid or missing timezone produces a wrong instant.",
+      "mitigation": "Validate with Intl.DateTimeFormat; fall back to UTC and test the fallback."
+    },
+    {
+      "description": "Long descriptions overflow deep-link URLs.",
+      "mitigation": "Truncate link bodies at a fixed length; keep full text in the ICS."
+    }
+  ]
+}

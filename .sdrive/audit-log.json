@@ -770,6 +770,18 @@
       "event": "feature_created",
       "prevHash": "320e7468cda3c2f72ecf20200de845dae15f1d5ea767aff9906e7a63844ba7fc",
       "hash": "a3beb821d0c2bf4d19b01b0f4896b0f9b246ee224a3a321b261df9f1bdfd0fe1"
+    },
+    {
+      "timestamp": "2026-11-30T14:41:52.227Z",
+      "actor": "Developer",
+      "feature": "add-to-calendar",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "a3beb821d0c2bf4d19b01b0f4896b0f9b246ee224a3a321b261df9f1bdfd0fe1",
+      "hash": "0c3b22e5dedef465ed44363f875dc4ac37fcf5966930b81f73adf03af6c6f19e"
     }
   ]
 }
