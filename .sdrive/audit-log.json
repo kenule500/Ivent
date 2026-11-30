@@ -675,7 +675,7 @@
       "durationMs": 66307,
       "event": "test_passed",
       "prevHash": "7a4a9a31fdbbcbfd18ee753a22386a87a58d3862cfc6c85ae845cb168ccd2c16",
-      "hash": "74e22a26d16ae6a6f4433d479883400c00c13d571b461ac8a92c355cdbbb3788"
+      "hash": "0268560d23d1a2879760b88a46b00666a2410748e786141fd2d0425a875fa9cf"
     },
     {
       "timestamp": "2026-11-29T22:50:02.121Z",
@@ -685,8 +685,8 @@
       "exitCode": 0,
       "failed": 0,
       "event": "test_failed",
-      "prevHash": "74e22a26d16ae6a6f4433d479883400c00c13d571b461ac8a92c355cdbbb3788",
-      "hash": "69a6dbe3c664c43a406988154b5417f044ddf800a51aa1da8756e16d68932986"
+      "prevHash": "0268560d23d1a2879760b88a46b00666a2410748e786141fd2d0425a875fa9cf",
+      "hash": "d53eee4f5c51c728afc6ac8d2f7ebf7f503a80fec1adf4ff6e331f9877cf26d8"
     },
     {
       "timestamp": "2026-11-29T22:57:17.821Z",
@@ -696,8 +696,8 @@
       "total": 244,
       "durationMs": 227556,
       "event": "test_passed",
-      "prevHash": "69a6dbe3c664c43a406988154b5417f044ddf800a51aa1da8756e16d68932986",
-      "hash": "35d6096045f423adab6b3afc0955001d7fb94d86083fb8a75a0b2a97c57af4da"
+      "prevHash": "d53eee4f5c51c728afc6ac8d2f7ebf7f503a80fec1adf4ff6e331f9877cf26d8",
+      "hash": "428e022cd3984e53cdd287be24236201cecb8d58544bf911ebe0d9a3df6712f6"
     },
     {
       "timestamp": "2026-11-29T23:24:12.354Z",
@@ -707,8 +707,8 @@
       "total": 260,
       "durationMs": 147120,
       "event": "test_passed",
-      "prevHash": "35d6096045f423adab6b3afc0955001d7fb94d86083fb8a75a0b2a97c57af4da",
-      "hash": "d76d0556ea9059bdc987b36479ce3f853294bd03760b3d7bedeb4725b3471998"
+      "prevHash": "428e022cd3984e53cdd287be24236201cecb8d58544bf911ebe0d9a3df6712f6",
+      "hash": "85d21bd2122c38d3d979638aab754c4fee9ce6d597e7a513219d97329511c7aa"
     },
     {
       "timestamp": "2026-11-29T23:32:50.249Z",
@@ -718,8 +718,8 @@
       "total": 260,
       "durationMs": 143589,
       "event": "test_passed",
-      "prevHash": "d76d0556ea9059bdc987b36479ce3f853294bd03760b3d7bedeb4725b3471998",
-      "hash": "7f3b0cc2167953abea3b6954782fef5224db7a0144d1b084728f3107e5a9f93f"
+      "prevHash": "85d21bd2122c38d3d979638aab754c4fee9ce6d597e7a513219d97329511c7aa",
+      "hash": "4fb560c86e2e4da3533dd02177c37251a1c502ca698d99668144d583c28d579e"
     },
     {
       "timestamp": "2026-11-29T23:37:36.638Z",
@@ -729,8 +729,8 @@
       "total": 260,
       "durationMs": 111482,
       "event": "test_passed",
-      "prevHash": "7f3b0cc2167953abea3b6954782fef5224db7a0144d1b084728f3107e5a9f93f",
-      "hash": "96b674390982d4f19f94aa7af6b7d839e70162aec06f2a32e434aa427d8ba8db"
+      "prevHash": "4fb560c86e2e4da3533dd02177c37251a1c502ca698d99668144d583c28d579e",
+      "hash": "669feeb429929dc3eb6ca150778ebe1dffd9e2bbf6b832958e82c7c9312425a5"
     },
     {
       "timestamp": "2026-11-29T23:45:34.072Z",
@@ -741,8 +741,8 @@
       "previousValue": "pending",
       "delegated": false,
       "event": "gate_approved",
-      "prevHash": "96b674390982d4f19f94aa7af6b7d839e70162aec06f2a32e434aa427d8ba8db",
-      "hash": "b905be4c6d79e246253415391cbbf1ada74e4ec1cb1b2dbf5b707f9b9454d48d"
+      "prevHash": "669feeb429929dc3eb6ca150778ebe1dffd9e2bbf6b832958e82c7c9312425a5",
+      "hash": "34d2c2b2ad30b1c808341d8174017f511ad2473fe2a8b07be888fae4331e5ed4"
     },
     {
       "timestamp": "2026-11-29T23:49:25.694Z",
@@ -750,8 +750,18 @@
       "feature": "event-page-polish",
       "version": "v1",
       "event": "feature_archived",
-      "prevHash": "b905be4c6d79e246253415391cbbf1ada74e4ec1cb1b2dbf5b707f9b9454d48d",
-      "hash": "13daf8ae732fbda15830ac9cd7ad8e17c7f074f5d0a5632b3d9ae701ee1dec6b"
+      "prevHash": "34d2c2b2ad30b1c808341d8174017f511ad2473fe2a8b07be888fae4331e5ed4",
+      "hash": "58ea16853a5e093f314f1a8b6c267b279df9abb552d573c81d43a69b961c90b8"
+    },
+    {
+      "timestamp": "2026-11-30T00:32:12.485Z",
+      "actor": "Developer",
+      "event": "chain_repaired",
+      "brokenAt": 61,
+      "brokenEntry": "test_passed event-page-polish v1 2026-11-29T15:00:54.877Z",
+      "reason": "Stored hash did not match content; links were intact and all later entries re-verified. Content preserved, chain recomputed, backup at %TEMP%\\audit-log.before-repair.json.",
+      "prevHash": "58ea16853a5e093f314f1a8b6c267b279df9abb552d573c81d43a69b961c90b8",
+      "hash": "320e7468cda3c2f72ecf20200de845dae15f1d5ea767aff9906e7a63844ba7fc"
     }
   ]
 }
