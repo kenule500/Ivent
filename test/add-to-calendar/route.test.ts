@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 
 describe("AC-001: the public route serves an ICS attachment", () => {
-  test("AC-001: 200 with calendar content type, filename, and cache header", async () => {
+  test("TEST-001 AC-001: 200 with calendar content type, filename, and cache header", async () => {
     mocks.fetchQuery.mockResolvedValue(event);
     const response = await GET(request(event.slug), context(event.slug));
 
@@ -57,7 +57,7 @@ describe("AC-001: the public route serves an ICS attachment", () => {
     expect(body).toContain("LOCATION:Landmark Centre\\, Water Corporation Rd");
   });
 
-  test("AC-009: an unknown slug is 404, not another event", async () => {
+  test("TEST-011 AC-009: an unknown slug is 404, not another event", async () => {
     mocks.fetchQuery.mockResolvedValue(null);
     const response = await GET(request("does-not-exist"), context("does-not-exist"));
 
@@ -65,7 +65,7 @@ describe("AC-001: the public route serves an ICS attachment", () => {
     expect(await response.text()).not.toContain("BEGIN:VCALENDAR");
   });
 
-  test("AC-009: a past event still downloads", async () => {
+  test("TEST-011 AC-009: a past event still downloads", async () => {
     mocks.fetchQuery.mockResolvedValue({
       ...event,
       startDate: Date.UTC(2020, 0, 1, 10),
@@ -77,7 +77,7 @@ describe("AC-001: the public route serves an ICS attachment", () => {
     expect(await response.text()).toContain("DTSTART:20200101T100000Z");
   });
 
-  test("AC-010: the route takes no credentials and returns no attendee data", async () => {
+  test("TEST-012 AC-010: the route takes no credentials and returns no attendee data", async () => {
     mocks.fetchQuery.mockResolvedValue(event);
     const response = await GET(request(event.slug), context(event.slug));
     const body = await response.text();
@@ -88,13 +88,13 @@ describe("AC-001: the public route serves an ICS attachment", () => {
 });
 
 describe("route availability", () => {
-  test("a backend outage is 503, not a misleading 404", async () => {
+  test("TEST-011 a backend outage is 503, not a misleading 404", async () => {
     mocks.fetchQuery.mockRejectedValue(new Error("down"));
     const response = await GET(request(event.slug), context(event.slug));
     expect(response.status).toBe(503);
   });
 
-  test("a missing Convex URL is 503", async () => {
+  test("TEST-011 a missing Convex URL is 503", async () => {
     vi.stubEnv("NEXT_PUBLIC_CONVEX_URL", "");
     const response = await GET(request(event.slug), context(event.slug));
     expect(response.status).toBe(503);

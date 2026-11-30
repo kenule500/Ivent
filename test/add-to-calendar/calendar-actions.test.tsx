@@ -18,7 +18,7 @@ const event = {
 };
 
 describe("AC-004: the action group is usable with a keyboard and a screen reader", () => {
-  test("AC-004: three named links point at the download and both providers", () => {
+  test("TEST-006 AC-004: three named links point at the download and both providers", () => {
     render(<CalendarActions event={event} />);
 
     const download = screen.getByRole("link", {
@@ -36,14 +36,14 @@ describe("AC-004: the action group is usable with a keyboard and a screen reader
     expect(outlook.getAttribute("href")).toContain("outlook.live.com");
   });
 
-  test("AC-004: every action meets the 44px touch target", () => {
+  test("TEST-006 AC-004: every action meets the 44px touch target", () => {
     render(<CalendarActions event={event} />);
     for (const link of screen.getAllByRole("link")) {
       expect(link.className).toContain("h-11");
     }
   });
 
-  test("AC-004: nothing renders when the event lacks the fields the links need", () => {
+  test("TEST-006 AC-004: nothing renders when the event lacks the fields the links need", () => {
     const { container } = render(<CalendarActions event={{ title: "Draft" }} />);
     expect(container).toBeEmptyDOMElement();
   });

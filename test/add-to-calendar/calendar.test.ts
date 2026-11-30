@@ -55,7 +55,7 @@ function unescapeIcs(value: string): string {
 describe("AC-002: the ICS carries the event instant and fields", () => {
   const ics = buildIcs(summit, { now: new Date(Date.UTC(2026, 0, 1)) });
 
-  test("AC-002: one VEVENT with the stable fields", () => {
+  test("TEST-002 AC-002: one VEVENT with the stable fields", () => {
     expect(unfold(ics)).toContain("BEGIN:VEVENT");
     expect(property(ics, "UID")).toBe("lagos-tech-summit@ivent.app");
     expect(property(ics, "DTSTAMP")).toBe("20260101T000000Z");
@@ -63,13 +63,13 @@ describe("AC-002: the ICS carries the event instant and fields", () => {
     expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(1);
   });
 
-  test("AC-002: times are the absolute instants, so a client cannot shift them", () => {
+  test("TEST-002 AC-002: times are the absolute instants, so a client cannot shift them", () => {
     expect(property(ics, "DTSTART")).toBe("20260601T080000Z");
     expect(property(ics, "DTEND")).toBe("20260601T113000Z");
     expect(property(ics, "X-WR-TIMEZONE")).toBe("Africa/Lagos");
   });
 
-  test("AC-003: every content line is a valid CRLF-terminated line of at most 75 octets", () => {
+  test("TEST-004 AC-003: every content line is a valid CRLF-terminated line of at most 75 octets", () => {
     expect(ics.endsWith("\r\n")).toBe(true);
     expect(ics.replace(/\r\n/g, "")).not.toContain("\n");
     for (const line of ics.split("\r\n").filter(Boolean)) {
@@ -77,7 +77,7 @@ describe("AC-002: the ICS carries the event instant and fields", () => {
     }
   });
 
-  test("AC-003: long unicode text is folded without splitting characters", () => {
+  test("TEST-004 AC-003: long unicode text is folded without splitting characters", () => {
     const long = buildIcs(
       { ...summit, description: "Café crème — ".repeat(40).trim() },
       { now: new Date(Date.UTC(2026, 0, 1)) }
@@ -90,7 +90,7 @@ describe("AC-002: the ICS carries the event instant and fields", () => {
     expect(unescapeIcs(description ?? "")).not.toContain("\uFFFD");
   });
 
-  test("AC-003: commas, semicolons and newlines are escaped and round-trip", () => {
+  test("TEST-005 AC-003: commas, semicolons and newlines are escaped and round-trip", () => {
     const messy = buildIcs(
       { ...summit, title: "Summit; day one, part 1" },
       { now: new Date(Date.UTC(2026, 0, 1)) }
@@ -104,14 +104,14 @@ describe("AC-002: the ICS carries the event instant and fields", () => {
 });
 
 describe("AC-002: daylight saving is resolved per instant", () => {
-  test("AC-002: the offset differs across the fall-back boundary", () => {
+  test("TEST-003 AC-002: the offset differs across the fall-back boundary", () => {
     const before = new Date(Date.UTC(2026, 10, 1, 4, 30));
     const after = new Date(Date.UTC(2026, 10, 1, 6, 30));
     expect(timeZoneOffsetMinutes(before, "America/New_York")).toBe(-240);
     expect(timeZoneOffsetMinutes(after, "America/New_York")).toBe(-300);
   });
 
-  test("AC-002: an event crossing the boundary shows local wall times", () => {
+  test("TEST-003 AC-002: an event crossing the boundary shows local wall times", () => {
     const range = formatEventTimeRange({
       ...summit,
       timezone: "America/New_York",
@@ -121,7 +121,7 @@ describe("AC-002: daylight saving is resolved per instant", () => {
     expect(range).toBe("Sunday, 1 November 2026, 00:30 - 01:30 (America/New_York)");
   });
 
-  test("AC-002: an invalid zone falls back to UTC instead of throwing", () => {
+  test("TEST-002 AC-002: an invalid zone falls back to UTC instead of throwing", () => {
     const ics = buildIcs(
       { ...summit, timezone: "Mars/Olympus" },
       { now: new Date(Date.UTC(2026, 0, 1)) }
@@ -132,7 +132,7 @@ describe("AC-002: daylight saving is resolved per instant", () => {
 });
 
 describe("AC-008: location is real, never invented", () => {
-  test("AC-008: physical events join the address fields", () => {
+  test("TEST-010 AC-008: physical events join the address fields", () => {
     expect(calendarLocation(summit)).toBe(
       "Landmark Centre, Water Corporation Rd, Lagos, Lagos, Nigeria"
     );
@@ -141,7 +141,7 @@ describe("AC-008: location is real, never invented", () => {
     );
   });
 
-  test("AC-008: online events say Online and carry the event URL", () => {
+  test("TEST-010 AC-008: online events say Online and carry the event URL", () => {
     const online = buildIcs(
       {
         ...summit,
@@ -158,7 +158,7 @@ describe("AC-008: location is real, never invented", () => {
     );
   });
 
-  test("AC-008: no address is invented when every location field is missing", () => {
+  test("TEST-010 AC-008: no address is invented when every location field is missing", () => {
     expect(
       calendarLocation({
         ...summit,
@@ -173,7 +173,7 @@ describe("AC-008: location is real, never invented", () => {
 });
 
 describe("AC-005/AC-006: provider links", () => {
-  test("AC-005: Google link carries UTC dates, the title, and the zone", () => {
+  test("TEST-008 AC-005: Google link carries UTC dates, the title, and the zone", () => {
     const url = new URL(googleCalendarUrl(summit));
     expect(url.hostname).toBe("calendar.google.com");
     expect(url.searchParams.get("dates")).toBe("20260601T080000Z/20260601T113000Z");
@@ -182,7 +182,7 @@ describe("AC-005/AC-006: provider links", () => {
     expect(url.searchParams.get("location")).toContain("Landmark Centre");
   });
 
-  test("AC-006: Outlook link carries ISO instants and the subject", () => {
+  test("TEST-009 AC-006: Outlook link carries ISO instants and the subject", () => {
     const url = new URL(outlookCalendarUrl(summit));
     expect(url.hostname).toBe("outlook.live.com");
     expect(url.searchParams.get("startdt")).toBe("2026-06-01T08:00:00Z");
@@ -190,7 +190,7 @@ describe("AC-005/AC-006: provider links", () => {
     expect(url.searchParams.get("subject")).toBe("Lagos Tech Summit, 2026");
   });
 
-  test("AC-010: links carry no attendee data", () => {
+  test("TEST-012 AC-010: links carry no attendee data", () => {
     for (const url of [googleCalendarUrl(summit), outlookCalendarUrl(summit)]) {
       expect(url).not.toMatch(/attendee|email|qr/i);
     }
@@ -198,7 +198,7 @@ describe("AC-005/AC-006: provider links", () => {
 });
 
 describe("AC-001: attachment filename", () => {
-  test("AC-001: the slug becomes a safe filename", () => {
+  test("TEST-001 AC-001: the slug becomes a safe filename", () => {
     expect(calendarFileName("lagos-tech-summit")).toBe("lagos-tech-summit.ics");
     expect(calendarFileName('../evil "name"')).toBe("..-evil--name.ics");
     expect(calendarFileName('../../etc/passwd')).not.toContain("/");

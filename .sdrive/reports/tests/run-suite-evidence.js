@@ -49,15 +49,21 @@ console.log(
 
 // The evidence parser also harvests AC-### IDs from the captured output.
 const acIds = new Set();
+const testIds = new Set();
 
 for (const suite of report.testResults || []) {
   for (const test of suite.assertionResults || []) {
-    for (const match of String(test.fullName || "").matchAll(/\bAC-\d{3}\b/g)) {
+    const fullName = String(test.fullName || "");
+    for (const match of fullName.matchAll(/\bAC-\d{3}\b/g)) {
       acIds.add(match[0]);
+    }
+    for (const match of fullName.matchAll(/\bTEST-\d{3}\b/g)) {
+      testIds.add(match[0]);
     }
   }
 }
 
 console.log(`ACs exercised: ${[...acIds].sort().join(" ")}`);
+console.log(`Test IDs: ${[...testIds].sort().join(" ")}`);
 
 process.exit(report.success ? 0 : 1);

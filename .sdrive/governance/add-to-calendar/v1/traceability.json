@@ -15,7 +15,15 @@
         "T2.1"
       ],
       "status": "complete",
-      "planSection": "§2.2"
+      "planSection": "§2.2",
+      "testIds": [
+        "TEST-001",
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-005",
+        "TEST-011"
+      ]
     },
     {
       "requirementId": "FR-002",
@@ -26,7 +34,11 @@
         "T1.1"
       ],
       "status": "complete",
-      "planSection": "§2.1"
+      "planSection": "§2.1",
+      "testIds": [
+        "TEST-002",
+        "TEST-003"
+      ]
     },
     {
       "requirementId": "FR-003",
@@ -38,7 +50,11 @@
         "T1.3"
       ],
       "status": "complete",
-      "planSection": "§2.3"
+      "planSection": "§2.3",
+      "testIds": [
+        "TEST-008",
+        "TEST-009"
+      ]
     },
     {
       "requirementId": "FR-004",
@@ -49,7 +65,11 @@
         "T3.2"
       ],
       "status": "complete",
-      "planSection": "§2.4"
+      "planSection": "§2.4",
+      "testIds": [
+        "TEST-006",
+        "TEST-007"
+      ]
     },
     {
       "requirementId": "FR-005",
@@ -60,7 +80,10 @@
         "T3.3"
       ],
       "status": "complete",
-      "planSection": "§2.4"
+      "planSection": "§2.4",
+      "testIds": [
+        "TEST-007"
+      ]
     },
     {
       "requirementId": "FR-006",
@@ -71,7 +94,10 @@
         "T1.1"
       ],
       "status": "complete",
-      "planSection": "§2.1"
+      "planSection": "§2.1",
+      "testIds": [
+        "TEST-010"
+      ]
     },
     {
       "requirementId": "FR-007",
@@ -83,7 +109,12 @@
         "T2.2"
       ],
       "status": "complete",
-      "planSection": "§2.2"
+      "planSection": "§2.2",
+      "testIds": [
+        "TEST-001",
+        "TEST-011",
+        "TEST-012"
+      ]
     },
     {
       "requirementId": "NFR-001",
@@ -95,7 +126,11 @@
         "T3.2"
       ],
       "status": "complete",
-      "planSection": "§2.4"
+      "planSection": "§2.4",
+      "testIds": [
+        "TEST-006",
+        "TEST-007"
+      ]
     },
     {
       "requirementId": "NFR-002",
@@ -106,7 +141,10 @@
         "T2.1"
       ],
       "status": "complete",
-      "planSection": "§2.2"
+      "planSection": "§2.2",
+      "testIds": [
+        "TEST-001"
+      ]
     },
     {
       "requirementId": "NFR-003",
@@ -118,7 +156,11 @@
         "T3.1"
       ],
       "status": "complete",
-      "planSection": "§2.4"
+      "planSection": "§2.4",
+      "testIds": [
+        "TEST-006",
+        "TEST-007"
+      ]
     },
     {
       "requirementId": "NFR-004",
@@ -131,7 +173,13 @@
         "T4.2"
       ],
       "status": "complete",
-      "planSection": "§2.5"
+      "planSection": "§2.5",
+      "testIds": [
+        "TEST-002",
+        "TEST-003",
+        "TEST-004",
+        "TEST-005"
+      ]
     }
   ]
 }

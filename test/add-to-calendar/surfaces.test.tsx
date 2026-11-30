@@ -84,7 +84,7 @@ beforeEach(() => {
 });
 
 describe("AC-004: ticket cards offer the calendar actions", () => {
-  test("AC-004: an upcoming confirmed ticket shows exactly one action group", () => {
+  test("TEST-007 AC-004: an upcoming confirmed ticket shows exactly one action group", () => {
     mocks.registrations = [registration()];
     render(<MyTicketsPage />);
 
@@ -98,7 +98,7 @@ describe("AC-004: ticket cards offer the calendar actions", () => {
     );
   });
 
-  test("AC-004/AC-009: a cancelled ticket shows no calendar actions", () => {
+  test("TEST-007 AC-004/AC-009: a cancelled ticket shows no calendar actions", () => {
     mocks.registrations = [registration({ status: "cancelled" })];
     render(<MyTicketsPage />);
 
@@ -109,7 +109,7 @@ describe("AC-004: ticket cards offer the calendar actions", () => {
 });
 
 describe("AC-007: the registration success view offers the same actions", () => {
-  test("AC-007: after registering, the success view links the calendar", async () => {
+  test("TEST-007 AC-007: after registering, the success view links the calendar", async () => {
     const user = userEvent.setup();
     render(<RegisterModal event={event} isOpen onClose={vi.fn()} />);
 
