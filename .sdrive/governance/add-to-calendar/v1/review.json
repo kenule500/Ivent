@@ -1,0 +1,154 @@
+{
+  "feature": "add-to-calendar",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "b863f6949b8558360f518e31be2f9593fc4f59f9",
+  "base": "main",
+  "branch": "feature/add-to-calendar",
+  "reviewedBy": "Developer",
+  "reviewedAt": "2026-11-30T16:03:40.738Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "route.test.ts — GET /api/events/[slug]/calendar.ics returns 200 with text/calendar, an attachment filename from the slug, and a public 5-minute cache; the path is public and needs no session."
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "calendar.test.ts — DTSTART/DTEND are the absolute instants in UTC, X-WR-TIMEZONE keeps the event zone, and the fall-back boundary resolves -04:00 then -05:00 per instant."
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "calendar.test.ts — CRLF endings, every content line at most 75 octets, long unicode folded without splitting a character, and ; , \\n escaped so the fields round-trip."
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "calendar-actions.test.tsx and surfaces.test.tsx — three named links on the upcoming ticket card, 44px targets, keyboard reachable; cancelled tickets show none; the success view shows them after registering."
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "calendar.test.ts — the Google link carries UTC dates, the title, the location, and the event zone via ctz."
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "calendar.test.ts — the Outlook link carries ISO instants, the subject, the location, and the description."
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "surfaces.test.tsx — after a successful registration the success state renders the download plus both provider links."
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "calendar.test.ts — a physical event joins venue/address/city/state/country, an online event says Online and links the event page, and missing fields fall back to \"Location to be announced\" instead of inventing one."
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "route.test.ts — an unknown slug is 404 with no calendar body; a past event still downloads; a backend outage is 503 rather than a misleading 404."
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "calendar.test.ts and route.test.ts — the document and the provider links carry no attendee, email, or QR data; the route sets no cookie and takes no credentials."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "issue": "The ICS uses UTC instants rather than the TZID the plan first described. RFC 5545 attaches no offset to a TZID line, and a TZID without a VTIMEZONE block is read as floating local time by some clients, which is the bug this feature removes. The deviation is documented in plan.md and X-WR-TIMEZONE plus the human \"When\" line still carry the zone.",
+      "location": "lib/calendar.ts",
+      "fixRequired": false,
+      "acIds": [
+        "AC-002"
+      ]
+    },
+    {
+      "severity": "low",
+      "issue": "getEventBySlug returns an event whatever its status, so a draft is downloadable from the ICS route exactly as it is already viewable at its public page URL. This is pre-existing visibility, not a new exposure, and the route adds no field the page does not show.",
+      "location": "convex/events.ts:135",
+      "fixRequired": false,
+      "acIds": [
+        "AC-009"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "Online events have no join URL in the events schema, so the download says Online and puts the event page link in the description rather than inventing a meeting link.",
+      "location": "lib/calendar.ts",
+      "fixRequired": false,
+      "acIds": [
+        "AC-008"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "The implementation extended .sdrive/scripts/verify.js to detect Next app-router route handlers, because the scanner only understood pages/api and every app/** endpoint was reported missing. The change is additive and the parse was re-run.",
+      "location": ".sdrive/scripts/verify.js",
+      "fixRequired": false,
+      "acIds": [
+        "AC-001"
+      ]
+    }
+  ],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/add-to-calendar/v1/test-evidence.json",
+    "verification": ".sdrive/governance/add-to-calendar/v1/verification.json",
+    "testReport": ".sdrive/reports/tests/raw/suite-vitest.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "The endpoint is read-only, public by design, and returns only fields already shown on the public event page. No credentials, cookies, or attendee records are read or returned.",
+    "secrets": "clean",
+    "dependencies": "clean",
+    "baseline": [
+      {
+        "id": "public-endpoint",
+        "status": "pass",
+        "detail": "No auth guard is intended: the page it mirrors is public, and the route reads one event by slug."
+      },
+      {
+        "id": "no-attendee-data",
+        "status": "pass",
+        "detail": "The serializer and both provider links only accept event data; tests assert no attendee, email, or QR content appears."
+      },
+      {
+        "id": "input-handling",
+        "status": "pass",
+        "detail": "The slug is passed to the Convex query, not interpolated into a path or SQL; a missing event is 404."
+      }
+    ]
+  },
+  "performance": {
+    "status": "not_verified",
+    "reason": "No production build in this environment (the build needs a Convex deployment URL), so the runtime budget was not measured. The work is pure string assembly with no extra dependency or network call.",
+    "method": "Deferred to the deployment check.",
+    "nfr": [
+      {
+        "id": "NFR-001",
+        "target": "No new runtime dependency",
+        "measured": "0 packages added; node_modules unchanged",
+        "status": "pass"
+      },
+      {
+        "id": "NFR-002",
+        "target": "No measurable page slowdown",
+        "measured": "not measured without a build",
+        "status": "not_verified"
+      },
+      {
+        "id": "NFR-003",
+        "target": "Keyboard and screen-reader usable",
+        "measured": "named links, 44px targets, no empty anchors",
+        "status": "pass"
+      }
+    ]
+  }
+}
