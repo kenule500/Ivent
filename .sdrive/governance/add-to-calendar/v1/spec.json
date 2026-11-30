@@ -1,0 +1,239 @@
+{
+  "feature": "add-to-calendar",
+  "title": "Add to Calendar",
+  "version": 1,
+  "overview": {
+    "problemStatement": "Attendees registering for an event get a QR ticket but no calendar artifact, so they retype the title, time, and venue by hand, and timezone mistakes are made at exactly that moment.",
+    "proposedSolution": "A public per-event ICS route plus Google and Outlook compose links, surfaced on the ticket card and the registration success view, generated from the event's own timezone and location.",
+    "targetAudience": "Attendees with a confirmed registration, and the organizers whose events they attend.",
+    "assumptions": [
+      "The confirmation email is out of scope; email delivery belongs to BP-001.",
+      "Published means the event exists in the events table, since the schema has no draft flag."
+    ],
+    "outOfScope": [
+      "Attaching the calendar file to email",
+      "Wallet passes (BP-003)",
+      "Recurring events, alarms, and reminders",
+      "Editing or cancelling a published event (BP-009)"
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Save the event from my ticket",
+      "role": "attendee holding a confirmed ticket",
+      "want": "to download the event as a calendar file",
+      "benefit": "it appears in my calendar without retyping anything",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "GET /api/events/[slug]/calendar.ics returns 200 for a published event with Content-Type text/calendar; charset=utf-8 and Content-Disposition attachment; filename=\"<slug>.ics\"."
+        },
+        {
+          "id": "AC-002",
+          "text": "The response contains exactly one VEVENT with UID, DTSTAMP, DTSTART, DTEND, SUMMARY, DESCRIPTION, LOCATION, and STATUS:CONFIRMED, with the UTC offset the event timezone has on that date."
+        },
+        {
+          "id": "AC-003",
+          "text": "Content lines are folded at 75 octets with CRLF and text values escape commas, semicolons, backslashes, and newlines per RFC 5545, so Google Calendar and Apple Calendar accept the file."
+        },
+        {
+          "id": "AC-004",
+          "text": "Every confirmed upcoming registration card in My Tickets exposes Download .ics, Google Calendar, and Outlook actions that work with a keyboard and a screen reader."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Add with one click in Google or Outlook",
+      "role": "attendee who lives in a web calendar",
+      "want": "a prefilled Google or Outlook link",
+      "benefit": "I do not have to download and import a file",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005",
+          "text": "The Google Calendar link opens a pre-filled event with the correct title, UTC start and end, details, and location, and no attendee-specific data."
+        },
+        {
+          "id": "AC-006",
+          "text": "The Outlook link opens a pre-filled compose form with the correct subject, start and end, body, and location."
+        },
+        {
+          "id": "AC-007",
+          "text": "The registration success view offers the same three calendar actions before the redirect to My Tickets."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Trust the time and the place",
+      "role": "attendee",
+      "want": "the calendar entry to carry the right hour and the real venue",
+      "benefit": "I do not arrive at the wrong time or address",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-008",
+          "text": "A physical event renders venue, address, city, state, and country in LOCATION; an online event renders Online plus the event URL in DESCRIPTION and never invents a street address."
+        },
+        {
+          "id": "AC-009",
+          "text": "An unknown or unpublished slug returns 404 with no event data, while a past event still returns a valid ICS file."
+        },
+        {
+          "id": "AC-010",
+          "text": "The ICS and both links contain no attendee name, email, QR payload, or registration id, and the endpoint requires no authentication."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The system MUST serve an RFC 5545 ICS document at /api/events/[slug]/calendar.ics for any published event, from a server route that reads the event through the existing Convex query.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The system MUST render DTSTART and DTEND using the event IANA timezone and the offset in force on that date, falling back to UTC when the stored zone is not a valid IANA identifier.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "The system MUST build Google Calendar and Outlook compose URLs from the same event data, with UTC timestamps and URL-encoded text.",
+      "linkedAcceptanceCriteria": [
+        "AC-005",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "The My Tickets ticket card MUST expose the three calendar actions for confirmed, upcoming registrations only.",
+      "linkedAcceptanceCriteria": [
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "The registration success view MUST expose the same three calendar actions before redirecting.",
+      "linkedAcceptanceCriteria": [
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The system MUST format LOCATION from the event location type and address fields, and MUST NOT fabricate an address.",
+      "linkedAcceptanceCriteria": [
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "The endpoint MUST be public, return 404 for unknown or unpublished slugs, include no attendee data, and keep working for past events.",
+      "linkedAcceptanceCriteria": [
+        "AC-009",
+        "AC-010"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "The ticket and success views MUST add no client JavaScript: the actions are plain anchors and a download link to a server route.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "The ICS route SHOULD answer in under 300 ms at p95 against the existing by_slug read, with no scan of registrations.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "The new actions MUST meet WCAG 2.1 AA: discernible names, visible focus, 44x44 px targets, and no colour-only meaning.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Tests MUST cover line folding, text escaping, DST boundaries, location formatting, and 404 behaviour, not only the happy path.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-003"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "An event spans a DST transition, so the start offset differs from the end offset.",
+      "expectedBehavior": "Both instants render with their own correct offset."
+    },
+    {
+      "id": "EC-002",
+      "description": "A physical event has only venue and city, or an online event has no URL.",
+      "expectedBehavior": "The calendar value degrades to what exists, with no empty parentheses or invented address."
+    },
+    {
+      "id": "EC-003",
+      "description": "The description is very long or contains CRLF.",
+      "expectedBehavior": "The value is folded and escaped, not silently truncated."
+    },
+    {
+      "id": "EC-004",
+      "description": "The event runs across midnight or over several days.",
+      "expectedBehavior": "DTEND remains the real end instant."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "convex/events.ts getEventBySlug",
+      "type": "internal",
+      "notes": "Existing public query; no schema change."
+    },
+    {
+      "name": "lib/event-seo.ts",
+      "type": "internal",
+      "notes": "Server-side formatting helpers; calendar formatters live beside them."
+    },
+    {
+      "name": "Google Calendar compose endpoint",
+      "type": "external",
+      "notes": "Public URL scheme, no API key."
+    },
+    {
+      "name": "Outlook deeplink compose endpoint",
+      "type": "external",
+      "notes": "Public URL scheme, no API key."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A hand-built ICS is rejected by strict clients due to folding or CRLF errors.",
+      "mitigation": "Parse the generated file with a real ICS parser in tests and assert the event fields."
+    },
+    {
+      "id": "RISK-002",
+      "description": "A stored timezone is not a valid IANA id, producing a wrong absolute time.",
+      "mitigation": "Validate with Intl.DateTimeFormat and fall back to UTC, with a test for the fallback."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Deep links exceed practical URL length with long descriptions.",
+      "mitigation": "Cap the description in link URLs and keep the full text in the ICS."
+    }
+  ]
+}

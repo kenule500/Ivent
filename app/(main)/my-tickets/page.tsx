@@ -20,6 +20,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import EventCard from "@/components/event-card";
+import CalendarActions from "@/components/calendar-actions";
 import { useAnnounce } from "@/components/a11y/live-region";
 import type { FunctionReturnType } from "convex/server";
 import { Id } from "@/convex/_generated/dataModel";
@@ -163,18 +164,23 @@ export default function MyTicketsPage() {
                 if (!registration.event) return null;
                 const event = registration.event;
                 return (
-                  <EventCard
+                  <div
                     key={registration._id}
-                    event={event}
-                    action="ticket"
-                    onClick={() =>
-                      setSelectedTicket({
-                        ...registration,
-                        event,
-                      })
-                    }
-                    onDelete={() => handleCancelRegistration(registration._id)}
-                  />
+                    className="flex flex-col gap-3"
+                  >
+                    <EventCard
+                      event={event}
+                      action="ticket"
+                      onClick={() =>
+                        setSelectedTicket({
+                          ...registration,
+                          event,
+                        })
+                      }
+                      onDelete={() => handleCancelRegistration(registration._id)}
+                    />
+                    <CalendarActions event={event} />
+                  </div>
                 );
               })}
             </div>

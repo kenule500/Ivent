@@ -1,0 +1,333 @@
+{
+  "feature": "add-to-calendar",
+  "status": "warn",
+  "checkedAt": "2026-11-30T15:21:06.635Z",
+  "summary": {
+    "matched": 23,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 24,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "lib/calendar.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "lib/calendar.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/api/events/[slug]/calendar.ics/route.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "component",
+        "name": "components/calendar-actions.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "components/calendar-actions.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-tickets/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-tickets/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/_components/register-modal.tsx"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET /api/events/[slug]/calendar.ics",
+        "method": "GET",
+        "path": "/api/events/[slug]/calendar.ics",
+        "action": "create",
+        "resolution": null,
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "title",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "description",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "slug",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "startDate",
+        "fieldType": "number",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "endDate",
+        "fieldType": "number",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "timezone",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "locationType",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "venue",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "address",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "city",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "state",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "country",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "convex/events.ts getEventBySlug",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "lib/event-seo.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "Google Calendar compose endpoint",
+        "action": "no_change",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "Outlook deeplink compose endpoint",
+        "action": "no_change",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "components/AdminAwareLayout.tsx",
+        "file": "components/AdminAwareLayout.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/AdminGuard.tsx",
+        "file": "components/AdminGuard.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/AdminSidebar.tsx",
+        "file": "components/AdminSidebar.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/event-card.tsx",
+        "file": "components/event-card.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/footer.tsx",
+        "file": "components/footer.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/header.tsx",
+        "file": "components/header.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ImagePicker.tsx",
+        "file": "components/ImagePicker.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/maintenance-gate.tsx",
+        "file": "components/maintenance-gate.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/onboarding-modal.tsx",
+        "file": "components/onboarding-modal.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/route-error.tsx",
+        "file": "components/route-error.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/search-location-bar.tsx",
+        "file": "components/search-location-bar.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/SmartImage.tsx",
+        "file": "components/SmartImage.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/theme-provider.tsx",
+        "file": "components/theme-provider.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/upgrade-modal.tsx",
+        "file": "components/upgrade-modal.tsx"
+      },
+      {
+        "type": "component",
+        "name": "lib/admin-nav.ts",
+        "file": "lib/admin-nav.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/analytics-filters.ts",
+        "file": "lib/analytics-filters.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/csv.ts",
+        "file": "lib/csv.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/data.ts",
+        "file": "lib/data.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-seo.ts",
+        "file": "lib/event-seo.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/format.ts",
+        "file": "lib/format.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-slug.ts",
+        "file": "lib/location-slug.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-utils.ts",
+        "file": "lib/location-utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/utils.ts",
+        "file": "lib/utils.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "POST",
+        "path": "/api/generate-event",
+        "file": "app/api/generate-event/route.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}

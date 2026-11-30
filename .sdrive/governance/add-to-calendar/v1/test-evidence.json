@@ -1,0 +1,49 @@
+{
+  "feature": "add-to-calendar",
+  "version": "v1",
+  "command": "node .sdrive/reports/tests/run-suite-evidence.js test/add-to-calendar",
+  "source": "--cmd",
+  "exitCode": 0,
+  "timedOut": false,
+  "signal": null,
+  "commit": "d43663d3e464d585489872685e759af5ebc87420",
+  "branch": "feature/add-to-calendar",
+  "startedAt": "2026-11-30T16:35:59.240Z",
+  "finishedAt": "2026-11-30T16:36:19.152Z",
+  "durationMs": 19908,
+  "outputHash": "sha256:798a8ad2809a938dbe1c2492c0fac28d1852fa3de5c65538adf56136830c60d6",
+  "summary": {
+    "passed": 27,
+    "failed": 0,
+    "skipped": 0,
+    "total": 27
+  },
+  "testIds": [
+    "TEST-001",
+    "TEST-002",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
+    "TEST-006",
+    "TEST-007",
+    "TEST-008",
+    "TEST-009",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012"
+  ],
+  "acIds": [
+    "AC-001",
+    "AC-002",
+    "AC-003",
+    "AC-004",
+    "AC-005",
+    "AC-006",
+    "AC-007",
+    "AC-008",
+    "AC-009",
+    "AC-010"
+  ],
+  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/suite-vitest.json\nTests: 0 failed, 27 passed, 27 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010\nTest IDs: TEST-001 TEST-002 TEST-003 TEST-004 TEST-005 TEST-006 TEST-007 TEST-008 TEST-009 TEST-010 TEST-011 TEST-012\n\n",
+  "recordedAt": "2026-11-30T16:36:19.466Z"
+}

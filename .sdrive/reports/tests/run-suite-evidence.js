@@ -9,7 +9,10 @@
 // directory yet; it does not add, skip, or reinterpret tests. The exit code is
 // Vitest's own success flag.
 //
-// Usage: node .sdrive/reports/tests/run-suite-evidence.js
+// Usage: node .sdrive/reports/tests/run-suite-evidence.js [test-path]
+//
+// An optional path narrows the run to one feature while keeping the same
+// reporter and summary shape; with no argument the whole suite runs.
 
 const { spawnSync } = require("child_process");
 const fs = require("fs");
@@ -20,7 +23,8 @@ const outputFile = path.join(__dirname, "raw", "suite-vitest.json");
 
 fs.mkdirSync(path.dirname(outputFile), { recursive: true });
 
-const command = `npx vitest run --reporter=json --outputFile="${outputFile}"`;
+const selector = process.argv[2] ? ` ${process.argv[2]}` : "";
+const command = `npx vitest run${selector} --reporter=json --outputFile="${outputFile}"`;
 const run = spawnSync(command, {
   cwd: projectRoot,
   shell: true,
@@ -45,15 +49,21 @@ console.log(
 
 // The evidence parser also harvests AC-### IDs from the captured output.
 const acIds = new Set();
+const testIds = new Set();
 
 for (const suite of report.testResults || []) {
   for (const test of suite.assertionResults || []) {
-    for (const match of String(test.fullName || "").matchAll(/\bAC-\d{3}\b/g)) {
+    const fullName = String(test.fullName || "");
+    for (const match of fullName.matchAll(/\bAC-\d{3}\b/g)) {
       acIds.add(match[0]);
+    }
+    for (const match of fullName.matchAll(/\bTEST-\d{3}\b/g)) {
+      testIds.add(match[0]);
     }
   }
 }
 
 console.log(`ACs exercised: ${[...acIds].sort().join(" ")}`);
+console.log(`Test IDs: ${[...testIds].sort().join(" ")}`);
 
 process.exit(report.success ? 0 : 1);
