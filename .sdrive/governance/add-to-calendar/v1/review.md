@@ -4,7 +4,7 @@ Status: PASS
 
 - Feature: `add-to-calendar`
 - Version: v1
-- Commit: `f9bbcbe` (implementation); review recorded against `5b7f631`
+- Commit: d43663d (HEAD at review); implementation in `f9bbcbe`
 - Branch: `feature/add-to-calendar` → `main`
 - Reviewer: Developer
 - Coverage: 10/10 acceptance criteria, 27 tests (TEST-001 … TEST-012)
