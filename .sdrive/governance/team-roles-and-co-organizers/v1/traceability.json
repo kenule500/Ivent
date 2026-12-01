@@ -1,0 +1,254 @@
+{
+  "feature": "team-roles-and-co-organizers",
+  "version": 1,
+  "rows": [
+    {
+      "requirementId": "FR-001",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-013"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-002",
+      "acceptanceCriteriaIds": [
+        "AC-002",
+        "AC-004",
+        "AC-015"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-003",
+      "acceptanceCriteriaIds": [
+        "AC-010"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-004",
+      "acceptanceCriteriaIds": [
+        "AC-007",
+        "AC-008",
+        "AC-009"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-005",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-008"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-006",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-002",
+        "AC-013",
+        "AC-014"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-007",
+      "acceptanceCriteriaIds": [
+        "AC-003",
+        "AC-004"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-008",
+      "acceptanceCriteriaIds": [
+        "AC-015"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-009",
+      "acceptanceCriteriaIds": [
+        "AC-005",
+        "AC-006"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-010",
+      "acceptanceCriteriaIds": [
+        "AC-011"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-011",
+      "acceptanceCriteriaIds": [
+        "AC-005",
+        "AC-007"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-012",
+      "acceptanceCriteriaIds": [
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-013",
+      "acceptanceCriteriaIds": [
+        "AC-008",
+        "AC-009"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-014",
+      "acceptanceCriteriaIds": [
+        "AC-012"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "FR-015",
+      "acceptanceCriteriaIds": [
+        "AC-002",
+        "AC-003",
+        "AC-014"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-001",
+      "acceptanceCriteriaIds": [
+        "AC-009"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-002",
+      "acceptanceCriteriaIds": [
+        "AC-002",
+        "AC-004"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-003",
+      "acceptanceCriteriaIds": [
+        "AC-002",
+        "AC-003",
+        "AC-015"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-004",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-013"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-005",
+      "acceptanceCriteriaIds": [
+        "AC-007"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-006",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-003"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-007",
+      "acceptanceCriteriaIds": [
+        "AC-011"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-008",
+      "acceptanceCriteriaIds": [
+        "AC-002"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-009",
+      "acceptanceCriteriaIds": [
+        "AC-003",
+        "AC-012"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    },
+    {
+      "requirementId": "NFR-010",
+      "acceptanceCriteriaIds": [
+        "AC-002"
+      ],
+      "taskIds": [],
+      "testIds": [],
+      "status": "not_started"
+    }
+  ]
+}

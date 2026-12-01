@@ -1,0 +1,462 @@
+{
+  "feature": "team-roles-and-co-organizers",
+  "title": "Team Roles and Co-organizers",
+  "version": 1,
+  "overview": {
+    "problemStatement": "An event has exactly one operator: events.organizerId is the only ownership signal, and every organizer surface checks it inline. A second organizer, agency account manager, or door volunteer has no way in without sharing one login, which destroys accountability and puts revenue, attendee email addresses, and deletion behind the same credential. The audit table exists but records platform-admin actions only; there is no event-team vocabulary.",
+    "proposedSolution": "Add per-event membership and invitation tables, a shared role resolver, and an invitation flow. The owner stays events.organizerId and remains the only person who can manage the team or delete the event. Co-organizers operate the existing dashboard, attendee records, cancellation, check-in, and CSV export; check-in staff get a minimal check-in projection and no PII or revenue. Invitations use 256-bit single-use tokens stored as SHA-256 hashes, expire after seven days, and are bound to the invited email. Every team change writes an audit row. Existing events need no backfill.",
+    "targetAudience": "Event owners and agencies running events with more than one operator, invited co-organizers and door staff, and platform operators reviewing access changes.",
+    "assumptions": [
+      "The event owner is an individual user and ownership transfer is out of scope.",
+      "Clerk supplies the current primary email used for invitation matching.",
+      "Mailtrap is configured in deployed environments; when it is not, invitation creation still succeeds and returns the link.",
+      "The admin audit UI can display additive action strings without a schema migration beyond the Convex union.",
+      "BP-009 edit/cancel/reschedule is not available; future event-edit endpoints must use the same role resolver.",
+      "No external research was required; the specification is grounded in the repository and the product backlog."
+    ],
+    "outOfScope": [
+      "Editing, cancelling, or rescheduling a published event (BP-009).",
+      "Ownership transfer, multiple owners, or organization-owned events.",
+      "A public organizer profile or verified badge (BP-012).",
+      "Per-ticket assignment, staff scheduling, or shift management.",
+      "Platform admin role changes; users.role stays separate from event membership.",
+      "In-app notifications or a notification centre.",
+      "Billing, seats, or paid team plans."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Invite someone to help run my event",
+      "role": "event owner",
+      "want": "to invite a teammate by email with a specific role",
+      "benefit": "I do not have to share my login",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given the owner opens the Team section of an event, they can enter an email, choose Co-organizer or Check-in staff, and send an invitation; the pending invitation then appears with its role and expiry."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given a successful invitation, Ivent shows the owner a copyable invite link and sends the same link by email; the database stores only a SHA-256 hash of the token, never the token itself."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given the invite email fails to send, the invitation remains pending and the owner still receives a working copyable link."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Accept an invitation with the right account",
+      "role": "invited teammate",
+      "want": "to open the link, sign in with the invited email, and join the event",
+      "benefit": "access is granted to me and not to whoever holds the link",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-003",
+          "text": "Given a signed-in user whose account email matches the invitation, case-insensitively, and an unexpired pending token, accepting creates an active membership with the invited role and marks the invitation accepted; the same token cannot be accepted a second time."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given a token that is unknown, expired, revoked, already used, or presented by a user with a different email, acceptance is refused with a clear non-enumerating message and no membership is created; a mismatch does not consume a valid token."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Control what each teammate can do",
+      "role": "event owner",
+      "want": "to change or remove a teammate's role",
+      "benefit": "access matches the work they are doing",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005",
+          "text": "Given an active member, the owner can change their role between Co-organizer and Check-in staff; the next query or mutation reflects the new role immediately and the audit log records the change."
+        },
+        {
+          "id": "AC-006",
+          "text": "Given an active member, the owner can remove them; every event-scoped query and mutation denies them on the next request and the audit log records the removal."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given Check-in staff, they can list check-in fields and check attendees in, but they cannot read attendee email addresses, revenue, the attendee CSV, team management, or delete the event."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given a Co-organizer, they can view the dashboard and full attendee records, cancel registrations, and check attendees in, but they cannot manage the team or delete the event."
+        },
+        {
+          "id": "AC-015",
+          "text": "Given a pending invitation, the owner can resend it, which invalidates the previous link and issues a new one, or revoke it, after which the link is refused."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Keep access correct for existing events",
+      "role": "platform operator",
+      "want": "existing events and non-members to keep the same access they have today",
+      "benefit": "adding a team does not widen who can see attendee data",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-009",
+          "text": "Given a signed-in user who is neither the owner nor an active member, every event-scoped organizer query and mutation rejects them with an authorization error, regardless of what the UI renders."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given an event created before this version, its owner retains every existing capability without a membership row or a data migration."
+        },
+        {
+          "id": "AC-011",
+          "text": "Given a user who is a member of someone else's event, /my-events shows that event with the user's role, while unrelated events stay hidden."
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Know who changed the team",
+      "role": "event owner or operator",
+      "want": "an audit trail of team changes",
+      "benefit": "access can be reviewed after the fact",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-012",
+          "text": "Given an invite, resend, revoke, acceptance, decline, role change, or removal, an audit row records the actor, event, action, and non-secret metadata such as email and role; the owner can read the event's recent team activity, and no audit row contains a raw invite token."
+        },
+        {
+          "id": "AC-013",
+          "text": "Given an email address that is already an active member or already has a pending invitation for the event, a new invitation is refused without creating a duplicate; the existing state stays intact."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The eventMembers table MUST store eventId, userId, role (co_organizer or check_in), invitedBy, and timestamps, with indexes for lookup by event and by user; a user MUST have at most one active membership per event.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The eventInvites table MUST store eventId, normalized email, role, tokenHash, status (pending, accepted, revoked, declined), invitedBy, expiresAt, and timestamps, with indexes on tokenHash, by event, and by event plus email.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-004",
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "The event owner MUST remain events.organizerId; ownership MUST NOT be represented as a membership row and MUST NOT be transferable or removable in this version.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "A shared Convex resolver MUST return owner, co_organizer, check_in, or none for an event and user, and every event-scoped organizer query or mutation MUST authorize through it rather than comparing organizerId inline.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-008",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "The owner MUST be able to list active members and pending invitations; a Co-organizer MAY read that list but MUST NOT mutate it; Check-in staff MUST NOT read it.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The owner MUST be able to create an invitation for a normalized email and a valid role; the system MUST generate a 256-bit random token, store only its SHA-256 hash, set a seven-day expiry, and enforce one pending invitation per event and email.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002",
+        "AC-013",
+        "AC-014"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "A signed-in user whose email matches a pending, unexpired invitation MUST be able to accept it, creating one active membership transactionally; a repeated or concurrent acceptance MUST NOT create a duplicate membership.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "The owner MUST be able to resend a pending invitation, rotating its token and expiry, and MUST be able to revoke it; revoked or superseded tokens MUST be refused.",
+      "linkedAcceptanceCriteria": [
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "The owner MUST be able to change an active member's role or remove the member; removal MUST take effect for the next request, not on the member's next page refresh only.",
+      "linkedAcceptanceCriteria": [
+        "AC-005",
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "getMyEvents MUST return events the user owns and events where the user has an active membership, including the viewer's role and enough event data for the existing card.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "The event dashboard MUST adapt to the viewer's role: the owner and Co-organizer see the existing dashboard, while Check-in staff see event identity and check-in counts without revenue or attendee email addresses.",
+      "linkedAcceptanceCriteria": [
+        "AC-005",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "getEventRegistrations and the check-in mutation MUST authorize through the resolver; Check-in staff MUST receive only check-in fields (name, QR code, status, checked-in timestamp) and Co-organizers MUST retain the full record; registration cancellation MUST be limited to the owner and Co-organizer.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "Event deletion and team mutations MUST be limited to the owner; the UI MUST hide those controls from Co-organizers and Check-in staff, but the server check is authoritative.",
+      "linkedAcceptanceCriteria": [
+        "AC-008",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-014",
+      "text": "Every team lifecycle event MUST write an audit row using the existing auditLogs table and a new event-team action vocabulary; the owner MUST be able to read a bounded recent-activity list for the event.",
+      "linkedAcceptanceCriteria": [
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-015",
+      "text": "Invitation links MUST resolve to a protected /invite/<token> page that previews the event, role, and invited email, asks the user to sign in if needed, and offers accept and decline actions; the invite email MUST use the existing Mailtrap transport, and a failed send MUST NOT roll back the invitation.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-003",
+        "AC-014"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "Authorization MUST be enforced server-side for every event-scoped query, mutation, and action; hiding a button is never the control.",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Invite tokens MUST be at least 256 bits of cryptographic randomness, stored only as SHA-256 hashes, single-use, expiring after seven days, and never written to logs, audit metadata, URLs beyond the invite link itself, or error messages.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Invitation creation, resend, and acceptance MUST be rate limited per acting user; the existing @convex-dev/rate-limiter setup MUST be extended rather than bypassed.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-003",
+        "AC-015"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Email and role input MUST be validated on the client with Zod and in Convex with argument validators; emails MUST be trimmed and lower-cased, roles MUST be a closed union, and length caps MUST prevent oversized writes.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Responses to Check-in staff MUST minimize personal data: no attendee email, no revenue, no user id, and no export payload.",
+      "linkedAcceptanceCriteria": [
+        "AC-007"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "The Team section, invite dialog, and accept page MUST use labelled controls, keyboard-operable dialogs, visible focus, and a layout that works at 360px wide, reusing components/ui.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "text": "Team reads MUST use indexes and bounded limits (at most 100 members, 100 pending invites, and 50 activity rows) so an event cannot force a full-table scan.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "text": "This feature MUST NOT add a dependency: token generation and hashing use Node's crypto, email uses the existing Mailtrap transport, and the UI uses existing primitives.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "text": "User-controlled values such as event titles and emails MUST render through React escaping; dangerouslySetInnerHTML MUST NOT be introduced on the Team, invite, or activity surfaces.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "text": "Invite secrets and email-provider credentials MUST remain server-side environment values; the invite page MUST be served over HTTPS in production with the existing security headers and HSTS policy.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "The invited email already belongs to an active member.",
+      "expectedBehavior": "The invitation is refused and the member list is unchanged."
+    },
+    {
+      "id": "EC-002",
+      "description": "A pending invitation already exists for the same event and email.",
+      "expectedBehavior": "A second invite is refused; the owner can resend the existing one."
+    },
+    {
+      "id": "EC-003",
+      "description": "The same token is accepted twice, or two requests race.",
+      "expectedBehavior": "Exactly one membership exists; the second request succeeds idempotently for the same user or is refused as used, without duplicating the row."
+    },
+    {
+      "id": "EC-004",
+      "description": "A signed-in user with a different email opens the link.",
+      "expectedBehavior": "Access is refused and the valid invitation remains usable by the intended recipient."
+    },
+    {
+      "id": "EC-005",
+      "description": "The invitation expires while the page is open.",
+      "expectedBehavior": "Acceptance is refused and the owner must resend."
+    },
+    {
+      "id": "EC-006",
+      "description": "A member is removed while their dashboard is open.",
+      "expectedBehavior": "The live query stops returning data and the next mutation is denied."
+    },
+    {
+      "id": "EC-007",
+      "description": "A member's role changes from Co-organizer to Check-in staff.",
+      "expectedBehavior": "Revenue and email fields disappear on the next query; previously loaded data is not trusted by the server."
+    },
+    {
+      "id": "EC-008",
+      "description": "The owner attempts to remove or demote themselves.",
+      "expectedBehavior": "The mutation refuses because the owner has no membership row."
+    },
+    {
+      "id": "EC-009",
+      "description": "The invited person has no account yet.",
+      "expectedBehavior": "They can sign up with the invited email, return to the link, and accept."
+    },
+    {
+      "id": "EC-010",
+      "description": "The invited person changes their Clerk email after the invite.",
+      "expectedBehavior": "Acceptance requires the current account email to match; the owner resends to the new address."
+    },
+    {
+      "id": "EC-011",
+      "description": "A platform admin is also a team member.",
+      "expectedBehavior": "Platform role and event role remain orthogonal; admin tools are unchanged."
+    },
+    {
+      "id": "EC-012",
+      "description": "An event predates this feature.",
+      "expectedBehavior": "It has no membership rows and its owner still passes every check."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "Clerk authentication + Convex identity",
+      "type": "internal",
+      "notes": "Existing secureQuery/secureMutation identity path."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "notes": "Already installed; extend with invite budgets."
+    },
+    {
+      "name": "Mailtrap transport (convex/emailService.ts)",
+      "type": "internal",
+      "notes": "Existing sendEmail path; add a team_invite template category."
+    },
+    {
+      "name": "components/ui",
+      "type": "internal",
+      "notes": "Dialog, Select, Badge, Button, Card, Tabs already present."
+    },
+    {
+      "name": "BP-009 edit/cancel/reschedule",
+      "type": "external",
+      "notes": "Not available in this version; future edit endpoints must use the same role resolver."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A missed event-scoped endpoint keeps checking organizerId and grants or denies the wrong person.",
+      "mitigation": "FR-004/AC-009 and a repository audit of every event-scoped function."
+    },
+    {
+      "id": "RISK-002",
+      "description": "Check-in staff receive attendee PII because the existing registrations query returns full rows.",
+      "mitigation": "A dedicated check-in projection and NFR-005/AC-007."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Invite tokens leak through referrers, analytics, logs, or screenshots.",
+      "mitigation": "Hashed storage, no logging, existing strict referrer policy, and no token in audit rows."
+    },
+    {
+      "id": "RISK-004",
+      "description": "Invite email is not delivered or lands in spam, blocking onboarding.",
+      "mitigation": "The owner always gets a copyable link and can resend (AC-014/AC-015)."
+    },
+    {
+      "id": "RISK-005",
+      "description": "Two concurrent accepts create duplicate memberships.",
+      "mitigation": "Transactional check-and-insert and a code-level uniqueness check (FR-007)."
+    },
+    {
+      "id": "RISK-006",
+      "description": "Extending the auditLogs.action union breaks the admin audit filter.",
+      "mitigation": "Additive literals and a test that existing filters still parse."
+    },
+    {
+      "id": "RISK-007",
+      "description": "BP-009 lands later with new endpoints that bypass the resolver.",
+      "mitigation": "The plan names the resolver as the required entry point and review checks new event-scoped endpoints against it."
+    }
+  ]
+}
