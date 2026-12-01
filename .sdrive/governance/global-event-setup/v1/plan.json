@@ -247,7 +247,7 @@
     },
     {
       "method": "GET",
-      "path": "convex.commandCenter.getOverview",
+      "path": "convex.commandCenter.getTrends",
       "action": "modify",
       "authenticationRequired": true,
       "linkedRequirements": [

@@ -1,0 +1,405 @@
+{
+  "feature": "global-event-setup",
+  "status": "warn",
+  "checkedAt": "2026-12-01T14:26:31.487Z",
+  "summary": {
+    "matched": 41,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 13,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/currency.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "lib/currency.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platformData.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "convex/platformData.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/reports.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/reports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/dashboard.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analytics.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/commandCenter.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/commandCenter.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/create-event/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/create-event/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/_components/register-modal.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/[eventId]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/admin/event-details-modal.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "components/admin/event-details-modal.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/admin/reports/[eventId]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/admin/reports/[eventId]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/admin/dashboard/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/admin/dashboard/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/admin/analytics/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/admin/analytics/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/explore/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/explore/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/explore/[slug]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/explore/[slug]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "test/global-event-setup/currency.test.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "test/global-event-setup/currency.test.ts"
+      },
+      {
+        "type": "component",
+        "name": "test/global-event-setup/create-event-validation.test.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "test/global-event-setup/create-event-validation.test.ts"
+      },
+      {
+        "type": "component",
+        "name": "test/global-event-setup/analytics-currency.test.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "test/global-event-setup/analytics-currency.test.ts"
+      },
+      {
+        "type": "component",
+        "name": "test/global-event-setup/price-surfaces.test.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "test/global-event-setup/price-surfaces.test.tsx"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.events.createEvent",
+        "method": "POST",
+        "path": "convex.events.createEvent",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.reports.getEventReport",
+        "method": "GET",
+        "path": "convex.reports.getEventReport",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/reports.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.dashboard.getEventDashboard",
+        "method": "GET",
+        "path": "convex.dashboard.getEventDashboard",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.analytics.getSummary",
+        "method": "GET",
+        "path": "convex.analytics.getSummary",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.analytics.getTimeSeries",
+        "method": "GET",
+        "path": "convex.analytics.getTimeSeries",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.commandCenter.getTrends",
+        "method": "GET",
+        "path": "convex.commandCenter.getTrends",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/commandCenter.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "currency",
+        "fieldType": "string (ISO 4217)",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "country",
+        "fieldType": "string (ISO 3166-1 display name)",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "city",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "state",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "ticketPrice",
+        "fieldType": "number (major units)",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "ticketType",
+        "fieldType": "\"free\" | \"paid\"",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "platformSettings",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "platformSettings",
+        "name": "defaultCurrency",
+        "fieldType": "string (ISO 4217)",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "platformSettings",
+        "name": "defaultCountry",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "country-state-city",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "lib/format.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "lib/currency.ts",
+        "action": "add",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "lib/admin-nav.ts",
+        "file": "lib/admin-nav.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/analytics-filters.ts",
+        "file": "lib/analytics-filters.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/calendar.ts",
+        "file": "lib/calendar.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/csv.ts",
+        "file": "lib/csv.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/data.ts",
+        "file": "lib/data.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-seo.ts",
+        "file": "lib/event-seo.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/format.ts",
+        "file": "lib/format.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-slug.ts",
+        "file": "lib/location-slug.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-utils.ts",
+        "file": "lib/location-utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/utils.ts",
+        "file": "lib/utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "test/global-event-setup/create-event-form-currency.test.tsx",
+        "file": "test/global-event-setup/create-event-form-currency.test.tsx"
+      },
+      {
+        "type": "endpoint",
+        "method": "GET",
+        "path": "/api/events/[slug]/calendar.ics",
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "POST",
+        "path": "/api/generate-event",
+        "file": "app/api/generate-event/route.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}

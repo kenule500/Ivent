@@ -106,7 +106,10 @@ const CANDIDATE_ROOTS = [
   "i18n",
   "content",
   "convex",
-  "hooks"
+  "hooks",
+  // Plans name test files as components; excluding the test root made every
+  // planned test file report as missing even when it existed.
+  "test"
 ];
 
 const IGNORED_DIRS = new Set([
@@ -361,13 +364,14 @@ function detectEndpoints(files) {
     if (relative.startsWith("convex/") && /\.ts$/.test(relative)) {
       const moduleName = relative.replace(/\.ts$/, "");
       const convexFnMatches = content.matchAll(
-        /export\s+const\s+(\w+)\s*=\s*(internalQuery|internalMutation|internalAction|query|mutation|action)\s*\(/g
+        /export\s+const\s+(\w+)\s*=\s*(internalQuery|internalMutation|internalAction|secureQuery|secureMutation|secureAction|query|mutation|action)\s*\(/g
       );
 
       for (const match of convexFnMatches) {
         const kind = match[2];
         endpoints.push({
-          method: kind.endsWith("Query") || kind === "query" ? "GET" : "POST",
+          method:
+            kind.endsWith("Query") || kind === "query" ? "GET" : "POST",
           path: `${moduleName}:${match[1]}`,
           file: relative
         });
@@ -857,8 +861,17 @@ function diffPlanAgainstCode(planItems, code) {
     }
 
     if (item.type === "endpoint") {
+      // Plans may name a Convex function with client dot notation
+      // (convex.events.createEvent) or scanner notation
+      // (convex/events:createEvent); both address the same export.
+      const canonicalEndpoint = (value) => {
+        const dotted = String(value).match(/^convex\.([^.]+)\.([^.]+)$/);
+        return dotted ? `convex/${dotted[1]}:${dotted[2]}` : value;
+      };
       const found = codeEndpoints.find(
-        (e) => e.method === item.method && e.path === item.path
+        (e) =>
+          e.method === item.method &&
+          canonicalEndpoint(e.path) === canonicalEndpoint(item.path)
       );
 
       if (found) {

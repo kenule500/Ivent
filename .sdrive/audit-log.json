@@ -928,6 +928,52 @@
       "event": "gate_approved",
       "prevHash": "031a00a26ea507049c8882447e9eee771a1b425b4d2cf13a20b1078cd0c0933a",
       "hash": "dab15b55d1a320a61de181b6ca349a7a1afe38394897a0e133f5b07f20ff56ef"
+    },
+    {
+      "timestamp": "2026-12-01T14:23:14.117Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "total": 309,
+      "durationMs": 130533,
+      "event": "test_passed",
+      "prevHash": "dab15b55d1a320a61de181b6ca349a7a1afe38394897a0e133f5b07f20ff56ef",
+      "hash": "aba8eb08ab761b039c28d49eb523e84c723ca7855cbfb7b2d17ce540fac0f441"
+    },
+    {
+      "timestamp": "2026-12-01T14:28:48.239Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "total": 309,
+      "durationMs": 123326,
+      "event": "test_passed",
+      "prevHash": "aba8eb08ab761b039c28d49eb523e84c723ca7855cbfb7b2d17ce540fac0f441",
+      "hash": "0392fa0297af4ef21166b2c0b2bcdff027c787b96fd81c597fcb2de3cca9b1e2"
+    },
+    {
+      "timestamp": "2026-12-01T14:35:25.103Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "0392fa0297af4ef21166b2c0b2bcdff027c787b96fd81c597fcb2de3cca9b1e2",
+      "hash": "6bf6e4a6a88f5214dd9b800bc07570ece5da8d7b717550cdaee7ea519c8d4e06"
+    },
+    {
+      "timestamp": "2026-12-01T14:42:45.195Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "6bf6e4a6a88f5214dd9b800bc07570ece5da8d7b717550cdaee7ea519c8d4e06",
+      "hash": "6538ce96656cefaa2a7f46d360276e607f6346d9e685fc24bace8ca96963697b"
     }
   ]
 }
