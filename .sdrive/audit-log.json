@@ -974,6 +974,15 @@
       "event": "gate_approved",
       "prevHash": "6bf6e4a6a88f5214dd9b800bc07570ece5da8d7b717550cdaee7ea519c8d4e06",
       "hash": "6538ce96656cefaa2a7f46d360276e607f6346d9e685fc24bace8ca96963697b"
+    },
+    {
+      "timestamp": "2026-12-01T15:05:13.861Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "6538ce96656cefaa2a7f46d360276e607f6346d9e685fc24bace8ca96963697b",
+      "hash": "50cf2cb4069215b0e8c001947763429a27c336f462db04adedfd86147285ef84"
     }
   ]
 }

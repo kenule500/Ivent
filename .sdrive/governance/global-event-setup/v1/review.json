@@ -1,0 +1,180 @@
+{
+  "feature": "global-event-setup",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "cc7278608585a9c1b570b0f1a60760656739200a",
+  "base": "main",
+  "branch": "feature/global-event-setup",
+  "reviewedBy": "Developer",
+  "reviewedAt": "2026-12-01T14:22:15.693Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "currency.test.ts and create-event-form-currency.test.tsx — the paid form preselects platform.getPublicDefaults().defaultCurrency, the schema accepts the code, and createEvent stores it so getEventBySlug returns it."
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "currency.test.ts — JPY renders 1,200 with no decimals, KWD keeps three, an invalid code degrades to 'ZZZ 12.5'; price-surfaces.test.ts — no naira literal remains on any app/component price path."
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "create-event-form-currency.test.tsx — selecting Germany replaces the region list with German states and Berlin is offered as a city; create-event allows free-text city/region when the dataset has none."
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "create-event.test.ts — a physical event without a city rejects with 'A physical event needs a city and a country.', an online event with no location saves, venue and address stay optional."
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "price-surfaces.test.ts — all six price surfaces import formatCurrency and resolveEventCurrency; event-detail.test.tsx renders €5,000 for a EUR event and no ₦ appears in app/components."
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "analytics.test.ts — USD 100 + EUR 50 yields two buckets, revenueMixed true and no combined total; a single JPY event reports 1,200 and revenueCurrency JPY."
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "explore.test.tsx and explore-slug.test.tsx — the heading is 'Popular around the world' and the city-state line is built from state plus the event country, not a hard-coded Nigeria."
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "currency.test.ts — resolveEventCurrency falls back platform default then USD when the stored field is missing; event-detail.test.tsx keeps rendering an event whose country is Nigeria."
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "create-event.test.ts — currency ZZZ and country Atlantis reject and leave the events table empty; lowercase 'eur' normalises and stores as EUR."
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "price-surfaces.test.ts — no client file statically imports country-state-city; the only occurrences are dynamic import() calls, and creating an event still loads the cascade."
+    },
+    {
+      "id": "NFR-001",
+      "status": "pass",
+      "detail": "price-surfaces.test.ts — dynamic importers include the create-event page; onboarding-modal was converted from a static import to the same dynamic loader."
+    },
+    {
+      "id": "NFR-002",
+      "status": "pass",
+      "detail": "currency.test.ts — formatting uses lib/format.ts only; Intl resolvedOptions decides minor units and the catch path returns CODE plus formatNumber."
+    },
+    {
+      "id": "NFR-003",
+      "status": "pass",
+      "detail": "package.json unchanged; supportedCurrencyCodes uses Intl.supportedValuesOf('currency') with a static fallback, countries come from the installed country-state-city."
+    },
+    {
+      "id": "NFR-004",
+      "status": "pass",
+      "detail": "create-event-form-currency.test.tsx — selects are the shared components/ui/select with visible labels and keyboard operation; the form uses a responsive grid at 360px."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "issue": "convex/exports.ts still sums AnalyticsRow.revenue across currencies in the CSV export. AC-006 covers dashboard and report totals and the export was outside the approved tasks; a future export should group by currency or label the column.",
+      "location": "convex/exports.ts",
+      "fixRequired": false,
+      "acIds": [
+        "AC-006"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "components/onboarding-modal.tsx imported the full country-state-city dataset statically, which is exactly the first-load cost NFR-001 forbids. It now uses the same lazy import() as the create-event form while keeping its Nigeria-only flow.",
+      "location": "components/onboarding-modal.tsx",
+      "fixRequired": false,
+      "acIds": [
+        "AC-010"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "The revenue summary field stays 0 when revenueMixed is true; the analytics summary, dashboard, and command center read the per-currency buckets instead, so the zero is never presented as a real total.",
+      "location": "convex/analytics.ts",
+      "fixRequired": false,
+      "acIds": [
+        "AC-006"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "The approved plan named convex.commandCenter.getOverview, but the command center's overview metric is the existing getTrends query. Verification was extended to accept dotted Convex names, secureQuery/secureMutation wrappers, and the test root, and the plan contract was corrected to getTrends so drift reports zero missing items.",
+      "location": ".sdrive/scripts/verify.js, .sdrive/governance/global-event-setup/v1/plan.json",
+      "fixRequired": false,
+      "acIds": [
+        "AC-006"
+      ]
+    }
+  ],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/global-event-setup/v1/test-evidence.json",
+    "verification": ".sdrive/governance/global-event-setup/v1/verification.json",
+    "testReport": ".sdrive/reports/tests/raw/suite-vitest.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "createEvent validates currency and country against ISO lists before writing; the new public defaults query returns only defaultCurrency and defaultCountry and reads no user data; no new package or secret was added.",
+    "secrets": "clean",
+    "dependencies": "clean",
+    "baseline": [
+      {
+        "id": "input-validation",
+        "status": "pass",
+        "detail": "Unknown currency, malformed code, unknown country, and physical events without a city all reject before any insert."
+      },
+      {
+        "id": "no-privilege-change",
+        "status": "pass",
+        "detail": "getPublicDefaults is a read-only query exposing the two non-sensitive platform defaults; admin-only getSettings is untouched."
+      },
+      {
+        "id": "no-attendee-data",
+        "status": "pass",
+        "detail": "The per-currency analytics change only regroups existing event and registration totals; it returns no attendee fields."
+      }
+    ]
+  },
+  "performance": {
+    "status": "not_verified",
+    "reason": "A production build needs a Convex deployment URL, so first-load bytes were not measured in this environment. The dataset remains behind a dynamic import and no dependency was added.",
+    "method": "Static import audit plus the existing Vitest suite; deferred to the deployment check.",
+    "nfr": [
+      {
+        "id": "NFR-001",
+        "target": "Country dataset outside first-load JS",
+        "measured": "no static client import; two dynamic import() sites",
+        "status": "pass"
+      },
+      {
+        "id": "NFR-002",
+        "target": "One formatter, safe invalid-code fallback",
+        "measured": "formatCurrency unit tests for JPY/KWD/ZZZ",
+        "status": "pass"
+      },
+      {
+        "id": "NFR-003",
+        "target": "No new dependency",
+        "measured": "package.json and lockfile unchanged",
+        "status": "pass"
+      },
+      {
+        "id": "NFR-004",
+        "target": "Labelled, keyboard-usable selects",
+        "measured": "cascade test drives the country and region selects",
+        "status": "pass"
+      }
+    ]
+  }
+}
