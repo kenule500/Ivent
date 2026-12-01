@@ -140,6 +140,7 @@ export const getEventReport = query({
         capacity: event.capacity,
         ticketType: event.ticketType,
         ticketPrice: event.ticketPrice ?? 0,
+        currency: event.currency ?? null,
         organizer: organizer?.name ?? "Unknown organizer",
       },
       attendance: {

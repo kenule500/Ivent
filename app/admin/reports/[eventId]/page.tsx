@@ -23,6 +23,7 @@ import {
   formatNumber,
   formatPercent,
 } from "@/lib/format";
+import { resolveEventCurrency } from "@/lib/currency";
 
 export default function EventReportPage() {
   const { currency: CURRENCY } = usePlatformSettings();
@@ -110,7 +111,9 @@ export default function EventReportPage() {
                 </div>
                 <Badge variant={data.event.ticketType === "paid" ? "default" : "secondary"}>
                   {data.event.ticketType === "paid"
-                    ? `Paid · ${formatCurrency(data.event.ticketPrice, { currency: CURRENCY })}`
+                    ? `Paid · ${formatCurrency(data.event.ticketPrice, {
+                        currency: resolveEventCurrency(data.event, CURRENCY),
+                      })}`
                     : "Free"}
                 </Badge>
               </div>
@@ -148,7 +151,9 @@ export default function EventReportPage() {
                     },
                     {
                       label: "Estimated revenue",
-                      value: formatCurrency(data.revenue, { currency: CURRENCY }),
+                      value: formatCurrency(data.revenue, {
+                        currency: resolveEventCurrency(data.event, CURRENCY),
+                      }),
                     },
                   ].map((item) => (
                     <Card key={item.label}>

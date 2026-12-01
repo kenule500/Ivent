@@ -23,6 +23,7 @@ vi.mock("@/hooks/useConvexQuery", () => ({
 vi.mock("@/convex/_generated/api", () => ({
   api: {
     users: { getCurrentUser: { __apiName: "users.getCurrentUser" } },
+    platform: { getPublicDefaults: { __apiName: "platform.getPublicDefaults" } },
     events: { createEvent: { __apiName: "events.createEvent" } },
   },
 }));

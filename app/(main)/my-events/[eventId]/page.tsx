@@ -23,6 +23,8 @@ import {
 import { useConvexQuery, useConvexMutation } from "@/hooks/useConvexQuery";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
+import { resolveEventCurrency } from "@/lib/currency";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -268,7 +270,9 @@ export default function EventDashboardPage() {
               <div>
                 <p className="text-2xl font-bold tracking-tight">
                   {event.ticketType === "paid"
-                    ? `₦${stats.totalRevenue}`
+                    ? formatCurrency(stats.totalRevenue, {
+                        currency: resolveEventCurrency(event),
+                      })
                     : `${stats.checkInRate}%`}
                 </p>
                 <p className="text-xs text-muted-foreground">

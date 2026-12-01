@@ -1,5 +1,7 @@
 import { v } from "convex/values";
 import { secureQuery } from "./helpers";
+import { readSettings, withDefaults } from "./platformData";
+import { resolveEventCurrency } from "../lib/currency";
 
 // Get event with detailed stats for dashboard
 export const getEventDashboard = secureQuery({
@@ -62,9 +64,13 @@ export const getEventDashboard = secureQuery({
     const isEventToday = today >= startDay && today <= endDay;
     const isEventPast = event.endDate < now;
 
+    const settings = withDefaults(await readSettings(ctx));
+    const currency = resolveEventCurrency(event, settings.defaultCurrency);
+
     return {
-      event,
+      event: { ...event, currency },
       stats: {
+        currency,
         totalRegistrations,
         checkedInCount,
         pendingCount,

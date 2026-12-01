@@ -1,7 +1,30 @@
 import { query } from "./_generated/server";
 import { v } from "convex/values";
+import { Country } from "country-state-city";
 import { secureMutation, secureQuery } from "./helpers";
+import { normalizeCurrencyCode, resolveEventCurrency } from "../lib/currency";
+import { readSettings, withDefaults } from "./platformData";
 import { QueryCtx, MutationCtx } from "./_generated/server";
+
+const COUNTRY_NAMES = new Map(
+  Country.getAllCountries().map((country) => [
+    country.name.trim().toLowerCase(),
+    country.name,
+  ])
+);
+
+/** Canonical ISO 3166-1 display name; undefined when blank, throws when unknown. */
+function resolveCountryName(value?: string): string | undefined {
+  const candidate = value?.trim();
+  if (!candidate) return undefined;
+
+  const canonical = COUNTRY_NAMES.get(candidate.toLowerCase());
+  if (!canonical) {
+    throw new Error("Choose a country from the list.");
+  }
+
+  return canonical;
+}
 
 // Helper function to safely resolve cover image URLs across Unsplash, Base64, and Convex Storage IDs
 async function resolveImageUrl(ctx: QueryCtx | MutationCtx, imageSource?: string) {
@@ -44,12 +67,13 @@ export const createEvent = secureMutation({
     locationType: v.union(v.literal("physical"), v.literal("online")),
     venue: v.optional(v.string()),
     address: v.optional(v.string()),
-    city: v.string(),
+    city: v.optional(v.string()),
     state: v.optional(v.string()),
-    country: v.string(),
+    country: v.optional(v.string()),
     capacity: v.number(),
     ticketType: v.union(v.literal("free"), v.literal("paid")),
     ticketPrice: v.optional(v.number()),
+    currency: v.optional(v.string()),
     coverImage: v.optional(v.string()),
     themeColor: v.optional(v.string()),
     sponsors: v.optional(
@@ -96,15 +120,47 @@ export const createEvent = secureMutation({
 
     const sponsors = sponsorList.length > 0 ? sponsorList : undefined;
 
+    const isPhysical = args.locationType === "physical";
+    if (isPhysical && (!args.city?.trim() || !args.country?.trim())) {
+      throw new Error("A physical event needs a city and a country.");
+    }
+
+    const country = resolveCountryName(args.country);
+    const city = isPhysical ? args.city?.trim() : undefined;
+    const state = isPhysical ? args.state?.trim() : undefined;
+
+    if (args.currency !== undefined && !normalizeCurrencyCode(args.currency)) {
+      throw new Error("Choose a supported currency.");
+    }
+
+    const settings = withDefaults(await readSettings(ctx));
+    const currency =
+      normalizeCurrencyCode(args.currency) ??
+      normalizeCurrencyCode(settings.defaultCurrency) ??
+      "USD";
+
     const slug = args.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
 
-    const { hasPro: _, themeColor: __, sponsors: ___, ...dbArgs } = args;
+    const {
+      hasPro: _,
+      themeColor: __,
+      sponsors: ___,
+      city: __city,
+      state: __state,
+      country: ___country,
+      currency: ____currency,
+      ...dbArgs
+    } = args;
 
     const eventId = await ctx.db.insert("events", {
       ...dbArgs,
+      city,
+      state,
+      country,
+      currency,
       themeColor,
       sponsors,
       slug: `${slug}-${Date.now()}`,
@@ -150,8 +206,11 @@ export const getEventBySlug = query({
       }))
     );
 
+    const settings = withDefaults(await readSettings(ctx));
+
     return {
       ...event,
+      currency: resolveEventCurrency(event, settings.defaultCurrency),
       coverImageUrl,
       sponsors,
     };

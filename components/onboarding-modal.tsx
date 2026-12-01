@@ -1,11 +1,10 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useConvexMutation } from "@/hooks/useConvexQuery";
 import { MapPin, Heart, ArrowRight, ArrowLeft } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
-import { State, City } from "country-state-city";
 import {
   Dialog,
   DialogContent,
@@ -45,20 +44,38 @@ export default function OnboardingModal({ isOpen, onClose, onComplete }: Onboard
     api.users.completeOnboarding
   );
 
-  // Get Nigerian states
-  const nigerianStates = useMemo(() => {
-    return State.getStatesOfCountry("NG"); // Swapped code to NG
+  // The dataset is large, so it is fetched on demand rather than bundled into
+  // every route that can render onboarding (NFR-001).
+  const [geo, setGeo] = useState<typeof import("country-state-city") | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    import("country-state-city")
+      .then((module) => {
+        if (!cancelled) setGeo(module);
+      })
+      .catch(() => {
+        /* the picker stays empty rather than breaking onboarding */
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  // Get cities based on selected state
+  const nigerianStates = useMemo(
+    () => (geo ? geo.State.getStatesOfCountry("NG") : []),
+    [geo]
+  );
+
   const cities = useMemo(() => {
-    if (!location.state) return [];
+    if (!geo || !location.state) return [];
     const selectedState = nigerianStates.find((s) => s.name === location.state);
     if (!selectedState) return [];
-    
-    // Fixed: Pulls Nigerian cities matching the selected state code
-    return City.getCitiesOfState("NG", selectedState.isoCode);
-  }, [location.state, nigerianStates]);
+
+    return geo.City.getCitiesOfState("NG", selectedState.isoCode);
+  }, [geo, location.state, nigerianStates]);
 
   const toggleInterest = (categoryId: string) => {
     setSelectedInterests((prev) =>

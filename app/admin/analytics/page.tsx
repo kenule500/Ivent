@@ -149,6 +149,9 @@ function AnalyticsWorkspace() {
 
   const buckets: SeriesPoint[] = timeSeries.data?.buckets ?? [];
   const previousSeries = timeSeries.data?.previous ?? null;
+  const revenueCurrencies = timeSeries.data?.revenueCurrencies ?? [];
+  const revenueMixed = summary.data?.current.revenueMixed ?? false;
+  const revenueCurrency = summary.data?.current.revenueCurrency ?? CURRENCY;
 
   return (
     <div className="space-y-5">
@@ -174,7 +177,7 @@ function AnalyticsWorkspace() {
           loading={summary.isLoading}
           summary={summary.data}
           compare={compare}
-          currency={CURRENCY}
+          currency={revenueCurrency}
         />
       </PanelErrorBoundary>
 
@@ -212,7 +215,12 @@ function AnalyticsWorkspace() {
             title="Revenue split"
             description="Confirmed registrations valued at each event's ticket price; free and paid stacked."
             loading={timeSeries.isLoading}
-            empty={buckets.length === 0}
+            empty={buckets.length === 0 || revenueMixed}
+            emptyMessage={
+              revenueMixed
+                ? `This window mixes ${revenueCurrencies.join(", ")}. Revenue is reported per currency in the summary instead of being added together.`
+                : undefined
+            }
             table={{
               caption: "Revenue by day",
               columns: [
@@ -225,9 +233,9 @@ function AnalyticsWorkspace() {
                 key: bucket.key,
                 cells: [
                   bucket.key,
-                  formatCurrency(bucket.paidRevenue, { currency: CURRENCY }),
-                  formatCurrency(bucket.freeRevenue, { currency: CURRENCY }),
-                  formatCurrency(bucket.revenue, { currency: CURRENCY }),
+                  formatCurrency(bucket.paidRevenue, { currency: revenueCurrency }),
+                  formatCurrency(bucket.freeRevenue, { currency: revenueCurrency }),
+                  formatCurrency(bucket.revenue, { currency: revenueCurrency }),
                 ],
               })),
             }}
@@ -236,7 +244,7 @@ function AnalyticsWorkspace() {
               buckets={buckets}
               previous={previousSeries}
               compare={compare}
-              currency={CURRENCY}
+              currency={revenueCurrency}
             />
           </ChartCard>
         </PanelErrorBoundary>

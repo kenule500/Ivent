@@ -34,10 +34,19 @@ export function formatCurrency(
 ) {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
   try {
+    // Let Intl decide the minor-unit count so JPY stays whole and KWD keeps
+    // three decimals; only drop the fraction for a whole amount.
+    const { maximumFractionDigits } = new Intl.NumberFormat(context.locale, {
+      style: "currency",
+      currency: context.currency,
+    }).resolvedOptions();
+    const digits = amount % 1 === 0 ? 0 : maximumFractionDigits;
+
     return new Intl.NumberFormat(context.locale, {
       style: "currency",
       currency: context.currency,
-      maximumFractionDigits: amount % 1 === 0 ? 0 : 2,
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
     }).format(amount);
   } catch {
     // An invalid ISO code must not blank the screen.

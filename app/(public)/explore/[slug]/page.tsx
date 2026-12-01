@@ -101,7 +101,9 @@ export default function DynamicExplorePage() {
           <div className="text-6xl">📍</div>
           <div>
             <h1 className="text-5xl md:text-6xl font-bold">Events in {city}</h1>
-            <p className="text-lg text-muted-foreground mt-2">{state}, Nigeria</p>
+            <p className="text-lg text-muted-foreground mt-2">
+              {[state, events?.[0]?.country].filter(Boolean).join(", ")}
+            </p>
           </div>
         </div>
 
@@ -324,7 +326,9 @@ function PaginationWrapper({ currentPage, hasMore, onPageChange }: {
 //           <div className="text-6xl">📍</div>
 //           <div>
 //             <h1 className="text-5xl md:text-6xl font-bold">Events in {city}</h1>
-//             <p className="text-lg text-muted-foreground mt-2">{state}, Nigeria</p>
+//             <p className="text-lg text-muted-foreground mt-2">
+//               {[state, events?.[0]?.country].filter(Boolean).join(", ")}
+//             </p>
 //           </div>
 //         </div>
 

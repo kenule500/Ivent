@@ -99,7 +99,7 @@ describe("AC-001: explore sections", () => {
     expect(screen.getByRole("heading", { name: "Event 1" })).toBeInTheDocument();
     expect(screen.getByText("Events Near You")).toBeInTheDocument();
     expect(screen.getByText("Happening in Port Harcourt")).toBeInTheDocument();
-    expect(screen.getByText("Popular Across Nigeria")).toBeInTheDocument();
+    expect(screen.getByText("Popular around the world")).toBeInTheDocument();
     expect(screen.getByText("2 Events")).toBeInTheDocument();
   });
 

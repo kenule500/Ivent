@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { QueryCtx } from "./_generated/server";
 import { Doc } from "./_generated/dataModel";
+import { resolveEventCurrency } from "../lib/currency";
 
 /**
  * The single analytics filter contract (FR-011, FR-017).
@@ -301,11 +302,25 @@ export function localWeekdayHour(timestamp: number, timezone: string) {
   };
 }
 
-/** Revenue contributed by a set of registrations, using each event's ticket price. */
-export function estimateRevenue(
+export interface CurrencyRevenue {
+  currency: string;
+  amount: number;
+}
+
+/**
+ * Revenue grouped by the currency each event is priced in (FR-006).
+ *
+ * There is deliberately no single total: adding USD and NGN produces a number
+ * that means nothing, so callers receive one bucket per currency.
+ */
+export function estimateRevenueByCurrency(
   events: Doc<"events">[],
-  registrations: Doc<"registrations">[]
-) {
+  registrations: Doc<"registrations">[],
+  defaultCurrency: string
+): CurrencyRevenue[] {
+  const currencyByEvent = new Map(
+    events.map((event) => [event._id, resolveEventCurrency(event, defaultCurrency)])
+  );
   const priceByEvent = new Map(
     events.map((event) => [
       event._id,
@@ -313,8 +328,15 @@ export function estimateRevenue(
     ])
   );
 
-  return registrations.reduce(
-    (sum, registration) => sum + (priceByEvent.get(registration.eventId) ?? 0),
-    0
-  );
+  const totals = new Map<string, number>();
+  for (const registration of registrations) {
+    const currency =
+      currencyByEvent.get(registration.eventId) ?? defaultCurrency;
+    const amount = priceByEvent.get(registration.eventId) ?? 0;
+    totals.set(currency, (totals.get(currency) ?? 0) + amount);
+  }
+
+  return [...totals.entries()]
+    .map(([currency, amount]) => ({ currency, amount }))
+    .sort((a, b) => a.currency.localeCompare(b.currency));
 }

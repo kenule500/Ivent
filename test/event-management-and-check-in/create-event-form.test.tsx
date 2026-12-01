@@ -24,6 +24,7 @@ vi.mock("@/convex/_generated/api", () => ({
   api: {
     users: { getCurrentUser: { __apiName: "users.getCurrentUser" } },
     events: { createEvent: { __apiName: "events.createEvent" } },
+    platform: { getPublicDefaults: { __apiName: "platform.getPublicDefaults" } },
   },
 }));
 vi.mock("sonner", () => ({

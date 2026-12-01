@@ -68,6 +68,9 @@ function TrendsPanel() {
   });
 
   const windowLabel = `last ${WINDOW_DAYS} days`;
+  const revenue = data?.metrics.revenue;
+  const revenueEntries = revenue?.byCurrency ?? [];
+  const mixedRevenue = revenue?.mixed ?? false;
 
   return (
     <PanelState loading={isLoading} skeletonRows={5}>
@@ -102,21 +105,43 @@ function TrendsPanel() {
           icon={TicketCheck}
           color="text-emerald-500"
         />
-        <TrendCard
-          label="Estimated revenue"
-          current={data?.metrics.revenue.current ?? 0}
-          previous={data?.metrics.revenue.previous ?? 0}
-          sparkline={data?.metrics.revenue.sparkline ?? []}
-          windowLabel={windowLabel}
-          formatValue={(value) =>
-            formatCurrency(value, {
-              currency,
-              locale: undefined,
-            })
-          }
-          icon={TrendingUp}
-          color="text-orange-500"
-        />
+        {mixedRevenue ? (
+          <div className="rounded-xl border bg-card p-5">
+            <p className="text-xs text-muted-foreground">Estimated revenue</p>
+            <p className="mt-1 text-sm font-medium">Mixed currencies</p>
+            <ul className="mt-2 space-y-1 text-xs">
+              {revenueEntries.map((entry) => (
+                <li
+                  key={entry.currency}
+                  className="flex items-center justify-between gap-3"
+                >
+                  <span className="text-muted-foreground">{entry.currency}</span>
+                  <span className="font-medium">
+                    {formatCurrency(entry.current, {
+                      currency: entry.currency,
+                    })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <TrendCard
+            label="Estimated revenue"
+            current={revenueEntries[0]?.current ?? 0}
+            previous={revenueEntries[0]?.previous ?? 0}
+            sparkline={revenueEntries[0]?.sparkline ?? []}
+            windowLabel={windowLabel}
+            formatValue={(value) =>
+              formatCurrency(value, {
+                currency: revenueEntries[0]?.currency ?? currency,
+                locale: undefined,
+              })
+            }
+            icon={TrendingUp}
+            color="text-orange-500"
+          />
+        )}
       </div>
       {data && (
         <p className="mt-2 text-[0.7rem] text-muted-foreground">

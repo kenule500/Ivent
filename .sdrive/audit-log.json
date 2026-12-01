@@ -904,6 +904,30 @@
       "event": "feature_archived",
       "prevHash": "1118765f300a8b995fa0666d98c52a271f6d3a7f538b1e4c96e6e99354076138",
       "hash": "00e01a99722ce9fc267b08356ad5a98ec10bbeb8a4b026aa6fbeaab3b3750836"
+    },
+    {
+      "timestamp": "2026-12-01T10:11:41.620Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "00e01a99722ce9fc267b08356ad5a98ec10bbeb8a4b026aa6fbeaab3b3750836",
+      "hash": "031a00a26ea507049c8882447e9eee771a1b425b4d2cf13a20b1078cd0c0933a"
+    },
+    {
+      "timestamp": "2026-12-01T12:41:05.880Z",
+      "actor": "Developer",
+      "feature": "global-event-setup",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "031a00a26ea507049c8882447e9eee771a1b425b4d2cf13a20b1078cd0c0933a",
+      "hash": "dab15b55d1a320a61de181b6ca349a7a1afe38394897a0e133f5b07f20ff56ef"
     }
   ]
 }

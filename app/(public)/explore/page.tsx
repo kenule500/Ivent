@@ -222,8 +222,8 @@ const ExplorePage = () => {
             {/* Popular Events Across Country */}
             <div className="mb-16">
                 <div className="mb-6">
-                    <h2 className="text-3xl font-bold mb-1">Popular Across Nigeria</h2>
-                    <p className="text-muted-foreground">Trending events nationwide</p>
+                    <h2 className="text-3xl font-bold mb-1">Popular around the world</h2>
+                    <p className="text-muted-foreground">Trending events across every location</p>
                 </div>
 
                 {loadingPopular ? (

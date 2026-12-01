@@ -93,14 +93,14 @@ beforeEach(() => {
 
 describe("AC-005: public event details", () => {
   test("AC-005: a valid slug renders every required detail", () => {
-    mocks.event = makeEvent({ ticketType: "paid", ticketPrice: 5000 });
+    mocks.event = makeEvent({ ticketType: "paid", ticketPrice: 5000, currency: "EUR" });
 
     render(<EventDetailPage />);
 
     expect(screen.getByRole("heading", { name: "Tech Summit" })).toBeInTheDocument();
     expect(screen.getByText("A full day of talks about building products.")).toBeInTheDocument();
     expect(screen.getByText("Ada Organizer")).toBeInTheDocument();
-    expect(screen.getByText("₦5000")).toBeInTheDocument();
+    expect(screen.getByText(/€\s?5,000/)).toBeInTheDocument();
     expect(screen.getByText("3 / 10")).toBeInTheDocument();
     expect(screen.getByText(/Port Harcourt, Rivers/)).toBeInTheDocument();
   });

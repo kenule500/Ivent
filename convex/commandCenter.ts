@@ -3,6 +3,8 @@ import { query } from "./_generated/server";
 import { Doc } from "./_generated/dataModel";
 import { requireAdmin } from "./helpers";
 import { getPlatformTimezone, timezoneDayBounds, MAX_SCOPE_EVENTS } from "./analyticsFilters";
+import { readSettings, withDefaults } from "./platformData";
+import { resolveEventCurrency } from "../lib/currency";
 
 /**
  * Dashboard command-center queries (FR-007, FR-008, FR-009).
@@ -104,10 +106,36 @@ export const getTrends = query({
       timestamp: registration.registeredAt,
       amount: 1,
     }));
-    const revenuePoints = registrations.map((registration) => ({
-      timestamp: registration.registeredAt,
-      amount: priceByEvent.get(registration.eventId) ?? 0,
-    }));
+    const settings = withDefaults(await readSettings(ctx));
+    const currencyByEvent = new Map(
+      allEvents.map((event) => [
+        event._id,
+        resolveEventCurrency(event, settings.defaultCurrency),
+      ])
+    );
+
+    // Revenue is grouped by currency; adding USD and NGN would be meaningless.
+    const revenuePointsByCurrency = new Map<
+      string,
+      { timestamp: number; amount: number }[]
+    >();
+    for (const registration of registrations) {
+      const currency =
+        currencyByEvent.get(registration.eventId) ?? settings.defaultCurrency;
+      const points = revenuePointsByCurrency.get(currency) ?? [];
+      points.push({
+        timestamp: registration.registeredAt,
+        amount: priceByEvent.get(registration.eventId) ?? 0,
+      });
+      revenuePointsByCurrency.set(currency, points);
+    }
+
+    const revenueByCurrency = [...revenuePointsByCurrency.entries()]
+      .map(([currency, points]) => ({
+        currency,
+        ...buildMetric(points, start, now, previousStart, start),
+      }))
+      .sort((a, b) => a.currency.localeCompare(b.currency));
 
     return {
       days,
@@ -124,7 +152,10 @@ export const getTrends = query({
           previousStart,
           start
         ),
-        revenue: buildMetric(revenuePoints, start, now, previousStart, start),
+        revenue: {
+          mixed: revenueByCurrency.length > 1,
+          byCurrency: revenueByCurrency,
+        },
       },
     };
   },

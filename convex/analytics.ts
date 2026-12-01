@@ -4,13 +4,15 @@ import { Doc, Id } from "./_generated/dataModel";
 import { requireAdmin, consumeRateLimit } from "./helpers";
 import {
   analyticsFilterValidator,
-  estimateRevenue,
+  estimateRevenueByCurrency,
   resolveAnalyticsScope,
   dayKeysBetween,
   localWeekdayHour,
   type AnalyticsFilterArgs,
   type AnalyticsScope,
 } from "./analyticsFilters";
+import { readSettings, withDefaults } from "./platformData";
+import { resolveEventCurrency } from "../lib/currency";
 
 /**
  * Filter-aware analytics workspace (FR-011 to FR-017).
@@ -204,14 +206,27 @@ interface SummaryNumbers {
   confirmed: number;
   checkIns: number;
   checkInRate: number;
+  /** Valid only when revenueMixed is false. */
   revenue: number;
+  revenueCurrency: string | null;
+  revenueMixed: boolean;
+  revenueByCurrency: { currency: string; amount: number }[];
 }
 
-function summarize(scope: AnalyticsScope): SummaryNumbers {
+function summarize(
+  scope: AnalyticsScope,
+  defaultCurrency: string
+): SummaryNumbers {
   const confirmed = scope.registrations.filter(
     (registration) => registration.status === "confirmed"
   );
   const checkIns = confirmed.filter((registration) => registration.checkedIn).length;
+  const revenueByCurrency = estimateRevenueByCurrency(
+    scope.events,
+    confirmed,
+    defaultCurrency
+  );
+  const revenueMixed = revenueByCurrency.length > 1;
 
   return {
     users: scope.users.length,
@@ -220,7 +235,12 @@ function summarize(scope: AnalyticsScope): SummaryNumbers {
     confirmed: confirmed.length,
     checkIns,
     checkInRate: confirmed.length > 0 ? checkIns / confirmed.length : 0,
-    revenue: estimateRevenue(scope.events, confirmed),
+    revenue: revenueMixed ? 0 : revenueByCurrency[0]?.amount ?? 0,
+    revenueCurrency: revenueMixed
+      ? null
+      : revenueByCurrency[0]?.currency ?? null,
+    revenueMixed,
+    revenueByCurrency,
   };
 }
 
@@ -254,8 +274,9 @@ export const getSummary = query({
       previousWindow(args.filters)
     );
 
-    const current = summarize(currentScope);
-    const previous = summarize(previousScope);
+    const settings = withDefaults(await readSettings(ctx));
+    const current = summarize(currentScope, settings.defaultCurrency);
+    const previous = summarize(previousScope, settings.defaultCurrency);
 
     return {
       asOf: Date.now(),
@@ -366,11 +387,21 @@ export const getTimeSeries = query({
       previous = buildSeries(previousScope, previousKeys);
     }
 
+    const settings = withDefaults(await readSettings(ctx));
+    const revenueCurrencies = [
+      ...new Set(
+        scope.events.map((event) =>
+          resolveEventCurrency(event, settings.defaultCurrency)
+        )
+      ),
+    ].sort();
+
     return {
       timezone: scope.timezone,
       appliedFilters: scope.appliedFilters,
       buckets: current,
       previous,
+      revenueCurrencies,
     };
   },
 });

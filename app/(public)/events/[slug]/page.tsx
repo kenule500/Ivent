@@ -20,6 +20,8 @@ import {
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
+import { formatCurrency } from "@/lib/format";
+import { resolveEventCurrency } from "@/lib/currency";
 import { useUser } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
@@ -237,9 +239,15 @@ export default function EventDetailPage() {
                 </h2>
 
                 <div className="space-y-3">
-                  <p className="font-medium">
-                    {event.city}, {event.state || event.country}
-                  </p>
+                  {event.locationType === "online" ? (
+                    <p className="font-medium">Online event</p>
+                  ) : (
+                    <p className="font-medium">
+                      {[event.city, event.state, event.country]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </p>
+                  )}
                   {event.address && (
                     <p className="text-sm text-muted-foreground">
                       {event.address}
@@ -305,7 +313,9 @@ export default function EventDetailPage() {
                   <p className="text-3xl font-bold">
                     {event.ticketType === "free"
                       ? "Free"
-                      : `₦${event.ticketPrice}`}
+                      : formatCurrency(event.ticketPrice, {
+                          currency: resolveEventCurrency(event),
+                        })}
                   </p>
                   {event.ticketType === "paid" && (
                     <p className="text-xs text-muted-foreground mt-1">

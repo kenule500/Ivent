@@ -28,6 +28,8 @@ import {
 import { SmartImage } from "@/components/SmartImage";
 import { Id } from "@/convex/_generated/dataModel";
 import { Doc } from "@/convex/_generated/dataModel";
+import { formatCurrency } from "@/lib/format";
+import { resolveEventCurrency } from "@/lib/currency";
 import { useConvexMutation } from "@/hooks/useConvexQuery";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
@@ -204,7 +206,10 @@ export function EventDetailsModal({ isOpen, onClose, event, onDelete }: EventDet
                   ) : (
                     <p className="flex items-center gap-1">
                       <DollarSign className="w-3 h-3" />
-                      {event.ticketPrice} per ticket
+                      {formatCurrency(event.ticketPrice, {
+                        currency: resolveEventCurrency(event),
+                      })}{" "}
+                      per ticket
                     </p>
                   )}
                 </div>

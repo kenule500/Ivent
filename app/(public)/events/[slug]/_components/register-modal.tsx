@@ -21,6 +21,8 @@ import { Separator } from "@/components/ui/separator";
 import CalendarActions from "@/components/calendar-actions";
 import { useAnnounce } from "@/components/a11y/live-region";
 import { Id } from "@/convex/_generated/dataModel";
+import { formatCurrency } from "@/lib/format";
+import { resolveEventCurrency } from "@/lib/currency";
 
 interface RegisterModalProps {
   event: {
@@ -28,6 +30,7 @@ interface RegisterModalProps {
     title: string;
     ticketType: string;
     ticketPrice?: number;
+    currency?: string;
     slug?: string;
     description?: string;
     startDate?: number;
@@ -195,7 +198,10 @@ export default function RegisterModal({ event, isOpen, onClose }: RegisterModalP
                 "Free Event"
               ) : (
                 <span>
-                  Price: ₦{event.ticketPrice}{" "}
+                  Price:{" "}
+                  {formatCurrency(event.ticketPrice, {
+                    currency: resolveEventCurrency(event),
+                  })}{" "}
                   <span className="text-xs">(Pay at venue)</span>
                 </span>
               )}

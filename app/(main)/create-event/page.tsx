@@ -13,6 +13,8 @@ import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { useAuth } from "@clerk/nextjs";
 import { combineDateTime } from "@/lib/utils";
+import { formatCurrency } from "@/lib/format";
+import { currencyName, normalizeCurrencyCode, supportedCurrencyCodes } from "@/lib/currency";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,8 +44,10 @@ const eventSchema = z.object({
   locationType: z.enum(["physical", "online"]).default("physical"),
   venue: z.string().url("Must be a valid URL").optional().or(z.literal("")),
   address: z.string().optional(),
-  city: z.string().min(1, "City is required"),
+  city: z.string().optional(),
   state: z.string().optional(),
+  country: z.string().optional(),
+  currency: z.string().optional(),
   capacity: z.coerce.number().min(1, "Capacity must be at least 1"),
   ticketType: z.enum(["free", "paid"]).default("free"),
   ticketPrice: z.number().optional(),
@@ -62,6 +66,31 @@ const eventSchema = z.object({
     )
     .max(MAX_SPONSORS, `An event can list at most ${MAX_SPONSORS} sponsors`)
     .default([]),
+}).superRefine((data, ctx) => {
+  if (data.ticketType === "paid" && !/^[A-Z]{3}$/.test(data.currency ?? "")) {
+    ctx.addIssue({
+      path: ["currency"],
+      code: "custom",
+      message: "Choose a currency",
+    });
+  }
+
+  if (data.locationType !== "physical") return;
+
+  if (!data.country?.trim()) {
+    ctx.addIssue({
+      path: ["country"],
+      code: "custom",
+      message: "Country is required for a physical event",
+    });
+  }
+  if (!data.city?.trim()) {
+    ctx.addIssue({
+      path: ["city"],
+      code: "custom",
+      message: "City is required for a physical event",
+    });
+  }
 });
 
 export default function CreateEventPage() {
@@ -95,6 +124,8 @@ export default function CreateEventPage() {
       capacity: 50,
       themeColor: "#1e3a8a",
       category: "",
+      country: "",
+      currency: "",
       state: "",
       city: "",
       startTime: "",
@@ -104,7 +135,10 @@ export default function CreateEventPage() {
 
   const themeColor = watch("themeColor");
   const ticketType = watch("ticketType");
+  const selectedCountry = watch("country");
   const selectedState = watch("state");
+  const currency = watch("currency");
+  const ticketPrice = watch("ticketPrice");
   const startDate = watch("startDate");
   const endDate = watch("endDate");
   const coverImage = watch("coverImage");
@@ -131,16 +165,54 @@ export default function CreateEventPage() {
     };
   }, []);
 
-  const userStates = useMemo(
-    () => (geo ? geo.State.getStatesOfCountry("NG") : []),
+  const { data: platformDefaults } = useConvexQuery(
+    api.platform.getPublicDefaults
+  );
+
+  // The platform default is only a starting point; the organizer can change it.
+  useEffect(() => {
+    if (currency) return;
+    const fallback = normalizeCurrencyCode(platformDefaults?.defaultCurrency);
+    if (fallback) setValue("currency", fallback);
+  }, [platformDefaults, currency, setValue]);
+
+  const countries = useMemo(
+    () =>
+      geo
+        ? geo.Country.getAllCountries()
+            .map((country) => ({
+              code: country.isoCode,
+              name: country.name,
+            }))
+            .sort((a, b) => a.name.localeCompare(b.name))
+        : [],
     [geo]
   );
+
+  const countryCode = useMemo(
+    () => countries.find((country) => country.name === selectedCountry)?.code ?? null,
+    [countries, selectedCountry]
+  );
+
+  const userStates = useMemo(
+    () => (geo && countryCode ? geo.State.getStatesOfCountry(countryCode) : []),
+    [geo, countryCode]
+  );
+
+  const regionCode = useMemo(
+    () => userStates.find((state) => state.name === selectedState)?.isoCode ?? null,
+    [userStates, selectedState]
+  );
+
   const cities = useMemo(() => {
-    if (!geo || !selectedState) return [];
-    const st = userStates.find((s) => s.name === selectedState);
-    if (!st) return [];
-    return geo.City.getCitiesOfState("NG", st.isoCode);
-  }, [geo, selectedState, userStates]);
+    if (!geo || !countryCode) return [];
+    const list = regionCode
+      ? geo.City.getCitiesOfState(countryCode, regionCode)
+      : geo.City.getCitiesOfCountry(countryCode) ?? [];
+    return list.slice(0, 500);
+  }, [geo, countryCode, regionCode]);
+
+  const currencyCodes = useMemo(() => supportedCurrencyCodes(), []);
 
   // Color presets - show all for Pro, only default for Free
   const colorPresets = [
@@ -201,9 +273,11 @@ export default function CreateEventPage() {
         locationType: data.locationType || "physical",
         venue: data.venue || undefined,
         address: data.address || undefined,
-        city: data.city,
-        state: data.state || undefined,
-        country: "Nigeria",
+        city: data.locationType === "physical" ? data.city : undefined,
+        state:
+          data.locationType === "physical" ? data.state || undefined : undefined,
+        country: data.locationType === "physical" ? data.country : undefined,
+        currency: data.currency || undefined,
         capacity: Number(data.capacity),
         ticketType: data.ticketType || "free",
         ticketPrice: data.ticketPrice || undefined,
@@ -444,47 +518,109 @@ export default function CreateEventPage() {
           {/* Location */}
           <div className="space-y-3">
             <Label className="text-sm">Location</Label>
-            <div className="grid grid-cols-2 gap-4">
-              <Select
-                value={watch("state") || ""}
-                onValueChange={(val) => {
-                  setValue("state", val || "");
-                  setValue("city", "");
-                }}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select state" />
-                </SelectTrigger>
-                <SelectContent>
-                  {userStates.map((s) => (
-                    <SelectItem key={s.isoCode} value={s.name}>
-                      {s.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="country" className="text-xs text-muted-foreground">
+                  Country
+                </Label>
+                <Select
+                  value={selectedCountry || ""}
+                  onValueChange={(val) => {
+                    setValue("country", val ?? "", { shouldValidate: true });
+                    setValue("state", "");
+                    setValue("city", "");
+                  }}
+                >
+                  <SelectTrigger id="country" className="w-full">
+                    <SelectValue
+                      placeholder={geo ? "Select country" : "Loading countries…"}
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {countries.map((country) => (
+                      <SelectItem key={country.code} value={country.name}>
+                        {country.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {errors.country && (
+                  <p className="text-sm text-red-400">{errors.country.message}</p>
+                )}
+              </div>
 
-              <Select
-                value={watch("city") || ""}
-                onValueChange={(val) => setValue("city", val || "")}
-                disabled={!selectedState}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue
+              <div className="space-y-2">
+                <Label htmlFor="state" className="text-xs text-muted-foreground">
+                  State / Region
+                </Label>
+                {userStates.length > 0 ? (
+                  <Select
+                    value={selectedState || ""}
+                    onValueChange={(val) => {
+                      setValue("state", val || "");
+                      setValue("city", "");
+                    }}
+                  >
+                    <SelectTrigger id="state" className="w-full">
+                      <SelectValue placeholder="Select state" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {userStates.map((state) => (
+                        <SelectItem key={state.isoCode} value={state.name}>
+                          {state.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                ) : (
+                  <Input
+                    id="state"
+                    {...register("state")}
                     placeholder={
-                      selectedState ? "Select city" : "Select state first"
+                      selectedCountry
+                        ? "Region (optional)"
+                        : "Select a country first"
                     }
+                    disabled={!selectedCountry}
                   />
-                </SelectTrigger>
-                <SelectContent>
-                  {cities.map((c) => (
-                    <SelectItem key={c.name} value={c.name}>
-                      {c.name}
-                    </SelectItem>
+                )}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="city" className="text-xs text-muted-foreground">
+                  City
+                </Label>
+                <Input
+                  id="city"
+                  list="create-event-cities"
+                  {...register("city")}
+                  placeholder={selectedCountry ? "City" : "Select a country first"}
+                  autoComplete="off"
+                  disabled={!selectedCountry}
+                />
+                <datalist id="create-event-cities">
+                  {cities.map((city) => (
+                    <option
+                      key={`${city.name}-${city.stateCode}-${city.latitude}`}
+                      value={city.name}
+                    />
                   ))}
-                </SelectContent>
-              </Select>
+                </datalist>
+                {errors.city && (
+                  <p className="text-sm text-red-400">{errors.city.message}</p>
+                )}
+                <p className="text-xs text-muted-foreground">
+                  Type the city if it is not listed.
+                </p>
+              </div>
             </div>
+
+            {selectedCountry && userStates.length === 0 && (
+              <p className="text-xs text-muted-foreground">
+                No regions are listed for {selectedCountry}; type the region if
+                you need one.
+              </p>
+            )}
 
             <div className="space-y-2 mt-6">
               <Label className="text-sm">Venue Details</Label>
@@ -540,11 +676,63 @@ export default function CreateEventPage() {
             </div>
 
             {ticketType === "paid" && (
-              <Input
-                type="number"
-                placeholder="Ticket price ₦"
-                {...register("ticketPrice", { valueAsNumber: true })}
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="currency"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Currency
+                  </Label>
+                  <Select
+                    value={currency || ""}
+                    onValueChange={(val) =>
+                      setValue("currency", val ?? "", { shouldValidate: true })
+                    }
+                  >
+                    <SelectTrigger id="currency" className="w-full">
+                      <SelectValue placeholder="Select currency" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {currencyCodes.map((code) => (
+                        <SelectItem key={code} value={code}>
+                          {code} — {currencyName(code)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {errors.currency && (
+                    <p className="text-sm text-red-400">
+                      {errors.currency.message}
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="ticketPrice"
+                    className="text-xs text-muted-foreground"
+                  >
+                    Price ({currency || "choose a currency"})
+                  </Label>
+                  <Input
+                    id="ticketPrice"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    placeholder="0"
+                    {...register("ticketPrice", { valueAsNumber: true })}
+                  />
+                  {Number(ticketPrice) > 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      Buyers see{" "}
+                      {formatCurrency(Number(ticketPrice), {
+                        currency: currency || "USD",
+                      })}
+                    </p>
+                  )}
+                </div>
+              </div>
             )}
           </div>
 

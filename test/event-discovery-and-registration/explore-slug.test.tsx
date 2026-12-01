@@ -82,6 +82,8 @@ describe("AC-003: category and location routes", () => {
 
   test("AC-003: a city-state slug resolves and requests that location", () => {
     mocks.params = { slug: "port-harcourt-rivers" };
+    mocks.events = makeEvents(10).map((event) => ({ ...event, country: "Nigeria" }));
+    mocks.useConvexQuery.mockReturnValue({ data: mocks.events, isLoading: false });
 
     render(<DynamicExplorePage />);
 

@@ -84,15 +84,23 @@ describe("command center", () => {
     expect(trends.metrics.users).toMatchObject({ current: 1, previous: 1 });
     expect(trends.metrics.events).toMatchObject({ current: 1, previous: 1 });
     expect(trends.metrics.registrations).toMatchObject({ current: 1, previous: 1 });
-    expect(trends.metrics.revenue).toMatchObject({ current: 500, previous: 0 });
+    expect(trends.metrics.revenue.mixed).toBe(false);
+    const revenue = trends.metrics.revenue.byCurrency[0];
+    if (!revenue) throw new Error("expected one revenue currency bucket");
+    expect(revenue).toMatchObject({ current: 500, previous: 0 });
 
-    for (const metric of Object.values(trends.metrics)) {
+    for (const metric of [
+      trends.metrics.users,
+      trends.metrics.events,
+      trends.metrics.registrations,
+      revenue,
+    ]) {
       expect(metric.sparkline).toHaveLength(30);
       expect(metric.sparkline.every((value) => Number.isFinite(value))).toBe(true);
     }
 
     // A missing baseline is "new"; an unchanged zero/equal baseline is "no change".
-    expect(computeDelta(trends.metrics.revenue.current, trends.metrics.revenue.previous)).toMatchObject({
+    expect(computeDelta(revenue.current, revenue.previous)).toMatchObject({
       direction: "new",
       percent: null,
       label: "new",

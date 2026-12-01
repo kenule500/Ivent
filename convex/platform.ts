@@ -28,6 +28,18 @@ export const getSettings = query({
   },
 });
 
+/** Public formatting defaults: no flags, actor ids, or maintenance message. */
+export const getPublicDefaults = query({
+  args: {},
+  handler: async (ctx) => {
+    const settings = withDefaults(await readSettings(ctx));
+    return {
+      defaultCurrency: settings.defaultCurrency,
+      defaultCountry: settings.defaultCountry,
+    };
+  },
+});
+
 /** Public, minimal status used by the render gate. Never includes flags or actor ids. */
 export const getPublicStatus = query({
   args: {},

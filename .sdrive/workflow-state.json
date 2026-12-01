@@ -625,7 +625,7 @@
           "currentStep": "planning",
           "gates": {
             "specification": "approved",
-            "planning": "pending",
+            "planning": "approved",
             "implementation": "pending",
             "review": "pending"
           },
@@ -646,6 +646,13 @@
               "event": "plan_drafted",
               "by": "sdrive:propose",
               "timestamp": "2026-12-01T10:17:45.534Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T12:41:05.607Z"
             }
           ]
         }

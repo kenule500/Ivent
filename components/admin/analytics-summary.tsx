@@ -22,6 +22,9 @@ interface SummaryNumbers {
   events: number;
   registrations: number;
   revenue: number;
+  revenueCurrency: string | null;
+  revenueMixed: boolean;
+  revenueByCurrency: { currency: string; amount: number }[];
   checkInRate: number;
   checkIns: number;
   confirmed: number;
@@ -71,13 +74,22 @@ export function AnalyticsSummary({ loading, summary, compare, currency }: Analyt
     return formatNumber(value);
   };
 
+  const pick = (source: SummaryNumbers | undefined, key: string) => {
+    if (!source) return 0;
+    const value = source[key as keyof SummaryNumbers];
+    return typeof value === "number" ? value : 0;
+  };
+  const mixedRevenue = summary?.current.revenueMixed ?? false;
+  const revenueByCurrency = summary?.current.revenueByCurrency ?? [];
+
   return (
     <PanelState loading={loading} skeletonRows={4}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {ITEMS.map((item) => {
-          const current = summary?.current[item.key as keyof SummaryNumbers] ?? 0;
-          const previous = summary?.previous[item.key as keyof SummaryNumbers] ?? 0;
+          const current = pick(summary?.current, item.key);
+          const previous = pick(summary?.previous, item.key);
           const delta = summary?.deltas[item.key];
+          const moneyMixed = item.kind === "money" && mixedRevenue;
           const Icon = item.icon;
           const DeltaIcon =
             delta?.direction === "up"
@@ -93,10 +105,26 @@ export function AnalyticsSummary({ loading, summary, compare, currency }: Analyt
                   <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
                   <p className="text-xs font-medium text-muted-foreground">{item.label}</p>
                 </div>
-                <p className="text-2xl font-bold">
-                  {formatValue(item.kind, current)}
+                <p className={cn("font-bold", moneyMixed ? "text-sm" : "text-2xl")}>
+                  {moneyMixed ? "Mixed currencies" : formatValue(item.kind, current)}
                 </p>
-                {compare ? (
+                {moneyMixed ? (
+                  <ul className="space-y-0.5 text-[0.7rem] text-muted-foreground">
+                    {revenueByCurrency.map((entry) => (
+                      <li
+                        key={entry.currency}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span>{entry.currency}</span>
+                        <span className="font-medium text-foreground">
+                          {formatCurrency(entry.amount, {
+                            currency: entry.currency,
+                          })}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : compare ? (
                   <p
                     className={cn(
                       "flex items-center gap-1 text-[0.7rem]",

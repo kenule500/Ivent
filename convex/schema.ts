@@ -74,6 +74,8 @@ export default defineSchema({
         capacity: v.number(),
         ticketType: v.union(v.literal("free"), v.literal("paid")),
         ticketPrice: v.optional(v.number()),
+        // ISO 4217 code, snapshotted when the event is created (FR-001).
+        currency: v.optional(v.string()),
         registrationCount: v.number(),
 
         //customization
