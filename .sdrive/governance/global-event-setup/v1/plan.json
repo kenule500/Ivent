@@ -1,0 +1,306 @@
+{
+  "feature": "global-event-setup",
+  "version": 1,
+  "architecture": {
+    "approach": "Move currency and place onto the event, then point every surface that renders either one at the event's own values. events.currency is an optional ISO 4217 code stamped from the platform default at creation and validated server-side; country keeps its display-name column but is validated against the ISO 3166-1 list the platform module already imports. A small shared lib/currency.ts normalises codes and resolves event.currency ?? platformDefault, while lib/format.ts#formatCurrency remains the single formatter. Create-event swaps the fixed NG lookups for the selected country's regions and cities from the already-installed country-state-city, with free-text fallbacks. Analytics, the event report, the event dashboard, and the command-center revenue metric switch from one summed figure to a per-currency breakdown. Two public copy strings stop asserting Nigeria. Legacy rows are read through fallbacks; no backfill is introduced.",
+    "components": [
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Add currency: v.optional(v.string()) to the events table, next to ticketPrice."
+      },
+      {
+        "name": "lib/currency.ts",
+        "action": "create",
+        "description": "supportedCurrencyCodes() with an Intl list and static fallback, normalizeCurrencyCode(), isSupportedCurrency(), resolveEventCurrency(event, platformDefault). No formatting logic."
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "createEvent accepts optional currency, validates currency and country, enforces physical location requirements, and stamps the platform default when currency is omitted."
+      },
+      {
+        "name": "convex/platformData.ts",
+        "action": "reuse",
+        "description": "supportedCurrencies(), readSettings(), withDefaults() already supply the ISO list and default currency."
+      },
+      {
+        "name": "convex/reports.ts",
+        "action": "modify",
+        "description": "Event report payload gains currency; revenue stays in the event's currency."
+      },
+      {
+        "name": "convex/dashboard.ts",
+        "action": "modify",
+        "description": "Event dashboard stats gain the event's currency alongside totalRevenue."
+      },
+      {
+        "name": "convex/analytics.ts",
+        "action": "modify",
+        "description": "summarize and buildSeries return revenue per currency; getSummary and getTimeSeries expose the breakdown."
+      },
+      {
+        "name": "convex/commandCenter.ts",
+        "action": "modify",
+        "description": "Revenue metric is scoped to one currency or reported as a breakdown, never a cross-currency sum."
+      },
+      {
+        "name": "app/(main)/create-event/page.tsx",
+        "action": "modify",
+        "description": "Currency selector, country/state/city cascade, conditional location rules, currency-aware price input."
+      },
+      {
+        "name": "app/(public)/events/[slug]/page.tsx",
+        "action": "modify",
+        "description": "Price, location line, and register-modal props use the event's currency and country."
+      },
+      {
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "description": "Price passed as amount plus currency and formatted through formatCurrency; no literal naira."
+      },
+      {
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "description": "Ticket price and revenue render in the event's currency."
+      },
+      {
+        "name": "components/admin/event-details-modal.tsx",
+        "action": "modify",
+        "description": "Price renders through formatCurrency with the event's currency."
+      },
+      {
+        "name": "app/admin/reports/[eventId]/page.tsx",
+        "action": "modify",
+        "description": "Uses the report payload's event currency instead of the platform default."
+      },
+      {
+        "name": "app/admin/dashboard/page.tsx",
+        "action": "modify",
+        "description": "Event revenue uses the event currency; platform revenue shows a per-currency breakdown."
+      },
+      {
+        "name": "app/admin/analytics/page.tsx",
+        "action": "modify",
+        "description": "Summary and revenue series render a single currency or a labelled breakdown; child components updated to match."
+      },
+      {
+        "name": "app/(public)/explore/page.tsx",
+        "action": "modify",
+        "description": "Replace the Nigeria-specific heading with neutral platform copy."
+      },
+      {
+        "name": "app/(public)/explore/[slug]/page.tsx",
+        "action": "modify",
+        "description": "Location line uses the event's country rather than a hard-coded Nigeria suffix."
+      },
+      {
+        "name": "test/global-event-setup/currency.test.ts",
+        "action": "create",
+        "description": "Unit tests for code normalisation, event-currency resolution, and Intl formatting of zero-decimal currencies."
+      },
+      {
+        "name": "test/global-event-setup/create-event-validation.test.ts",
+        "action": "create",
+        "description": "Tests that unknown currency or country rejects the mutation and valid codes persist."
+      },
+      {
+        "name": "test/global-event-setup/analytics-currency.test.ts",
+        "action": "create",
+        "description": "Tests per-currency revenue aggregation and that mixed currencies are never summed."
+      },
+      {
+        "name": "test/global-event-setup/price-surfaces.test.tsx",
+        "action": "create",
+        "description": "Render tests for each price surface and a guard against naira literals in price paths."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "events",
+        "action": "update",
+        "fields": [
+          {
+            "name": "currency",
+            "type": "string (ISO 4217)",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "country",
+            "type": "string (ISO 3166-1 display name)",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "city",
+            "type": "string",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "state",
+            "type": "string",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "ticketPrice",
+            "type": "number (major units)",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "ticketType",
+            "type": "\"free\" | \"paid\"",
+            "nullable": false,
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "platformSettings",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "defaultCurrency",
+            "type": "string (ISO 4217)",
+            "nullable": false,
+            "action": "no_change"
+          },
+          {
+            "name": "defaultCountry",
+            "type": "string",
+            "nullable": false,
+            "action": "no_change"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "Create-event reads platform settings for the default currency; the organizer picks a currency and a country; the country drives region and city lists; the mutation validates currency against ISO 4217 and country against ISO 3166-1, then inserts the event with its own currency. Reads resolve event.currency ?? platformDefault and format through formatCurrency. Analytics groups revenue by resolved currency and never adds two currencies together."
+  },
+  "apiContracts": [
+    {
+      "method": "POST",
+      "path": "convex.events.createEvent",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-004",
+        "FR-009"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.reports.getEventReport",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-005",
+        "FR-006"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.dashboard.getEventDashboard",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-005"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.analytics.getSummary",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-006"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.analytics.getTimeSeries",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-006"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.commandCenter.getOverview",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-006"
+      ]
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "strategy": "country-state-city remains dynamically imported by create-event only, so the dataset stays out of every other route's first-load JavaScript (AC-010)."
+    },
+    {
+      "requirementId": "NFR-003",
+      "strategy": "lib/currency.ts builds its ISO list once per process and reuses it; per-currency revenue adds only a small map over events, negligible beside the existing registration scan; no new dependency or network call is introduced."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "country-state-city",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Already installed at 3.2.1 and used by create-event and platform options."
+    },
+    {
+      "name": "lib/format.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Single formatting path."
+    },
+    {
+      "name": "lib/currency.ts",
+      "type": "internal",
+      "action": "add",
+      "notes": "Code normalisation and event-currency resolution."
+    }
+  ],
+  "risks": [
+    {
+      "description": "Analytics UI changes shape for a shipped screen.",
+      "mitigation": "Keep the single-currency card identical to today; only the multi-currency case adds a breakdown line."
+    },
+    {
+      "description": "Country name canonicalisation could reject a name an old client sends.",
+      "mitigation": "Accept case-insensitive trimmed matches; reject only names absent from the ISO list. Legacy rows are read, never re-validated."
+    },
+    {
+      "description": "Currency default could be read before settings exist.",
+      "mitigation": "Use withDefaults, the same fallback path the platform settings query already uses."
+    },
+    {
+      "description": "A missed price surface keeps its naira literal.",
+      "mitigation": "Add a repository test that fails on the naira sign in price paths and check it again during review."
+    }
+  ]
+}

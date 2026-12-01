@@ -1,0 +1,397 @@
+{
+  "feature": "global-event-setup",
+  "version": 1,
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Data model and contracts",
+      "dependencies": [],
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Add optional currency to events schema",
+          "description": "Add currency: v.optional(v.string()) to convex/schema.ts and document it as an ISO 4217 code stored with the event.",
+          "linkedRequirements": [
+            "FR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-008"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "Create shared currency helpers",
+          "description": "lib/currency.ts: cached supportedCurrencyCodes() from Intl.supportedValuesOf('currency') with a static fallback, normalizeCurrencyCode(), isSupportedCurrency(), resolveEventCurrency(event, platformDefault). Formatting stays in lib/format.ts.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-005",
+            "NFR-002",
+            "NFR-003"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Validate and stamp currency and country in createEvent",
+          "description": "Accept optional currency, validate it, resolve the platform default via readSettings/withDefaults when omitted, validate country against ISO 3166-1 names and store the canonical name, reject physical events without city/country and online events that submit neither.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-004",
+            "FR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-004",
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.4",
+          "title": "Expose currency on admin read payloads",
+          "description": "convex/reports.ts event payload gains currency; convex/dashboard.ts stats gain currency. No revenue maths changes.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Create-event form",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "Currency selector with platform default",
+          "description": "Labelled select populated from supportedCurrencyCodes(), preselected from usePlatformSettings().currency, wired into the form schema and submit payload.",
+          "linkedRequirements": [
+            "FR-002",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-003"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Country, region, city cascade",
+          "description": "Replace the fixed NG lookups with the selected country's states and cities; reset dependent fields on country change; allow free-text city and region when the dataset has none; keep the dynamic import.",
+          "linkedRequirements": [
+            "FR-003",
+            "NFR-001",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003",
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.3",
+          "title": "Conditional location rules and submit payload",
+          "description": "Physical requires country and city, online does not, venue and address stay optional; submit sends canonical country name, state, city, and chosen currency.",
+          "linkedRequirements": [
+            "FR-004",
+            "FR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.4",
+          "title": "Currency-aware price input",
+          "description": "Replace the naira prefix with the selected currency code or symbol and preview the typed amount; remove the naira literal from the form.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-005"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Price surfaces",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Event page price",
+          "description": "Format ticketPrice with event.currency ?? platformDefault and pass the resolved currency into the register modal.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-005"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Registration dialog and confirmation",
+          "description": "Render the price from props in the event currency; remove the literal naira.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-005"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.3",
+          "title": "Organizer event detail",
+          "description": "Ticket price and total revenue use the event's currency.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-005"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.4",
+          "title": "Admin event details modal",
+          "description": "Replace the raw price text with formatCurrency in the event's currency.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.5",
+          "title": "Admin event report",
+          "description": "Use report.event.currency for the price and revenue tile instead of the platform default.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-006"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.6",
+          "title": "Admin event dashboard",
+          "description": "Format stats.totalRevenue in the event's currency.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-006"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P4",
+      "name": "Aggregate totals",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Per-currency analytics on the server",
+          "description": "summarize and buildSeries return revenue grouped by currency; getSummary and getTimeSeries expose the breakdown; no cross-currency total.",
+          "linkedRequirements": [
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Analytics UI breakdown",
+          "description": "Summary card and revenue chart show one currency figure or a labelled per-currency breakdown; tooltips and deltas never mix currencies.",
+          "linkedRequirements": [
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Platform dashboard totals",
+          "description": "Dashboard revenue uses the per-currency data and labels a mixed-currency state instead of one sum.",
+          "linkedRequirements": [
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.4",
+          "title": "Command-center revenue metric",
+          "description": "Apply the same rule to convex/commandCenter.ts and its card.",
+          "linkedRequirements": [
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P5",
+      "name": "Copy and legacy behavior",
+      "dependencies": [
+        "P1"
+      ],
+      "tasks": [
+        {
+          "id": "T5.1",
+          "title": "Neutral explore heading",
+          "description": "Replace 'Popular Across Nigeria' with platform-neutral copy.",
+          "linkedRequirements": [
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.2",
+          "title": "Explore location line",
+          "description": "Build the location from the event's country instead of appending ', Nigeria'.",
+          "linkedRequirements": [
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.3",
+          "title": "Legacy fallbacks and location display",
+          "description": "Missing currency resolves to the platform default; missing country falls back to stored city/state; online events never render stale city/state as a place; event page location shows city and country.",
+          "linkedRequirements": [
+            "FR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-008"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P6",
+      "name": "Tests and verification",
+      "dependencies": [
+        "P2",
+        "P3",
+        "P4",
+        "P5"
+      ],
+      "tasks": [
+        {
+          "id": "T6.1",
+          "title": "Currency helper tests",
+          "description": "Cover normalisation, unsupported codes, resolution order, JPY zero decimals, KWD three decimals, and the Intl fallback path.",
+          "linkedRequirements": [
+            "NFR-002"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.2",
+          "title": "createEvent validation tests",
+          "description": "Unknown currency and unknown country reject with nothing written; lowercase codes normalise; physical without a city rejects.",
+          "linkedRequirements": [
+            "FR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.3",
+          "title": "Analytics aggregation tests",
+          "description": "Two events in different currencies produce two buckets and no combined total; a single currency still produces one figure.",
+          "linkedRequirements": [
+            "FR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.4",
+          "title": "Price surface render tests",
+          "description": "Public event page, register modal, organizer view, admin modal, and report render the event currency; a repository guard fails on a naira literal in price paths.",
+          "linkedRequirements": [
+            "FR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.5",
+          "title": "Lazy-load and full-suite verification",
+          "description": "Assert country-state-city is imported only on the create-event route; run lint, typecheck, and the full suite through the JSON-reporter evidence wrapper, then sdrive verify.",
+          "linkedRequirements": [
+            "NFR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}

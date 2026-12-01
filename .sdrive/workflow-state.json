@@ -622,9 +622,9 @@
         {
           "id": "v1",
           "phase": "backlog",
-          "currentStep": "specification",
+          "currentStep": "planning",
           "gates": {
-            "specification": "pending",
+            "specification": "approved",
             "planning": "pending",
             "implementation": "pending",
             "review": "pending"
@@ -634,6 +634,18 @@
               "event": "spec_drafted",
               "by": "sdrive:propose",
               "timestamp": "2026-12-01T10:05:11.037Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:11:41.311Z"
+            },
+            {
+              "event": "plan_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:17:45.534Z"
             }
           ]
         }
