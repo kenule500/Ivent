@@ -995,6 +995,18 @@
       "event": "gate_approved",
       "prevHash": "50cf2cb4069215b0e8c001947763429a27c336f462db04adedfd86147285ef84",
       "hash": "7ec81e9f268d5f93ff538de5316a5b7dc7edf9cb9483772efdd5c724ca1d2504"
+    },
+    {
+      "timestamp": "2026-12-01T17:24:26.077Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "7ec81e9f268d5f93ff538de5316a5b7dc7edf9cb9483772efdd5c724ca1d2504",
+      "hash": "98d530ad1b2d220c0f43557a63e3c810c6b50e10d2819ccf879f52035d7f1350"
     }
   ]
 }
