@@ -1,0 +1,283 @@
+{
+  "feature": "global-event-setup",
+  "title": "Global Event Setup",
+  "version": 1,
+  "overview": {
+    "problemStatement": "Ivent presents itself as a platform for any event, but every price and place is Nigerian by construction: create-event reads states and cities with a hard-coded country code \"NG\" and submits country \"Nigeria\"; four screens render ticket prices with a literal naira sign; and the events table stores ticketPrice with no currency. Platform settings already carry defaultCurrency and defaultCountry, but events ignore the currency and cannot carry another country, so an event in Accra or Berlin would show a naira sign and claim Nigeria while the explore page asserts 'Popular Across Nigeria'.",
+    "proposedSolution": "Events gain an optional ISO 4217 currency, defaulted from platform settings at creation and snapshotted per event. Every price surface formats through the existing formatCurrency with the event's currency, removing the naira literals. Create-event gains a country selector backed by the installed country-state-city dataset, with state and city lists following the chosen country and free-text fallbacks where the dataset is incomplete. Admin totals stop summing different currencies and show a per-currency breakdown. Legacy events resolve to the platform default and keep rendering their stored country.",
+    "targetAudience": "Organizers pricing and placing events outside Nigeria, attendees reading an event page, and operators reading dashboard and report totals.",
+    "assumptions": [
+      "Ticket prices are stored in major currency units, as today; no minor-unit conversion is introduced.",
+      "The platform settings row always provides defaultCurrency and defaultCountry; both are validated against ISO lists today.",
+      "country-state-city 3.2.1 ships worldwide countries, states, and cities, but its coverage of regions is incomplete for some countries, so free-text fallbacks are required.",
+      "No payment provider is integrated, so no charge, refund, or conversion path exists to change.",
+      "Country remains a display-name string on the event to keep legacy rows readable, while the picker and the mutation validate against ISO 3166-1.",
+      "No external research service was needed: the ISO lists come from Intl and the dataset API is already used in this repository."
+    ],
+    "outOfScope": [
+      "Translated or locale-switched copy; full i18n is a separate feature.",
+      "Currency conversion, exchange rates, or multi-currency checkout.",
+      "Editing an existing event's currency or country (BP-009).",
+      "Tax, invoicing, or per-country pricing rules.",
+      "Changing the platform settings screen or its defaults.",
+      "Localised date or number formats per viewer locale."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Price an event in my own currency",
+      "role": "organizer outside Nigeria",
+      "want": "to choose the currency for my ticket price",
+      "benefit": "attendees see the amount I actually charge",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given the create-event form, a currency selector lists ISO 4217 codes, preselects the platform defaultCurrency, and the chosen code is saved on the event; reading the event back returns that code."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given an event priced in any supported currency, every price surface renders the amount through Intl.NumberFormat with the event's currency - including zero-decimal currencies such as JPY (no decimals) and amounts with minor units - and no price surface renders a hard-coded naira sign."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Place an event in my own country",
+      "role": "organizer anywhere",
+      "want": "to pick my country and then its regions and cities",
+      "benefit": "the event page shows the right place",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-003",
+          "text": "Given the create-event form, a country selector lists every ISO country; choosing a country replaces the state/region list with that country's regions (empty when the dataset has none) and the city list follows the chosen region; every control has a label and is operable by keyboard."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given location type physical, country and city are required and the form refuses to submit without them; given online, country and city are not required; venue and address stay optional in both cases."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "See money and place that are true",
+      "role": "attendee",
+      "want": "the price and location on the event page to reflect the event",
+      "benefit": "I can trust what I am buying",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-005",
+          "text": "Given any public or organizer screen that shows a ticket price, the amount comes from that event's currency; a repository search finds no naira literal on a price path."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given the explore page and a public event page, location lines and headings reflect the event's own country or neutral platform copy, with no assertion that every event is in Nigeria."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Keep totals and old data honest",
+      "role": "operator",
+      "want": "mixed-currency totals never to be summed and existing events to keep working",
+      "benefit": "the dashboard cannot show a number that is arithmetically meaningless",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-006",
+          "text": "Given admin dashboard or report totals, events in different currencies are never added into one figure; the screen shows a per-currency breakdown or an explicit mixed-currency state, and a single-event report shows that event's currency."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given an event created before this version (country Nigeria, no currency field), its page, ticket, confirmation, and admin report still render the stored country and the platform-default currency without error."
+        },
+        {
+          "id": "AC-009",
+          "text": "Given createEvent receives an unknown currency code or country code, the mutation rejects it with a validation error and writes nothing; valid ISO 4217 and ISO 3166-1 codes are accepted."
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "Do not pay for the world map",
+      "role": "visitor",
+      "want": "the country dataset not to slow down pages that do not need it",
+      "benefit": "going global does not cost every route",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-010",
+          "text": "Given any public route other than create-event, the country-state-city dataset is not part of that route's first-load JavaScript, and the existing performance budget still passes."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The events table MUST store an optional ISO 4217 currency code, snapshotted from the platform default at creation and read per event thereafter.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The create-event form MUST offer a currency selector populated from Intl.supportedValuesOf('currency'), preselected to the platform default.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "The create-event form MUST offer a country selector for every ISO country and MUST drive its state/region and city lists from the chosen country rather than the fixed 'NG' code.",
+      "linkedAcceptanceCriteria": [
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "Physical events MUST require a country and a city, online events MUST NOT, and venue/address MUST stay optional; the mutation MUST enforce the same rule.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "Every price surface (event page, registration dialog, confirmation, ticket card, organizer event view, admin event report) MUST format the amount with the event's currency through the shared formatCurrency helper.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-005"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "Admin dashboard and platform totals MUST NOT add amounts in different currencies into one figure; they MUST show a per-currency breakdown or an explicit mixed-currency state.",
+      "linkedAcceptanceCriteria": [
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "Public copy MUST NOT assert Nigeria for events generally; the explore heading and location lines MUST reflect event data or neutral platform copy.",
+      "linkedAcceptanceCriteria": [
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "Events created before this version MUST remain readable: a missing currency resolves to the platform default and the stored country string keeps rendering.",
+      "linkedAcceptanceCriteria": [
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "createEvent MUST validate the currency against ISO 4217 and the country against ISO 3166-1, rejecting unknown values without writing an event.",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "The country/state/city dataset MUST stay dynamically imported on the create-event route only; no other route may import country-state-city directly.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Price formatting MUST reuse the existing formatCurrency path and MUST NOT introduce a second formatter; an invalid currency code MUST degrade to a readable code-plus-amount, never a blank or an exception.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "The feature MUST NOT add a dependency: ISO currency codes come from Intl.supportedValuesOf('currency') and countries from the installed country-state-city.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Every new select MUST reuse components/ui/select, carry a visible label or aria-label, and remain usable at 360px wide.",
+      "linkedAcceptanceCriteria": [
+        "AC-003"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "A zero-decimal currency such as JPY or KRW is selected.",
+      "expectedBehavior": "The price renders with no decimal part."
+    },
+    {
+      "id": "EC-002",
+      "description": "A three-decimal currency such as KWD or BHD is selected.",
+      "expectedBehavior": "The price keeps three decimals rather than rounding to two."
+    },
+    {
+      "id": "EC-003",
+      "description": "The chosen country has no regions in the dataset, such as Singapore.",
+      "expectedBehavior": "The state list is empty and a city can still be entered; the form does not dead-end."
+    },
+    {
+      "id": "EC-004",
+      "description": "The chosen city is absent from the dataset.",
+      "expectedBehavior": "The city can be typed as free text and the event can be submitted."
+    },
+    {
+      "id": "EC-005",
+      "description": "An event has no currency field.",
+      "expectedBehavior": "It resolves to the platform defaultCurrency; a later change to that default does not rewrite it."
+    },
+    {
+      "id": "EC-006",
+      "description": "An online event carries stale city/state values.",
+      "expectedBehavior": "They are not presented as a physical location."
+    },
+    {
+      "id": "EC-007",
+      "description": "A lowercase or malformed currency code reaches the mutation.",
+      "expectedBehavior": "A valid lowercase code is normalised to uppercase; an invalid code is rejected with no event created."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "country-state-city",
+      "type": "library",
+      "notes": "Already installed at 3.2.1; used for the worldwide country/state/city lists."
+    },
+    {
+      "name": "Intl.supportedValuesOf('currency')",
+      "type": "internal",
+      "notes": "ISO 4217 source already used by the platform settings mutation."
+    },
+    {
+      "name": "lib/format.ts",
+      "type": "internal",
+      "notes": "Existing formatCurrency helper; the single formatting path to reuse."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "Mixed-currency aggregation: the dashboard sums revenue into one figure, which becomes meaningless once events hold different currencies.",
+      "mitigation": "AC-006 requires a per-currency breakdown or explicit mixed-currency state rather than a silent sum."
+    },
+    {
+      "id": "RISK-002",
+      "description": "Legacy country values are display names, not codes, so the column stays looser than ISO 3166-1.",
+      "mitigation": "The mutation validates the submitted country and the picker supplies valid names; legacy rows are read as-is."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Platform default currency changes could be expected to retroactively change old events.",
+      "mitigation": "Currency is snapshotted per event at creation; the default is only a starting value."
+    }
+  ]
+}

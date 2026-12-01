@@ -609,6 +609,35 @@
           ]
         }
       ]
+    },
+    {
+      "name": "global-event-setup",
+      "branch": "feature/global-event-setup",
+      "base": "main",
+      "productItems": [
+        "BP-014"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "backlog",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "pending",
+            "planning": "pending",
+            "implementation": "pending",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:05:11.037Z"
+            }
+          ]
+        }
+      ]
     }
   ],
   "onboarding": {
