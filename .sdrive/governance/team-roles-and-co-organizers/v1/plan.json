@@ -1,0 +1,565 @@
+{
+  "feature": "team-roles-and-co-organizers",
+  "version": 1,
+  "architecture": {
+    "approach": "Keep events.organizerId as the immutable owner and layer event membership beside it. A single resolver in convex/eventAccess.ts becomes the only authorization entry point for event-scoped organizer functions. Invitations live in their own table; token generation and hashing happen in a Node action, while all writes go through internal mutations that re-check ownership. The UI reuses the existing event dashboard, adding a Team tab and a protected invite landing page. No existing event is migrated: a missing membership row simply means only the owner has access.",
+    "components": [
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Add eventMembers and eventInvites tables, indexes, role/status literals, and event-team audit actions."
+      },
+      {
+        "name": "convex/eventAccess.ts",
+        "action": "create",
+        "description": "Role/capability constants and the shared event access resolver."
+      },
+      {
+        "name": "convex/eventTeam.ts",
+        "action": "create",
+        "description": "Team queries, member role/removal mutations, invite revoke, and internal invite writes."
+      },
+      {
+        "name": "convex/eventTeamNode.ts",
+        "action": "create",
+        "description": "Node actions for invite creation, resend, preview, accept, decline, hashing, and email delivery."
+      },
+      {
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "description": "Additive event-team action vocabulary and a reusable event audit writer."
+      },
+      {
+        "name": "convex/dashboard.ts",
+        "action": "modify",
+        "description": "Resolve viewer role and redact revenue for check-in staff."
+      },
+      {
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "description": "Role-aware registration and check-in reads plus capacity for co-organizer cancellation."
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "Shared-event my-events query and owner-only deletion."
+      },
+      {
+        "name": "convex/rateLimiter.ts",
+        "action": "modify",
+        "description": "Invite create/resend and accept budget definitions."
+      },
+      {
+        "name": "convex/helpers.ts",
+        "action": "modify",
+        "description": "Widen the secureMutation rate-limit name union for invite mutations."
+      },
+      {
+        "name": "convex/emailService.ts",
+        "action": "modify",
+        "description": "Add the team invitation template category to the existing transport."
+      },
+      {
+        "name": "lib/event-team.ts",
+        "action": "create",
+        "description": "Shared Zod invite schema, role labels, and capability helpers for the UI."
+      },
+      {
+        "name": "proxy.ts",
+        "action": "modify",
+        "description": "Protect /invite and preserve the token through sign-in."
+      },
+      {
+        "name": "app/(main)/my-events/page.tsx",
+        "action": "modify",
+        "description": "Show owned versus shared events with role badges."
+      },
+      {
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "description": "Add the Team tab and role-aware dashboard/check-in rendering."
+      },
+      {
+        "name": "components/event-team/team-panel.tsx",
+        "action": "create",
+        "description": "Member list, pending invites, role controls, and activity."
+      },
+      {
+        "name": "components/event-team/invite-dialog.tsx",
+        "action": "create",
+        "description": "Invite form, copy link, resend, revoke, and remove confirmations."
+      },
+      {
+        "name": "app/(public)/invite/[token]/page.tsx",
+        "action": "create",
+        "description": "Invite preview and accept/decline states."
+      },
+      {
+        "name": "components/ui",
+        "action": "reuse",
+        "description": "Dialog, Select, Badge, Button, Card, and Tabs primitives."
+      },
+      {
+        "name": "hooks/useConvexQuery.ts",
+        "action": "reuse",
+        "description": "Existing live query and mutation hooks."
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "FR-014",
+      "FR-015",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008",
+      "NFR-009",
+      "NFR-010"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "eventMembers",
+        "action": "create",
+        "fields": [
+          {
+            "name": "eventId",
+            "type": "Id<\"events\">",
+            "action": "add"
+          },
+          {
+            "name": "userId",
+            "type": "Id<\"users\">",
+            "action": "add"
+          },
+          {
+            "name": "role",
+            "type": "\"co_organizer\" | \"check_in\"",
+            "action": "add"
+          },
+          {
+            "name": "invitedBy",
+            "type": "Id<\"users\">",
+            "action": "add"
+          },
+          {
+            "name": "createdAt",
+            "type": "number",
+            "action": "add"
+          },
+          {
+            "name": "updatedAt",
+            "type": "number",
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "eventInvites",
+        "action": "create",
+        "fields": [
+          {
+            "name": "eventId",
+            "type": "Id<\"events\">",
+            "action": "add"
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "role",
+            "type": "\"co_organizer\" | \"check_in\"",
+            "action": "add"
+          },
+          {
+            "name": "tokenHash",
+            "type": "string",
+            "action": "add"
+          },
+          {
+            "name": "status",
+            "type": "\"pending\" | \"accepted\" | \"revoked\" | \"declined\"",
+            "action": "add"
+          },
+          {
+            "name": "invitedBy",
+            "type": "Id<\"users\">",
+            "action": "add"
+          },
+          {
+            "name": "expiresAt",
+            "type": "number",
+            "action": "add"
+          },
+          {
+            "name": "createdAt",
+            "type": "number",
+            "action": "add"
+          },
+          {
+            "name": "updatedAt",
+            "type": "number",
+            "action": "add"
+          },
+          {
+            "name": "acceptedAt",
+            "type": "number",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "acceptedBy",
+            "type": "Id<\"users\">",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "revokedAt",
+            "type": "number",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "lastSentAt",
+            "type": "number",
+            "nullable": true,
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "auditLogs",
+        "action": "update",
+        "fields": [
+          {
+            "name": "action",
+            "type": "AuditAction union",
+            "action": "modify"
+          },
+          {
+            "name": "targetType",
+            "type": "AuditTargetType union",
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "events",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "organizerId",
+            "type": "Id<\"users\">",
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "users",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "email",
+            "type": "string",
+            "action": "no_change"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "Owner creates an invitation: email is normalized, a 256-bit token is generated in a Node action, its SHA-256 hash is stored with a seven-day expiry, and the link is returned and emailed. The invitee signs in; accept compares the current account email with the invitation, inserts one eventMembers row transactionally, and marks the invitation accepted. Team reads resolve owner or membership on every request; removal or role change takes effect on the next query. Existing events have no membership rows and their organizer remains the owner."
+  },
+  "apiContracts": [
+    {
+      "method": "GET",
+      "path": "convex.dashboard.getEventDashboard",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-004",
+        "FR-010",
+        "FR-011"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.registrations.getEventRegistrations",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-004",
+        "FR-012",
+        "NFR-005"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrations.cancelRegistration",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-012",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrations.checkInAttendee",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-004",
+        "FR-012"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.events.deleteEvent",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-013"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.events.getMyEvents",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-010"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.eventTeam.getTeam",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-005",
+        "FR-009",
+        "FR-014"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.eventTeam.getActivity",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-014"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeam.updateMemberRole",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-009",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeam.removeMember",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-009",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeam.revokeInvite",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeamNode.createInvite",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-006",
+        "FR-008",
+        "FR-015",
+        "NFR-002",
+        "NFR-003"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeamNode.resendInvite",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-015",
+        "NFR-003"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeamNode.previewInvite",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-015",
+        "NFR-002"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeamNode.acceptInvite",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007",
+        "FR-015",
+        "NFR-002",
+        "NFR-003"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventTeamNode.declineInvite",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007"
+      ]
+    }
+  ],
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "description": "Every event-scoped function calls the resolver; non-members receive the same error regardless of whether the event exists."
+    },
+    {
+      "requirementId": "NFR-002",
+      "description": "Tokens are 32 random bytes, base64url encoded, hashed with SHA-256 before storage, and never logged or returned after creation."
+    },
+    {
+      "requirementId": "NFR-003",
+      "description": "Separate rate buckets for invite create/resend and accept, keyed by user id and consumed before writes."
+    },
+    {
+      "requirementId": "NFR-004",
+      "description": "Shared Zod schema plus Convex validators; email normalized, role closed union, length caps."
+    },
+    {
+      "requirementId": "NFR-005",
+      "description": "Check-in projection is built from an allowlist, not by deleting fields from a full registration document."
+    },
+    {
+      "requirementId": "NFR-006",
+      "description": "Labelled controls, focus trapping, Escape handling, visible focus, and 360px layout."
+    },
+    {
+      "requirementId": "NFR-007",
+      "description": "Indexed reads with take(100) for members and invites and take(50) for activity."
+    },
+    {
+      "requirementId": "NFR-008",
+      "description": "Node built-in crypto only; no package added."
+    },
+    {
+      "requirementId": "NFR-009",
+      "description": "No dangerouslySetInnerHTML on any new surface."
+    },
+    {
+      "requirementId": "NFR-010",
+      "description": "Mailtrap token stays server-side; invite URL uses the configured HTTPS origin in production."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-007",
+      "strategy": "Use by_event and by_event_email indexes with bounded take() calls; never collect an unbounded member or invite set."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Installed; add bucket definitions only."
+    },
+    {
+      "name": "Mailtrap transport",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Reuse sendEmail; add a team_invite template category."
+    },
+    {
+      "name": "Clerk",
+      "type": "service",
+      "action": "no_change",
+      "notes": "Existing authentication and identity email."
+    },
+    {
+      "name": "components/ui",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Existing Dialog, Select, Badge, Button, Card, Tabs."
+    },
+    {
+      "name": "node:crypto",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Built-in randomBytes and createHash in the Node action."
+    },
+    {
+      "name": "BP-009 edit/cancel/reschedule",
+      "type": "external",
+      "action": "no_change",
+      "notes": "Not available; future endpoints must call eventAccess."
+    }
+  ],
+  "risks": [
+    {
+      "description": "A missed event-scoped endpoint keeps comparing organizerId.",
+      "mitigation": "Resolver migration task plus sdrive verify and a repository audit in T4.5."
+    },
+    {
+      "description": "Check-in staff receive attendee PII from a full registration row.",
+      "mitigation": "Allowlisted projection in T1.4 and explicit UI gating in T3.4."
+    },
+    {
+      "description": "Invite tokens leak through logs or audit metadata.",
+      "mitigation": "Hash at rest, no token in metadata, redaction task T4.2."
+    },
+    {
+      "description": "Duplicate memberships under concurrent accepts.",
+      "mitigation": "Check-and-insert inside one mutation plus unique lookup per event/user."
+    },
+    {
+      "description": "Email delivery fails and onboarding stalls.",
+      "mitigation": "Invitation persists and the owner always receives the copy link."
+    }
+  ]
+}

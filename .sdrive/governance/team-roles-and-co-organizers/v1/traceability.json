@@ -8,9 +8,12 @@
         "AC-001",
         "AC-013"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.1"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Data model and access control"
     },
     {
       "requirementId": "FR-002",
@@ -19,18 +22,25 @@
         "AC-004",
         "AC-015"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.1",
+        "T2.1"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Data model and access control"
     },
     {
       "requirementId": "FR-003",
       "acceptanceCriteriaIds": [
         "AC-010"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.1"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Data model and access control"
     },
     {
       "requirementId": "FR-004",
@@ -39,9 +49,12 @@
         "AC-008",
         "AC-009"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Data model and access control"
     },
     {
       "requirementId": "FR-005",
@@ -49,9 +62,13 @@
         "AC-001",
         "AC-008"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.3",
+        "T3.1"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "FR-006",
@@ -61,9 +78,14 @@
         "AC-013",
         "AC-014"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.1",
+        "T2.2",
+        "T3.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "FR-007",
@@ -71,18 +93,25 @@
         "AC-003",
         "AC-004"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "FR-008",
       "acceptanceCriteriaIds": [
         "AC-015"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.1",
+        "T3.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "FR-009",
@@ -90,18 +119,26 @@
         "AC-005",
         "AC-006"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.3",
+        "T3.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "FR-010",
       "acceptanceCriteriaIds": [
         "AC-011"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.3",
+        "T3.4"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "FR-011",
@@ -109,9 +146,13 @@
         "AC-005",
         "AC-007"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.3",
+        "T3.4"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "FR-012",
@@ -120,9 +161,13 @@
         "AC-007",
         "AC-008"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.4",
+        "T3.4"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "FR-013",
@@ -130,18 +175,29 @@
         "AC-008",
         "AC-009"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.5",
+        "T2.3"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "FR-014",
       "acceptanceCriteriaIds": [
         "AC-012"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.1",
+        "T1.5",
+        "T2.1",
+        "T2.3",
+        "T3.1"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Team API and audit"
     },
     {
       "requirementId": "FR-015",
@@ -150,18 +206,27 @@
         "AC-003",
         "AC-014"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.2",
+        "T3.3"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invite acceptance"
     },
     {
       "requirementId": "NFR-001",
       "acceptanceCriteriaIds": [
         "AC-009"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.2",
+        "T1.3",
+        "T4.5"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Data model and access control"
     },
     {
       "requirementId": "NFR-002",
@@ -169,9 +234,14 @@
         "AC-002",
         "AC-004"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.1",
+        "T2.2",
+        "T4.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "NFR-003",
@@ -180,9 +250,13 @@
         "AC-003",
         "AC-015"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.4",
+        "T4.5"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "NFR-004",
@@ -190,18 +264,30 @@
         "AC-001",
         "AC-013"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T2.1",
+        "T2.2",
+        "T3.2",
+        "T4.1",
+        "T4.5"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Invitation lifecycle"
     },
     {
       "requirementId": "NFR-005",
       "acceptanceCriteriaIds": [
         "AC-007"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T1.4",
+        "T3.4",
+        "T4.5"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "NFR-006",
@@ -209,27 +295,40 @@
         "AC-001",
         "AC-003"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T3.1",
+        "T3.2",
+        "T3.3",
+        "T4.4"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "NFR-007",
       "acceptanceCriteriaIds": [
         "AC-011"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T3.1",
+        "T4.3"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Role-aware surfaces"
     },
     {
       "requirementId": "NFR-008",
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T4.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Security and verification"
     },
     {
       "requirementId": "NFR-009",
@@ -237,18 +336,25 @@
         "AC-003",
         "AC-012"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T3.3",
+        "T4.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Security and verification"
     },
     {
       "requirementId": "NFR-010",
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
-      "taskIds": [],
+      "taskIds": [
+        "T4.2"
+      ],
       "testIds": [],
-      "status": "not_started"
+      "status": "not_started",
+      "planSection": "Security and verification"
     }
   ]
 }
