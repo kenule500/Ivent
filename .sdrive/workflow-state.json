@@ -697,7 +697,7 @@
             "specification": "approved",
             "planning": "approved",
             "implementation": "approved",
-            "review": "pending"
+            "review": "approved"
           },
           "history": [
             {
@@ -735,6 +735,13 @@
               "actor": "Developer",
               "previousValue": "pending",
               "timestamp": "2026-12-02T14:03:54.310Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T15:35:45.411Z"
             }
           ]
         }

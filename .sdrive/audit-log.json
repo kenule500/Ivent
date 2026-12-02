@@ -1140,6 +1140,18 @@
       "event": "test_passed",
       "prevHash": "2ef38435ec5b27810ff5f85df7e0c9ef46970c1d6961fba509b7fca29a175e77",
       "hash": "3ac6ca090bc10e8ef62b03f0eed5572155c4684ccac0ebc50fa2cc286f207d15"
+    },
+    {
+      "timestamp": "2026-12-02T15:35:45.564Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "3ac6ca090bc10e8ef62b03f0eed5572155c4684ccac0ebc50fa2cc286f207d15",
+      "hash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd"
     }
   ]
 }
