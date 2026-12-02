@@ -12,92 +12,77 @@
     {
       "id": "AC-001",
       "status": "pass",
-      "detail": "TEST-001 — `createInviteInternal` persists a normalized invitation that `getTeam` returns with role `co_organizer` and an expiry more than six days out; `canManage` is true for the owner.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-001 TEST-001: the owner can invite a teammate by email and see the pending role and expiry"
+      "detail": "TEST-001 — `createInviteInternal` persists a normalized invitation that `getTeam` returns with role `co_organizer` and an expiry more than six days out; `canManage` is true for the owner. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-001 TEST-001: the owner can invite a teammate by email and see the pending role and expiry"
     },
     {
       "id": "AC-002",
       "status": "pass",
-      "detail": "TEST-002 — `eventTeamNode.createInvite` returns a `/invite/<token>` URL; the stored row holds exactly the SHA-256 hex of that token and its serialized form never contains the token.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-002 TEST-002: the invite link carries a 256-bit token and only its SHA-256 hash is stored"
+      "detail": "TEST-002 — `eventTeamNode.createInvite` returns a `/invite/<token>` URL; the stored row holds exactly the SHA-256 hex of that token and its serialized form never contains the token. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-002 TEST-002: the invite link carries a 256-bit token and only its SHA-256 hash is stored"
     },
     {
       "id": "AC-003",
       "status": "pass",
-      "detail": "TEST-003 — a matching signed-in account accepts a pending check-in token, a `check_in` membership appears, the invite flips to accepted, and a second accept is refused.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-003 TEST-003: a matching, unexpired token creates one membership and cannot be reused"
+      "detail": "TEST-003 — a matching signed-in account accepts a pending check-in token, a `check_in` membership appears, the invite flips to accepted, and a second accept is refused. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-003 TEST-003: a matching, unexpired token creates one membership and cannot be reused"
     },
     {
       "id": "AC-004",
       "status": "pass",
-      "detail": "TEST-004 — a mismatched account is told to sign in with the invited address and the invite stays pending; unknown, expired, revoked, and already-used tokens each get their refusal and create no membership; the public preview masks the email.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-004 TEST-004: a mismatched account cannot consume a token and invalid states are refused"
+      "detail": "TEST-004 — a mismatched account is told to sign in with the invited address and the invite stays pending; unknown, expired, revoked, and already-used tokens each get their refusal and create no membership; the public preview masks the email. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-004 TEST-004: a mismatched account cannot consume a token and invalid states are refused"
     },
     {
       "id": "AC-005",
       "status": "pass",
-      "detail": "TEST-005 — after `updateMemberRole` the member's very next dashboard reports `viewerRole: \"check_in\"` with revenue hidden, their attendee rows lose the email, and `getActivity` shows `event_team.member_role_changed` with the member email and new role.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-005 TEST-005: changing a role takes effect on the next query and is audited"
+      "detail": "TEST-005 — after `updateMemberRole` the member's very next dashboard reports `viewerRole: \"check_in\"` with revenue hidden, their attendee rows lose the email, and `getActivity` shows `event_team.member_role_changed` with the member email and new role. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-005 TEST-005: changing a role takes effect on the next query and is audited"
     },
     {
       "id": "AC-006",
       "status": "pass",
-      "detail": "TEST-006 — after `removeMember`, the dashboard, team, and registrations queries all throw `Event not found or access denied.`, `/my-events` is empty, and `event_team.member_removed` is in the activity feed.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-006 TEST-006: removing a member denies every event surface on the next request and is audited"
+      "detail": "TEST-006 — after `removeMember`, the dashboard, team, and registrations queries all throw `Event not found or access denied.`, `/my-events` is empty, and `event_team.member_removed` is in the activity feed. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-006 TEST-006: removing a member denies every event surface on the next request and is audited"
     },
     {
       "id": "AC-007",
       "status": "pass",
-      "detail": "TEST-007 — dashboard, registrations, check-in work; revenue is 0, every permission flag is false, rows carry no `attendeeEmail` or `userId`, and cancel, delete, and team reads are denied.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-007 TEST-007: check-in staff get a minimal projection and check in without PII or admin powers"
+      "detail": "TEST-007 — dashboard, registrations, check-in work; revenue is 0, every permission flag is false, rows carry no `attendeeEmail` or `userId`, and cancel, delete, and team reads are denied. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-007 TEST-007: check-in staff get a minimal projection and check in without PII or admin powers"
     },
     {
       "id": "AC-008",
       "status": "pass",
-      "detail": "TEST-008 — full dashboard, attendee records with email, cancellation, and check-in all succeed while revenue/attendee/export permissions are on and team management and deletion are refused.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-008 TEST-008: a co-organizer can operate the event but cannot manage the team or delete it"
+      "detail": "TEST-008 — full dashboard, attendee records with email, cancellation, and check-in all succeed while revenue/attendee/export permissions are on and team management and deletion are refused. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-008 TEST-008: a co-organizer can operate the event but cannot manage the team or delete it"
     },
     {
       "id": "AC-009",
       "status": "pass",
-      "detail": "TEST-009 — seven organizer surfaces (dashboard, registrations, team, check-in, cancel, role change, delete) all throw the single message `Event not found or access denied.`",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-009 TEST-009: a non-member is rejected by every organizer surface with one non-enumerating error"
+      "detail": "TEST-009 — seven organizer surfaces (dashboard, registrations, team, check-in, cancel, role change, delete) all throw the single message `Event not found or access denied.` Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-009 TEST-009: a non-member is rejected by every organizer surface with one non-enumerating error"
     },
     {
       "id": "AC-010",
       "status": "pass",
-      "detail": "TEST-010 — an event with no `eventMembers` row for its owner still reports `viewerRole: \"owner\"` with all six permissions and can be deleted.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-010 TEST-010: a legacy owner keeps every capability without a membership row"
+      "detail": "TEST-010 — an event with no `eventMembers` row for its owner still reports `viewerRole: \"owner\"` with all six permissions and can be deleted. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-010 TEST-010: a legacy owner keeps every capability without a membership row"
     },
     {
       "id": "AC-011",
       "status": "pass",
-      "detail": "TEST-011 — the owner sees the event as `owner`, the member sees it as `co_organizer`, and an unrelated owner's event never appears for either.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-011 TEST-011: shared events appear in my-events with the role while unrelated events stay hidden"
+      "detail": "TEST-011 — the owner sees the event as `owner`, the member sees it as `co_organizer`, and an unrelated owner's event never appears for either. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-011 TEST-011: shared events appear in my-events with the role while unrelated events stay hidden"
     },
     {
       "id": "AC-012",
       "status": "pass",
-      "detail": "TEST-012 — create, resend, revoke, role change, and removal each write an `event_team.*` row with `targetType: \"event\"` and the event id, attributed to the owner, and no row contains a token hash or token.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-012 TEST-012: every team change writes a non-secret audit row readable by the owner"
+      "detail": "TEST-012 — create, resend, revoke, role change, and removal each write an `event_team.*` row with `targetType: \"event\"` and the event id, attributed to the owner, and no row contains a token hash or token. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-012 TEST-012: every team change writes a non-secret audit row readable by the owner"
     },
     {
       "id": "AC-013",
       "status": "pass",
-      "detail": "TEST-013 — inviting an existing member and re-inviting a pending email are both refused, exactly one invite row exists, and it still holds the first token.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-013 TEST-013: an existing member or pending invite blocks a duplicate invitation"
+      "detail": "TEST-013 — inviting an existing member and re-inviting a pending email are both refused, exactly one invite row exists, and it still holds the first token. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-013 TEST-013: an existing member or pending invite blocks a duplicate invitation"
     },
     {
       "id": "AC-014",
       "status": "pass",
-      "detail": "TEST-014 — with the Mailtrap credentials unset the action returns `emailSent: false`, the invite stays pending, and its preview resolves, so the copy link still works.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-014 TEST-014: an email failure leaves the invitation pending and the copy link working"
+      "detail": "TEST-014 — with the Mailtrap credentials unset the action returns `emailSent: false`, the invite stays pending, and its preview resolves, so the copy link still works. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-014 TEST-014: an email failure leaves the invitation pending and the copy link working"
     },
     {
       "id": "AC-015",
       "status": "pass",
-      "detail": "TEST-015 — after `resendInviteInternal` the old token is refused and the new one is accepted; after `revokeInvite` the link is refused.",
-      "test": "test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-015 TEST-015: resend rotates the link and revoke refuses the old one"
+      "detail": "TEST-015 — after `resendInviteInternal` the old token is refused and the new one is accepted; after `revokeInvite` the link is refused. Covered by: test/team-roles-and-co-organizers/team-access.test.ts › Team roles and co-organizers › AC-015 TEST-015: resend rotates the link and revoke refuses the old one"
     }
   ],
   "findings": [
@@ -126,158 +111,19 @@
       "fixRequired": false
     }
   ],
-  "nonFunctional": [
-    [
-      "NFR-001",
-      "Authorization stays server-side on every event-scoped function",
-      "every event-scoped query/mutation resolves through `resolveEventAccess`/`requireEventCapability` before returning data; TEST-006, TEST-007, TEST-008, TEST-009 assert denial messages rather than UI state",
-      "pass"
-    ],
-    [
-      "NFR-002",
-      "256-bit single-use hashed token, seven-day expiry",
-      "TEST-002 asserts a base64url token of at least 40 characters whose stored value is exactly the SHA-256 hex; TEST-003 proves single use; TEST-004 proves the seven-day expiry; TEST-012 proves no token in audit rows",
-      "pass"
-    ],
-    [
-      "NFR-003",
-      "Rate limiting on create, resend, and accept",
-      "`teamInviteCreate` (20/hour) and `teamInviteAccept` (10/hour) budgets are consumed inside `createInviteInternal` and `acceptInviteInternal` through the existing `@convex-dev/rate-limiter`",
-      "pass"
-    ],
-    [
-      "NFR-004",
-      "Validation of email and role",
-      "`lib/event-team.ts` Zod schema plus Convex `assignableRole` union; `normalizeEmail` trims and lower-cases; TEST-013 shows normalized duplicates are refused",
-      "pass"
-    ],
-    [
-      "NFR-005",
-      "Check-in responses minimize personal data",
-      "`toCheckInView` allowlists name, qrCode, status, checkedInAt; TEST-007 asserts no `attendeeEmail`/`userId` and zero revenue",
-      "pass"
-    ],
-    [
-      "NFR-006",
-      "Accessible Team, invite dialog, and invite page",
-      "existing `components/ui` primitives with labelled fields and focus-visible states; layout stacks at 360px",
-      "pass"
-    ],
-    [
-      "NFR-007",
-      "Bounded indexed reads",
-      "`MAX_TEAM_MEMBERS` 20 and `MAX_PENDING_INVITES` 20 stay inside the 100-member/100-invite ceiling; activity is capped at 50 rows",
-      "pass"
-    ],
-    [
-      "NFR-008",
-      "No new dependency",
-      "`package.json` and the lockfile are unchanged; tokens use `node:crypto` and email uses the existing Mailtrap transport",
-      "pass"
-    ],
-    [
-      "NFR-009",
-      "React escaping, no raw HTML",
-      "no `dangerouslySetInnerHTML` on the team, invite, or activity surfaces; the email HTML escapes the event title, inviter, and URL",
-      "pass"
-    ],
-    [
-      "NFR-010",
-      "Secrets stay server-side",
-      "token hashing and Mailtrap credentials live in Convex actions; the invite page receives only the token in its own path",
-      "pass"
-    ]
-  ],
-  "functional": [
-    {
-      "id": "FR-001",
-      "target": "Invite by email with a closed role union",
-      "measured": "`eventTeamNode.createInvite` → `createInviteInternal`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-002",
-      "target": "Hashed single-use token",
-      "measured": "`createToken` + `hashToken`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-003",
-      "target": "Membership beside ownership",
-      "measured": "`eventAccess.resolveEventAccess`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-004",
-      "target": "Server-side role capabilities",
-      "measured": "`CAPABILITIES` / `roleCan`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-005",
-      "target": "Owner-only team management",
-      "measured": "`requireTeamOwner`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-006",
-      "target": "Pending invitation record with expiry",
-      "measured": "`eventInvites` with `INVITE_TTL_MS`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-007",
-      "target": "Email-bound acceptance",
-      "measured": "`acceptInviteInternal` normalizes both emails",
-      "status": "pass"
-    },
-    {
-      "id": "FR-008",
-      "target": "Resend and revoke",
-      "measured": "`resendInviteInternal`, `revokeInvite`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-009",
-      "target": "Role change and removal",
-      "measured": "`updateMemberRole`, `removeMember`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-010",
-      "target": "Role-aware my-events",
-      "measured": "`events.getMyEvents` merges `by_organizer` and `by_user`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-011",
-      "target": "Role-aware dashboard and attendees",
-      "measured": "`dashboard.getEventDashboard`, `registrations.getEventRegistrations`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-012",
-      "target": "Team activity feed",
-      "measured": "`eventTeam.getActivity`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-013",
-      "target": "Audit coverage of every team change",
-      "measured": "seven `event_team.*` literals",
-      "status": "pass"
-    },
-    {
-      "id": "FR-014",
-      "target": "Invite landing page",
-      "measured": "`app/(public)/invite/[token]/page.tsx`",
-      "status": "pass"
-    },
-    {
-      "id": "FR-015",
-      "target": "Check-in staff data minimization",
-      "measured": "`toCheckInView`",
-      "status": "pass"
-    }
-  ]
+  "evidence": {
+    "testEvidence": ".sdrive/governance/team-roles-and-co-organizers/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-team-roles-and-co-organizers-v1-2026-12-02.md",
+    "verification": ".sdrive/governance/team-roles-and-co-organizers/v1/verification.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "Server-side role checks for every event-scoped surface; no new secrets or dependencies. Per-control detail: "
+  },
+  "performance": {
+    "status": "pass",
+    "reason": "Contract-level checks only; no measured budget applies to this backend feature.",
+    "method": "convex-test integration suite",
+    "nfr": []
+  }
 }
