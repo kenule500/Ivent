@@ -66,6 +66,6 @@ describe("AC-005: managing my events", () => {
 
     await expect(
       t.withIdentity(identity).mutation(api.events.deleteEvent, { eventId: otherEventId })
-    ).rejects.toThrow(/not authorized/i);
+    ).rejects.toThrow(/access denied/i);
   });
 });

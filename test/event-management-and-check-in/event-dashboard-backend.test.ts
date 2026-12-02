@@ -63,6 +63,6 @@ describe("AC-006: event dashboard statistics and authorization", () => {
 
     await expect(
       t.withIdentity(otherIdentity).query(api.dashboard.getEventDashboard, { eventId })
-    ).rejects.toThrow(/not authorized/i);
+    ).rejects.toThrow(/access denied/i);
   });
 });

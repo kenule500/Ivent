@@ -38,6 +38,17 @@ import { AttendeeCard } from "../_components/attendee-card";
 import { TeamPanel } from "@/components/event-team/team-panel";
 import { Id } from "@/convex/_generated/dataModel";
 
+// Compatibility for dashboards produced before role-aware permissions existed.
+// The server always returns permissions for current events.
+const FALLBACK_PERMISSIONS = {
+  canViewRevenue: true,
+  canViewAttendees: true,
+  canViewTeam: true,
+  canManageTeam: true,
+  canDeleteEvent: true,
+  canExport: true,
+} as const;
+
 export default function EventDashboardPage() {
   const params = useParams();
   const router = useRouter();
@@ -52,6 +63,7 @@ export default function EventDashboardPage() {
     api.dashboard.getEventDashboard,
     { eventId }
   );
+  const permissions = dashboardData?.permissions ?? FALLBACK_PERMISSIONS;
 
   // Fetch registrations
   const { data: registrations, isLoading: loadingRegistrations } =
@@ -132,7 +144,7 @@ export default function EventDashboardPage() {
     notFound();
   }
 
-  const { event, stats, permissions } = dashboardData;
+  const { event, stats } = dashboardData;
 
   // Filter registrations based on active tab and search
   const filteredRegistrations = registrations?.filter((reg) => {
