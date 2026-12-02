@@ -12,7 +12,7 @@
         "T1.1"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Data model and access control"
     },
     {
@@ -27,7 +27,7 @@
         "T2.1"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Data model and access control"
     },
     {
@@ -39,7 +39,7 @@
         "T1.1"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Data model and access control"
     },
     {
@@ -53,7 +53,7 @@
         "T1.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Data model and access control"
     },
     {
@@ -67,7 +67,7 @@
         "T3.1"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -84,7 +84,7 @@
         "T3.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -97,7 +97,7 @@
         "T2.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -110,7 +110,7 @@
         "T3.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -124,7 +124,7 @@
         "T3.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -137,7 +137,7 @@
         "T3.4"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -151,7 +151,7 @@
         "T3.4"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -166,7 +166,7 @@
         "T3.4"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -180,7 +180,7 @@
         "T2.3"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -196,7 +196,7 @@
         "T3.1"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Team API and audit"
     },
     {
@@ -211,7 +211,7 @@
         "T3.3"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invite acceptance"
     },
     {
@@ -225,7 +225,7 @@
         "T4.5"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Data model and access control"
     },
     {
@@ -240,7 +240,7 @@
         "T4.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -255,7 +255,7 @@
         "T4.5"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -272,7 +272,7 @@
         "T4.5"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Invitation lifecycle"
     },
     {
@@ -286,7 +286,7 @@
         "T4.5"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -302,7 +302,7 @@
         "T4.4"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -315,7 +315,7 @@
         "T4.3"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Role-aware surfaces"
     },
     {
@@ -327,7 +327,7 @@
         "T4.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Security and verification"
     },
     {
@@ -341,7 +341,7 @@
         "T4.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Security and verification"
     },
     {
@@ -353,7 +353,7 @@
         "T4.2"
       ],
       "testIds": [],
-      "status": "not_started",
+      "status": "complete",
       "planSection": "Security and verification"
     }
   ]

@@ -1,0 +1,796 @@
+{
+  "feature": "team-roles-and-co-organizers",
+  "status": "warn",
+  "checkedAt": "2026-12-02T11:40:56.739Z",
+  "summary": {
+    "matched": 70,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 40,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventAccess.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventAccess.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeam.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeamNode.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/audit.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/dashboard.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/rateLimiter.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/rateLimiter.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/helpers.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/helpers.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailService.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/emailService.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-team.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "lib/event-team.ts"
+      },
+      {
+        "type": "component",
+        "name": "proxy.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "proxy.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/[eventId]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/event-team/team-panel.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "components/event-team/team-panel.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/event-team/invite-dialog.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "components/event-team/invite-dialog.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/invite/[token]/page.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "app/(public)/invite/[token]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/ui",
+        "action": "reuse",
+        "resolution": null,
+        "file": "components/ui/avatar.tsx"
+      },
+      {
+        "type": "component",
+        "name": "hooks/useConvexQuery.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "hooks/useConvexQuery.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.dashboard.getEventDashboard",
+        "method": "GET",
+        "path": "convex.dashboard.getEventDashboard",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.registrations.getEventRegistrations",
+        "method": "GET",
+        "path": "convex.registrations.getEventRegistrations",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrations.cancelRegistration",
+        "method": "POST",
+        "path": "convex.registrations.cancelRegistration",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrations.checkInAttendee",
+        "method": "POST",
+        "path": "convex.registrations.checkInAttendee",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.events.deleteEvent",
+        "method": "POST",
+        "path": "convex.events.deleteEvent",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.events.getMyEvents",
+        "method": "GET",
+        "path": "convex.events.getMyEvents",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.eventTeam.getTeam",
+        "method": "GET",
+        "path": "convex.eventTeam.getTeam",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.eventTeam.getActivity",
+        "method": "GET",
+        "path": "convex.eventTeam.getActivity",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeam.updateMemberRole",
+        "method": "POST",
+        "path": "convex.eventTeam.updateMemberRole",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeam.removeMember",
+        "method": "POST",
+        "path": "convex.eventTeam.removeMember",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeam.revokeInvite",
+        "method": "POST",
+        "path": "convex.eventTeam.revokeInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeamNode.createInvite",
+        "method": "POST",
+        "path": "convex.eventTeamNode.createInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeamNode.resendInvite",
+        "method": "POST",
+        "path": "convex.eventTeamNode.resendInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeamNode.previewInvite",
+        "method": "POST",
+        "path": "convex.eventTeamNode.previewInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeamNode.acceptInvite",
+        "method": "POST",
+        "path": "convex.eventTeamNode.acceptInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventTeamNode.declineInvite",
+        "method": "POST",
+        "path": "convex.eventTeamNode.declineInvite",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "entity",
+        "name": "eventMembers",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "eventId",
+        "fieldType": "Id<\"events\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "userId",
+        "fieldType": "Id<\"users\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "role",
+        "fieldType": "\"co_organizer\" | \"check_in\"",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "invitedBy",
+        "fieldType": "Id<\"users\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "createdAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventMembers",
+        "name": "updatedAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "eventInvites",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "eventId",
+        "fieldType": "Id<\"events\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "email",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "role",
+        "fieldType": "\"co_organizer\" | \"check_in\"",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "tokenHash",
+        "fieldType": "string",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "status",
+        "fieldType": "\"pending\" | \"accepted\" | \"revoked\" | \"declined\"",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "invitedBy",
+        "fieldType": "Id<\"users\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "expiresAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "createdAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "updatedAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "acceptedAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "acceptedBy",
+        "fieldType": "Id<\"users\">",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "revokedAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "eventInvites",
+        "name": "lastSentAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "auditLogs",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "auditLogs",
+        "name": "action",
+        "fieldType": "AuditAction union",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "auditLogs",
+        "name": "targetType",
+        "fieldType": "AuditTargetType union",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "organizerId",
+        "fieldType": "Id<\"users\">",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "users",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "users",
+        "name": "email",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "@convex-dev/rate-limiter",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "Mailtrap transport",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "Clerk",
+        "action": "no_change",
+        "depType": "service",
+        "resolution": null,
+        "note": "service dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "components/ui",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "node:crypto",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "BP-009 edit/cancel/reschedule",
+        "action": "no_change",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "convex/admin.ts",
+        "file": "convex/admin.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analytics.ts",
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analyticsFilters.ts",
+        "file": "convex/analyticsFilters.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementAudience.ts",
+        "file": "convex/announcementAudience.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcements.ts",
+        "file": "convex/announcements.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementsNode.ts",
+        "file": "convex/announcementsNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/auth.config.ts",
+        "file": "convex/auth.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/commandCenter.ts",
+        "file": "convex/commandCenter.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/convex.config.ts",
+        "file": "convex/convex.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/crons.ts",
+        "file": "convex/crons.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailLog.ts",
+        "file": "convex/emailLog.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emails.ts",
+        "file": "convex/emails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/explore.ts",
+        "file": "convex/explore.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/exports.ts",
+        "file": "convex/exports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/feedback.ts",
+        "file": "convex/feedback.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/health.ts",
+        "file": "convex/health.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleEmails.ts",
+        "file": "convex/lifecycleEmails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleSweeps.ts",
+        "file": "convex/lifecycleSweeps.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleTemplates.ts",
+        "file": "convex/lifecycleTemplates.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/mailtrap.ts",
+        "file": "convex/mailtrap.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platform.ts",
+        "file": "convex/platform.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platformData.ts",
+        "file": "convex/platformData.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/reports.ts",
+        "file": "convex/reports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/search.ts",
+        "file": "convex/search.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/seed.ts",
+        "file": "convex/seed.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/settings.ts",
+        "file": "convex/settings.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/users.ts",
+        "file": "convex/users.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/admin-nav.ts",
+        "file": "lib/admin-nav.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/analytics-filters.ts",
+        "file": "lib/analytics-filters.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/calendar.ts",
+        "file": "lib/calendar.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/csv.ts",
+        "file": "lib/csv.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/currency.ts",
+        "file": "lib/currency.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/data.ts",
+        "file": "lib/data.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-seo.ts",
+        "file": "lib/event-seo.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/format.ts",
+        "file": "lib/format.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-slug.ts",
+        "file": "lib/location-slug.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-utils.ts",
+        "file": "lib/location-utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/utils.ts",
+        "file": "lib/utils.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "GET",
+        "path": "/api/events/[slug]/calendar.ics",
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "POST",
+        "path": "/api/generate-event",
+        "file": "app/api/generate-event/route.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}

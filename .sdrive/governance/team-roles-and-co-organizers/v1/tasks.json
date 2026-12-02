@@ -23,7 +23,7 @@
             "AC-010",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T1.2",
@@ -38,7 +38,7 @@
             "AC-008",
             "AC-009"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T1.3",
@@ -56,7 +56,7 @@
             "AC-010",
             "AC-011"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T1.4",
@@ -72,7 +72,7 @@
             "AC-008",
             "AC-009"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T1.5",
@@ -87,7 +87,7 @@
             "AC-009",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     },
@@ -119,7 +119,7 @@
             "AC-014",
             "AC-015"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.2",
@@ -138,7 +138,7 @@
             "AC-004",
             "AC-014"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.3",
@@ -157,7 +157,7 @@
             "AC-008",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T2.4",
@@ -171,7 +171,7 @@
             "AC-003",
             "AC-015"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     },
@@ -198,7 +198,7 @@
             "AC-006",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T3.2",
@@ -218,7 +218,7 @@
             "AC-006",
             "AC-015"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T3.3",
@@ -235,7 +235,7 @@
             "AC-004",
             "AC-014"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T3.4",
@@ -252,7 +252,7 @@
             "AC-008",
             "AC-011"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     },
@@ -274,7 +274,7 @@
             "AC-001",
             "AC-013"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T4.2",
@@ -290,7 +290,7 @@
             "AC-002",
             "AC-012"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T4.3",
@@ -302,7 +302,7 @@
           "linkedAcceptanceCriteria": [
             "AC-011"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T4.4",
@@ -315,7 +315,7 @@
             "AC-001",
             "AC-003"
           ],
-          "completed": false
+          "completed": true
         },
         {
           "id": "T4.5",
@@ -331,7 +331,7 @@
             "AC-007",
             "AC-009"
           ],
-          "completed": false
+          "completed": true
         }
       ]
     }
