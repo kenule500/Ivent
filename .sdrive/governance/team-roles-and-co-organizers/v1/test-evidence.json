@@ -1,26 +1,39 @@
 {
   "feature": "team-roles-and-co-organizers",
   "version": "v1",
-  "command": "npm test",
-  "source": "package.json scripts.test",
+  "command": "node .sdrive/reports/tests/run-feature-evidence.js team-roles-and-co-organizers",
+  "source": "--cmd",
   "exitCode": 0,
   "timedOut": false,
   "signal": null,
-  "commit": "ee7b9088d14ad69b5c6354f6a8db8d6486386c8b",
+  "commit": "07dabb9c042f1e4c820212a7ad687626671f56ac",
   "branch": "feature/team-roles-and-co-organizers",
-  "startedAt": "2026-12-02T14:09:08.536Z",
-  "finishedAt": "2026-12-02T14:11:03.345Z",
-  "durationMs": 114806,
-  "outputHash": "sha256:3d0977a71538f8f5fa724a0399cb52dfde9edc416b3b43a2ec97849d30792e2f",
+  "startedAt": "2026-12-02T14:49:28.403Z",
+  "finishedAt": "2026-12-02T14:49:38.470Z",
+  "durationMs": 10064,
+  "outputHash": "sha256:0f1cd7a05d7253a0174904c4adf9078281de88d3b268902fc4444ced8085c15d",
   "summary": {
-    "passed": 0,
+    "passed": 15,
     "failed": 0,
     "skipped": 0,
-    "total": 0
+    "total": 15
   },
   "testIds": [
+    "TEST-001",
+    "TEST-002",
+    "TEST-003",
+    "TEST-004",
+    "TEST-005",
     "TEST-006",
-    "TEST-007"
+    "TEST-007",
+    "TEST-008",
+    "TEST-009",
+    "TEST-010",
+    "TEST-011",
+    "TEST-012",
+    "TEST-013",
+    "TEST-014",
+    "TEST-015"
   ],
   "acIds": [
     "AC-001",
@@ -33,19 +46,12 @@
     "AC-008",
     "AC-009",
     "AC-010",
+    "AC-011",
     "AC-012",
     "AC-013",
-    "AC-015",
-    "AC-016",
-    "AC-018",
-    "AC-020",
-    "AC-021",
-    "AC-023",
-    "AC-024",
-    "AC-026",
-    "AC-032",
-    "AC-033"
+    "AC-014",
+    "AC-015"
   ],
-  "outputTail": "unk-hooks.js:1729:8)\n    at runFiles (file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1787:3)\n\nstderr | test/registration-ux-polish/empty-states.test.tsx > AC-006: an empty screen explains itself > AC-006: a link action offers the next step\nBase UI: A component that acts as a button expected a native <button> because the `nativeButton` prop is true. Rendering a non-<button> removes native button semantics, which can impact forms and accessibility. Use a real <button> in the `render` prop, or set `nativeButton` to `false`.\n    at Button (C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\components\\ui\\button.tsx:46:58)\n    at EmptyState (C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\components\\ui\\empty-state.tsx:40:80)\n\nstderr | test/ai-event-creation/generate-event-route.test.ts > AC-003: provider key stays server-side > AC-003: a missing key produces a clear server error and leaks no key\nError generating event with Cerebras: Error: Missing CEREBRAS_API_KEY environment variable\n    at getClient (C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\app\\api\\generate-event\\route.ts:44:11)\n    at Module.POST (C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\app\\api\\generate-event\\route.ts:134:28)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\test\\ai-event-creation\\generate-event-route.test.ts:95:17\n    at file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20\n\nstderr | test/ai-event-creation/generate-event-route.test.ts > AC-005: failing safely on the server > AC-005: a provider failure returns 500 instead of crashing\nError generating event with Cerebras: Error: provider down\n    at C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\test\\ai-event-creation\\generate-event-route.test.ts:123:39\n    at file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:155:11\n    at file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:752:26\n    at file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1897:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1863:10)\n    at runTest (file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1574:12)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at runSuite (file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)\n    at runSuite (file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:1729:8)\n\nstderr | test/ai-event-creation/generate-event-route.test.ts > AC-005: failing safely on the server > AC-005: malformed model JSON returns 500\nError generating event with Cerebras: SyntaxError: Unexpected token 'o', \"not-json\" is not valid JSON\n    at JSON.parse (<anonymous>)\n    at Module.POST (C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\app\\api\\generate-event\\route.ts:144:28)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at C:\\Users\\starb\\OneDrive\\Documents\\Software devs\\School project\\Ivent\\test\\ai-event-creation\\generate-event-route.test.ts:136:17\n    at file:///C:/Users/starb/OneDrive/Documents/Software%20devs/School%20project/Ivent/node_modules/@vitest/runner/dist/chunk-hooks.js:752:20\n\n",
-  "recordedAt": "2026-12-02T14:11:03.603Z"
+  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/team-roles-and-co-organizers-vitest.json\nTests: 0 failed, 15 passed, 15 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015\nTest IDs exercised: TEST-001 TEST-002 TEST-003 TEST-004 TEST-005 TEST-006 TEST-007 TEST-008 TEST-009 TEST-010 TEST-011 TEST-012 TEST-013 TEST-014 TEST-015\n\n",
+  "recordedAt": "2026-12-02T14:49:38.723Z"
 }
