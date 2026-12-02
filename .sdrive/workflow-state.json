@@ -755,35 +755,42 @@
         }
       ]
     },
-  {
-    "name": "event-editing-and-cancellation",
-    "branch": "feature/event-editing-and-cancellation",
-    "base": "main",
-    "productItems": [
-      "BP-009"
-    ],
-    "currentVersion": "v1",
-    "versions": [
-      {
-        "id": "v1",
-        "phase": "backlog",
-        "currentStep": "specification",
-        "gates": {
-          "specification": "pending",
-          "planning": "pending",
-          "implementation": "pending",
-          "review": "pending"
-        },
-        "history": [
-          {
-            "event": "spec_drafted",
-            "by": "sdrive:propose",
-            "timestamp": "2026-12-02T16:20:00.000Z"
-          }
-        ]
-      }
-    ]
-  }
+    {
+      "name": "event-editing-and-cancellation",
+      "branch": "feature/event-editing-and-cancellation",
+      "base": "main",
+      "productItems": [
+        "BP-009"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "backlog",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "approved",
+            "planning": "pending",
+            "implementation": "pending",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-02T16:20:00.000Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T16:27:52.030Z"
+            }
+          ]
+        }
+      ]
+    }
   ],
   "onboarding": {
     "mode": "brownfield",

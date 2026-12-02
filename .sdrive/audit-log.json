@@ -1161,6 +1161,18 @@
       "event": "feature_archived",
       "prevHash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd",
       "hash": "3993018206eafa865211b6ab3c41060a886770a399f984d40a8d39f41083df0b"
+    },
+    {
+      "timestamp": "2026-12-02T16:27:52.271Z",
+      "actor": "Developer",
+      "feature": "event-editing-and-cancellation",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "3993018206eafa865211b6ab3c41060a886770a399f984d40a8d39f41083df0b",
+      "hash": "9601c62eb4bb9b14640e5fa4fa182f63aa21f45f8d3a4d6fd715b901f100679c"
     }
   ]
 }
