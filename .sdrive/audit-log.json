@@ -1007,6 +1007,50 @@
       "event": "gate_approved",
       "prevHash": "7ec81e9f268d5f93ff538de5316a5b7dc7edf9cb9483772efdd5c724ca1d2504",
       "hash": "98d530ad1b2d220c0f43557a63e3c810c6b50e10d2819ccf879f52035d7f1350"
+    },
+    {
+      "timestamp": "2026-12-02T11:54:21.924Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 6,
+      "event": "test_failed",
+      "prevHash": "98d530ad1b2d220c0f43557a63e3c810c6b50e10d2819ccf879f52035d7f1350",
+      "hash": "614472b648a5128972d9690f75e9c50eecf76a0bad070666d8c805cf4700b2ac"
+    },
+    {
+      "timestamp": "2026-12-02T12:02:29.279Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 3,
+      "event": "test_failed",
+      "prevHash": "614472b648a5128972d9690f75e9c50eecf76a0bad070666d8c805cf4700b2ac",
+      "hash": "7042e5e76fc9202c7feec97c039c42f0e1250487319ef9236eeed0fbba53a739"
+    },
+    {
+      "timestamp": "2026-12-02T12:05:10.553Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 3,
+      "event": "test_failed",
+      "prevHash": "7042e5e76fc9202c7feec97c039c42f0e1250487319ef9236eeed0fbba53a739",
+      "hash": "e5f3cda0aa1c2056378dbddcc53ec29816c6b5c9a18a9c7549034e33ca9ec9f5"
+    },
+    {
+      "timestamp": "2026-12-02T12:17:27.698Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 186939,
+      "event": "test_passed",
+      "prevHash": "e5f3cda0aa1c2056378dbddcc53ec29816c6b5c9a18a9c7549034e33ca9ec9f5",
+      "hash": "7c1463fce106de531994afcf81e18a3b26e614e831f58740af0cdcbebec4f5cb"
     }
   ]
 }
