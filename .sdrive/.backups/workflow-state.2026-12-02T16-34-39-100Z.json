@@ -541,13 +541,13 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "ongoing",
+          "phase": "completed",
           "currentStep": "implementation",
           "gates": {
             "specification": "approved",
             "planning": "approved",
             "implementation": "approved",
-            "review": "pending"
+            "review": "approved"
           },
           "history": [
             {
@@ -590,6 +590,202 @@
               "actor": "Developer",
               "previousValue": "pending",
               "timestamp": "2026-11-30T16:00:00.047Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T16:42:36.846Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "a4760229efa8631fd754c065d1a4fe8b6587e9f9",
+              "timestamp": "2026-11-30T16:47:44.593Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "global-event-setup",
+      "branch": "feature/global-event-setup",
+      "base": "main",
+      "productItems": [
+        "BP-014"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "completed",
+          "currentStep": "implementation",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "approved"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:05:11.037Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:11:41.311Z"
+            },
+            {
+              "event": "plan_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:17:45.534Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T12:41:05.607Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T14:35:24.779Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T14:42:44.969Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "cc72786",
+              "timestamp": "2026-12-01T15:05:13.854Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "team-roles-and-co-organizers",
+      "branch": "feature/team-roles-and-co-organizers",
+      "base": "main",
+      "productItems": [
+        "BP-010"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "completed",
+          "currentStep": "implementation",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "approved"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T17:02:49.993Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T17:11:33.591Z"
+            },
+            {
+              "event": "plan_and_tasks_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T17:19:48.979Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T17:24:25.867Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "sdrive:apply",
+              "timestamp": "2026-12-01T17:29:41.850Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T14:03:54.310Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T15:35:45.411Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "",
+              "timestamp": "2026-12-02T15:48:08.516Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "event-editing-and-cancellation",
+      "branch": "feature/event-editing-and-cancellation",
+      "base": "main",
+      "productItems": [
+        "BP-009"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "backlog",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "approved",
+            "planning": "pending",
+            "implementation": "pending",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-02T16:20:00.000Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T16:27:52.030Z"
             }
           ]
         }

@@ -770,7 +770,7 @@
           "currentStep": "specification",
           "gates": {
             "specification": "approved",
-            "planning": "pending",
+            "planning": "approved",
             "implementation": "pending",
             "review": "pending"
           },
@@ -786,6 +786,13 @@
               "actor": "Developer",
               "previousValue": "pending",
               "timestamp": "2026-12-02T16:27:52.030Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-02T16:34:38.659Z"
             }
           ]
         }
