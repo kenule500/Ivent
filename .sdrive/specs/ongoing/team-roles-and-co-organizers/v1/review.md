@@ -4,7 +4,7 @@ Status: PASS
 
 - Feature: `team-roles-and-co-organizers` (BP-010)
 - Version: v1
-- Commit: 07dabb9 (acceptance tests), building on ee7b908 (implementation)
+- Commit: 5d57eb8 (acceptance tests and review records), building on ee7b908 (implementation)
 - Branch: `feature/team-roles-and-co-organizers` → `main`
 - Reviewer: Developer
 - Coverage: 15/15 acceptance criteria, 15 feature tests (TEST-001 … TEST-015) green inside a 324-test repository suite
