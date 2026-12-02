@@ -5,10 +5,31 @@ import { useConvexMutation } from "@/hooks/useConvexQuery";
 import { format } from "date-fns";
 import { CheckCircle, Circle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { Doc } from "@/convex/_generated/dataModel";
+import { Id } from "@/convex/_generated/dataModel";
+
+/**
+ * The attendee list is projected for check-in staff. Email is absent for that
+ * role, so the card never assumes it can render contact details.
+ */
+export interface AttendeeListItem {
+ _id: Id<"registrations">;
+ _creationTime: number;
+ eventId: Id<"events">;
+ attendeeName: string;
+ attendeeEmail?: string;
+ qrCode: string;
+ checkedIn: boolean;
+ checkedInAt?: number;
+ status: "confirmed" | "cancelled";
+ registeredAt: number;
+}
 
 // Attendee Card Component
-export function AttendeeCard({ registration }: { registration: Doc<"registrations"> }) {
+export function AttendeeCard({
+ registration,
+}: {
+ registration: AttendeeListItem;
+}) {
   const { mutate: checkInAttendee, isLoading } = useConvexMutation(
     api.registrations.checkInAttendee
   );
@@ -45,7 +66,7 @@ export function AttendeeCard({ registration }: { registration: Doc<"registration
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold mb-1">{registration.attendeeName}</h3>
           <p className="text-sm text-muted-foreground mb-2">
-            {registration.attendeeEmail}
+            {registration.attendeeEmail ?? ""}
           </p>
           <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
             <span>

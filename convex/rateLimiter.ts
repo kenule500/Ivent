@@ -17,6 +17,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     capacity: 3,
   },
   generateInviteRateLimit: { kind: "fixed window", rate: 10, period: 60_000 },
+ // Team invitations are owner-only and email-bound. Cap creation/resends and
+ // acceptance attempts per user to bound invitation spam and token guessing.
+ teamInviteCreate: { kind: "fixed window", rate: 20, period: 60 * MINUTE },
+ teamInviteAccept: { kind: "fixed window", rate: 10, period: 60 * MINUTE },
 
   // Admin console buckets (NFR-003). Keys are the acting user id.
   // Palette search fires per keystroke after debounce; keep it generous but bounded.

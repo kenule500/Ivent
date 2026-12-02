@@ -91,7 +91,7 @@ describe("AC-007: QR check-in", () => {
       t.withIdentity(otherIdentity).mutation(api.registrations.checkInAttendee, {
         qrCode: "EVT-1-ABCD1234",
       })
-    ).rejects.toThrow(/unauthorized organizer/i);
+    ).rejects.toThrow(/access denied/i);
   });
 
   test("AC-007: check-in is limited to ten attempts per minute", async () => {

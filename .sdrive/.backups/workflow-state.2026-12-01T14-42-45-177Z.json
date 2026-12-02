@@ -461,13 +461,13 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "ongoing",
+          "phase": "completed",
           "currentStep": "implementation",
           "gates": {
             "specification": "approved",
             "planning": "approved",
             "implementation": "approved",
-            "review": "pending"
+            "review": "approved"
           },
           "history": [
             {
@@ -510,6 +510,156 @@
               "actor": "kenule500",
               "previousValue": "pending",
               "timestamp": "2026-11-29T12:14:09.506Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-29T23:45:33.706Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "88d299a",
+              "timestamp": "2026-11-29T23:49:25.664Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "add-to-calendar",
+      "branch": "feature/add-to-calendar",
+      "base": "main",
+      "productItems": [
+        "BP-002"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "completed",
+          "currentStep": "implementation",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "approved"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-11-30T00:36:17.032Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T14:41:51.767Z"
+            },
+            {
+              "event": "plan_and_tasks_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-11-30T14:45:52.981Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T14:53:48.966Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "Developer",
+              "timestamp": "2026-11-30T15:47:11.792Z"
+            },
+            {
+              "event": "implementation_complete",
+              "by": "Developer",
+              "timestamp": "2026-11-30T15:47:11.792Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T16:00:00.047Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-11-30T16:42:36.846Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "a4760229efa8631fd754c065d1a4fe8b6587e9f9",
+              "timestamp": "2026-11-30T16:47:44.593Z"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "global-event-setup",
+      "branch": "feature/global-event-setup",
+      "base": "main",
+      "productItems": [
+        "BP-014"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "backlog",
+          "currentStep": "planning",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:05:11.037Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T10:11:41.311Z"
+            },
+            {
+              "event": "plan_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-01T10:17:45.534Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T12:41:05.607Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-01T14:35:24.779Z"
             }
           ]
         }

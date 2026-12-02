@@ -1,8 +1,28 @@
 import { v } from "convex/values";
 import { MutationCtx } from "./_generated/server";
-import { Id } from "./_generated/dataModel";
+import { Doc, Id } from "./_generated/dataModel";
 import { secureQuery, secureMutation } from "./helpers";
 import { internal } from "./_generated/api";
+import {
+  canViewFullAttendees,
+  requireEventCapability,
+} from "./eventAccess";
+import { logAdminAction } from "./audit";
+
+/** Fields a check-in staff member may see (no attendee email or account id). */
+function toCheckInView(registration: Doc<"registrations">) {
+  return {
+    _id: registration._id,
+    _creationTime: registration._creationTime,
+    eventId: registration.eventId,
+    attendeeName: registration.attendeeName,
+    qrCode: registration.qrCode,
+    checkedIn: registration.checkedIn,
+    checkedInAt: registration.checkedInAt,
+    status: registration.status,
+    registeredAt: registration.registeredAt,
+  };
+}
 
 // Cryptographically secure QR code generator
 function generateQRCode() {
@@ -161,7 +181,18 @@ export const cancelRegistration = secureMutation({
   handler: async (ctx, args) => {
     const registration = await ctx.db.get(args.registrationId);
     if (!registration) throw new Error("Registration not found");
-    if (registration.userId !== ctx.user._id) throw new Error("Unauthorized");
+
+    // Attendees may cancel their own registration. Organizers and
+    // co-organizers may cancel on behalf of an attendee.
+    const isSelf = registration.userId === ctx.user._id;
+    const access = isSelf
+      ? null
+      : await requireEventCapability(
+          ctx,
+          registration.eventId,
+          ctx.user,
+          "cancel_registration"
+        );
 
     if (registration.status === "cancelled") {
       throw new Error("Registration is already cancelled");
@@ -171,6 +202,18 @@ export const cancelRegistration = secureMutation({
     if (!event) throw new Error("Event not found");
 
     await ctx.db.patch(args.registrationId, { status: "cancelled" });
+
+    if (access) {
+      await logAdminAction(
+        ctx,
+        ctx.user,
+        "registration.cancelled",
+        "registration",
+        registration._id,
+        registration.attendeeEmail,
+        { eventId: registration.eventId, role: access.role }
+      );
+    }
 
     const confirmedCount = await countConfirmedRegistrations(
       ctx,
@@ -188,17 +231,21 @@ export const cancelRegistration = secureMutation({
 export const getEventRegistrations = secureQuery({
   args: { eventId: v.id("events") },
   handler: async (ctx, args) => {
-    const event = await ctx.db.get(args.eventId);
-    if (!event) throw new Error("Event not found");
+    const { role } = await requireEventCapability(
+      ctx,
+      args.eventId,
+      ctx.user,
+      "view_check_in_fields"
+    );
 
-    if (event.organizerId !== ctx.user._id) {
-      throw new Error("You are not authorized to view registrations");
-    }
-
-    return await ctx.db
+    const registrations = await ctx.db
       .query("registrations")
       .withIndex("by_event", (q) => q.eq("eventId", args.eventId))
       .collect();
+
+    return canViewFullAttendees(role)
+      ? registrations
+      : registrations.map(toCheckInView);
   },
 });
 
@@ -219,21 +266,35 @@ export const checkInAttendee = secureMutation({
       return { success: false, message: "Invalid or cancelled QR code" };
     }
 
-    const event = await ctx.db.get(registration.eventId);
-    if (!event) throw new Error("Event not found");
-    if (event.organizerId !== ctx.user._id) throw new Error("Unauthorized organizer");
+    const { event, role } = await requireEventCapability(
+      ctx,
+      registration.eventId,
+      ctx.user,
+      "check_in"
+    );
+    void event;
 
     if (registration.checkedIn) {
-      return { success: false, message: "Already checked in", registration };
+      return {
+        success: false,
+        message: "Already checked in",
+        registration: canViewFullAttendees(role)
+          ? registration
+          : toCheckInView(registration),
+      };
     }
 
     const checkedInAt = Date.now();
     await ctx.db.patch(registration._id, { checkedIn: true, checkedInAt });
 
+    const updated = { ...registration, checkedIn: true, checkedInAt };
+
     return {
       success: true,
       message: "Check-in successful",
-      registration: { ...registration, checkedIn: true, checkedInAt },
+      registration: canViewFullAttendees(role)
+        ? updated
+        : toCheckInView(updated),
     };
   },
 });

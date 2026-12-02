@@ -7,9 +7,10 @@ import { format } from 'date-fns'
 import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import Image from 'next/image'
+import { eventRoleLabel } from '@/lib/event-team'
 
 interface EventCardProps {
-  event: Doc<"events">
+  event: Doc<"events"> & { viewerRole?: "owner" | "co_organizer" | "check_in" }
   onClick?: (e?: unknown) => void
   onDelete?: (id: Id<"events">) => void
   variant?: "grid" | "list"
@@ -131,9 +132,18 @@ export default function EventCard({
       <CardContent className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div className="space-y-3">
           <div>
-            <Badge variant="outline" className="mb-2">
-              {getCategoryIcon(event.category)} {getCategoryLabel(event.category)}
-            </Badge>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <Badge variant="outline">
+                {getCategoryIcon(event.category)} {getCategoryLabel(event.category)}
+              </Badge>
+              {event.viewerRole && (
+                <Badge
+                  variant={event.viewerRole === "owner" ? "secondary" : "outline"}
+                >
+                  {eventRoleLabel(event.viewerRole)}
+                </Badge>
+              )}
+            </div>
             <h3 className="font-semibold text-lg line-clamp-2 group-hover:text-purple-400 transition-colors">
               {event.title}
             </h3>

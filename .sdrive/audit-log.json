@@ -983,6 +983,184 @@
       "event": "feature_archived",
       "prevHash": "6538ce96656cefaa2a7f46d360276e607f6346d9e685fc24bace8ca96963697b",
       "hash": "50cf2cb4069215b0e8c001947763429a27c336f462db04adedfd86147285ef84"
+    },
+    {
+      "timestamp": "2026-12-01T17:11:34.066Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "50cf2cb4069215b0e8c001947763429a27c336f462db04adedfd86147285ef84",
+      "hash": "7ec81e9f268d5f93ff538de5316a5b7dc7edf9cb9483772efdd5c724ca1d2504"
+    },
+    {
+      "timestamp": "2026-12-01T17:24:26.077Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "7ec81e9f268d5f93ff538de5316a5b7dc7edf9cb9483772efdd5c724ca1d2504",
+      "hash": "98d530ad1b2d220c0f43557a63e3c810c6b50e10d2819ccf879f52035d7f1350"
+    },
+    {
+      "timestamp": "2026-12-02T11:54:21.924Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 6,
+      "event": "test_failed",
+      "prevHash": "98d530ad1b2d220c0f43557a63e3c810c6b50e10d2819ccf879f52035d7f1350",
+      "hash": "614472b648a5128972d9690f75e9c50eecf76a0bad070666d8c805cf4700b2ac"
+    },
+    {
+      "timestamp": "2026-12-02T12:02:29.279Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 3,
+      "event": "test_failed",
+      "prevHash": "614472b648a5128972d9690f75e9c50eecf76a0bad070666d8c805cf4700b2ac",
+      "hash": "7042e5e76fc9202c7feec97c039c42f0e1250487319ef9236eeed0fbba53a739"
+    },
+    {
+      "timestamp": "2026-12-02T12:05:10.553Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 3,
+      "event": "test_failed",
+      "prevHash": "7042e5e76fc9202c7feec97c039c42f0e1250487319ef9236eeed0fbba53a739",
+      "hash": "e5f3cda0aa1c2056378dbddcc53ec29816c6b5c9a18a9c7549034e33ca9ec9f5"
+    },
+    {
+      "timestamp": "2026-12-02T12:17:27.698Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 186939,
+      "event": "test_passed",
+      "prevHash": "e5f3cda0aa1c2056378dbddcc53ec29816c6b5c9a18a9c7549034e33ca9ec9f5",
+      "hash": "7c1463fce106de531994afcf81e18a3b26e614e831f58740af0cdcbebec4f5cb"
+    },
+    {
+      "timestamp": "2026-12-02T14:03:32.631Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "exitCode": 0,
+      "failed": 0,
+      "event": "test_failed",
+      "prevHash": "7c1463fce106de531994afcf81e18a3b26e614e831f58740af0cdcbebec4f5cb",
+      "hash": "3a1f4e166651340715bff2e14af0b95819e709f699764c05023357fcd451d950"
+    },
+    {
+      "timestamp": "2026-12-02T14:03:54.634Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "3a1f4e166651340715bff2e14af0b95819e709f699764c05023357fcd451d950",
+      "hash": "9bd50f240a7d0ed958f660eaaa5ba4faab39cae4276ecbd7b6d50ab3aef2cf3c"
+    },
+    {
+      "timestamp": "2026-12-02T14:11:03.610Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 114806,
+      "event": "test_passed",
+      "prevHash": "9bd50f240a7d0ed958f660eaaa5ba4faab39cae4276ecbd7b6d50ab3aef2cf3c",
+      "hash": "d0be1589ac06110b174467569ebb450a822cb8f19cd71eadb6c30e6ab3b3ffe7"
+    },
+    {
+      "timestamp": "2026-12-02T14:47:57.579Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 15,
+      "durationMs": 10066,
+      "event": "test_passed",
+      "prevHash": "d0be1589ac06110b174467569ebb450a822cb8f19cd71eadb6c30e6ab3b3ffe7",
+      "hash": "8b5e208a18e47e25822d486840b04aa1d62783e99ec898244ad2b299b4cf775d"
+    },
+    {
+      "timestamp": "2026-12-02T14:49:38.728Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 15,
+      "durationMs": 10064,
+      "event": "test_passed",
+      "prevHash": "8b5e208a18e47e25822d486840b04aa1d62783e99ec898244ad2b299b4cf775d",
+      "hash": "f128f7cc060ec05bc1fc5145883c0f6407a2e62e07a2fb810ba951a0e651536f"
+    },
+    {
+      "timestamp": "2026-12-02T15:07:55.951Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 15,
+      "durationMs": 18899,
+      "event": "test_passed",
+      "prevHash": "f128f7cc060ec05bc1fc5145883c0f6407a2e62e07a2fb810ba951a0e651536f",
+      "hash": "ce02381cc9ee359710eec3737e59047786a6c05885839033e09471e0a0642d8f"
+    },
+    {
+      "timestamp": "2026-12-02T15:09:02.253Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 15,
+      "durationMs": 11297,
+      "event": "test_passed",
+      "prevHash": "ce02381cc9ee359710eec3737e59047786a6c05885839033e09471e0a0642d8f",
+      "hash": "2ef38435ec5b27810ff5f85df7e0c9ef46970c1d6961fba509b7fca29a175e77"
+    },
+    {
+      "timestamp": "2026-12-02T15:10:59.579Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "total": 15,
+      "durationMs": 10154,
+      "event": "test_passed",
+      "prevHash": "2ef38435ec5b27810ff5f85df7e0c9ef46970c1d6961fba509b7fca29a175e77",
+      "hash": "3ac6ca090bc10e8ef62b03f0eed5572155c4684ccac0ebc50fa2cc286f207d15"
+    },
+    {
+      "timestamp": "2026-12-02T15:35:45.564Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "3ac6ca090bc10e8ef62b03f0eed5572155c4684ccac0ebc50fa2cc286f207d15",
+      "hash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd"
+    },
+    {
+      "timestamp": "2026-12-02T15:48:08.523Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd",
+      "hash": "3993018206eafa865211b6ab3c41060a886770a399f984d40a8d39f41083df0b"
     }
   ]
 }

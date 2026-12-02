@@ -5,6 +5,9 @@ import { secureMutation, secureQuery } from "./helpers";
 import { normalizeCurrencyCode, resolveEventCurrency } from "../lib/currency";
 import { readSettings, withDefaults } from "./platformData";
 import { QueryCtx, MutationCtx } from "./_generated/server";
+import { Doc } from "./_generated/dataModel";
+import { requireEventCapability } from "./eventAccess";
+import { logAdminAction } from "./audit";
 
 const COUNTRY_NAMES = new Map(
   Country.getAllCountries().map((country) => [
@@ -221,18 +224,56 @@ export const getEventBySlug = query({
 export const getMyEvents = secureQuery({
   args: {},
   handler: async (ctx) => {
-    const events = await ctx.db
-      .query("events")
-      .withIndex("by_organizer", (q) => q.eq("organizerId", ctx.user._id))
-      .order("desc")
-      .collect();
+    const [ownedEvents, memberships] = await Promise.all([
+      ctx.db
+        .query("events")
+        .withIndex("by_organizer", (q) => q.eq("organizerId", ctx.user._id))
+        .order("desc")
+        .collect(),
+      ctx.db
+        .query("eventMembers")
+        .withIndex("by_user", (q) => q.eq("userId", ctx.user._id))
+        .take(100),
+    ]);
+
+    const sharedEvents = await Promise.all(
+      memberships.map(async (membership) => {
+        const event = await ctx.db.get(membership.eventId);
+        return event ? { event, viewerRole: membership.role } : null;
+      })
+    );
+
+    // Deduplicate defensively so a stale membership can never duplicate the
+    // owner's event in the list.
+    const entries = new Map<
+      string,
+      { event: Doc<"events">; viewerRole: "owner" | "co_organizer" | "check_in" }
+    >();
+
+    for (const event of ownedEvents) {
+      entries.set(event._id, { event, viewerRole: "owner" });
+    }
+    for (const shared of sharedEvents) {
+      if (!shared || entries.has(shared.event._id)) continue;
+      entries.set(shared.event._id, {
+        event: shared.event,
+        viewerRole: shared.viewerRole,
+      });
+    }
+
+    const sorted = [...entries.values()].sort(
+      (a, b) =>
+        (b.event.createdAt ?? b.event._creationTime) -
+        (a.event.createdAt ?? a.event._creationTime)
+    );
 
     return await Promise.all(
-      events.map(async (event) => {
+      sorted.map(async ({ event, viewerRole }) => {
         const coverImageUrl = await resolveImageUrl(ctx, event.coverImage);
         return {
           ...event,
           coverImageUrl,
+          viewerRole,
         };
       })
     );
@@ -243,14 +284,13 @@ export const getMyEvents = secureQuery({
 export const deleteEvent = secureMutation({
   args: { eventId: v.id("events") },
   handler: async (ctx, args) => {
-    const event = await ctx.db.get(args.eventId);
-    if (!event) {
-      throw new Error("Event not found");
-    }
-
-    if (event.organizerId !== ctx.user._id) {
-      throw new Error("You are not authorized to delete this event");
-    }
+    // Deleting is owner-only; co-organizers intentionally lack this capability.
+    const { event } = await requireEventCapability(
+      ctx,
+      args.eventId,
+      ctx.user,
+      "delete_event"
+    );
 
     // Delete associated uploaded file from Convex storage if it's a storage ID
     if (
@@ -289,6 +329,36 @@ export const deleteEvent = secureMutation({
     for (const registration of registrations) {
       await ctx.db.delete(registration._id);
     }
+
+    // Remove delegated access and pending invitations so deleting an event
+    // cannot leave orphaned grants behind.
+    const [memberships, invites] = await Promise.all([
+      ctx.db
+        .query("eventMembers")
+        .withIndex("by_event", (q) => q.eq("eventId", args.eventId))
+        .collect(),
+      ctx.db
+        .query("eventInvites")
+        .withIndex("by_event", (q) => q.eq("eventId", args.eventId))
+        .collect(),
+    ]);
+
+    for (const membership of memberships) {
+      await ctx.db.delete(membership._id);
+    }
+    for (const invite of invites) {
+      await ctx.db.delete(invite._id);
+    }
+
+    await logAdminAction(
+      ctx,
+      ctx.user,
+      "event.deleted",
+      "event",
+      args.eventId,
+      event.title,
+      { source: "owner" }
+    );
 
     await ctx.db.delete(args.eventId);
 

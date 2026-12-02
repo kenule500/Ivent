@@ -16,6 +16,7 @@ import { sendMailtrapEmail } from "./mailtrap";
 
 export type EmailTemplate =
   | "invite"
+ | "team_invite"
   | "announcement"
   | "registration_confirmation"
   | "reminder_24h"
