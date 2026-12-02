@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { secureQuery } from "./helpers";
 import { readSettings, withDefaults } from "./platformData";
 import { resolveEventCurrency } from "../lib/currency";
+import { requireEventCapability, roleCan } from "./eventAccess";
 
 // Get event with detailed stats for dashboard
 export const getEventDashboard = secureQuery({
@@ -9,15 +10,13 @@ export const getEventDashboard = secureQuery({
   handler: async (ctx, args) => {
     // ctx.user is already authenticated!
 
-    const event = await ctx.db.get(args.eventId);
-    if (!event) {
-      throw new Error("Event not found");
-    }
-
-    // Authorization check using pre-authenticated ctx.user
-    if (event.organizerId !== ctx.user._id) {
-      throw new Error("You are not authorized to view this dashboard");
-    }
+    // A single non-enumerating error covers missing events and non-members.
+    const { event, role } = await requireEventCapability(
+      ctx,
+      args.eventId,
+      ctx.user,
+      "view_dashboard"
+    );
 
     // Get all registrations for this event
     const registrations = await ctx.db
@@ -40,7 +39,11 @@ export const getEventDashboard = secureQuery({
 
     // Calculate revenue based on total confirmed tickets sold
     let totalRevenue = 0;
-    if (event.ticketType === "paid" && event.ticketPrice) {
+    if (
+      roleCan(role, "view_registrations") &&
+      event.ticketType === "paid" &&
+      event.ticketPrice
+    ) {
       totalRevenue = totalRegistrations * event.ticketPrice;
     }
 
@@ -69,6 +72,15 @@ export const getEventDashboard = secureQuery({
 
     return {
       event: { ...event, currency },
+      viewerRole: role,
+      permissions: {
+        canViewRevenue: roleCan(role, "view_registrations"),
+        canViewAttendees: roleCan(role, "view_registrations"),
+        canViewTeam: roleCan(role, "view_team"),
+        canManageTeam: roleCan(role, "manage_team"),
+        canDeleteEvent: roleCan(role, "delete_event"),
+        canExport: roleCan(role, "export_csv"),
+      },
       stats: {
         currency,
         totalRegistrations,

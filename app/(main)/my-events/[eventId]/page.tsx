@@ -27,7 +27,7 @@ import { formatCurrency } from "@/lib/format";
 import { resolveEventCurrency } from "@/lib/currency";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,6 +35,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getCategoryIcon, getCategoryLabel } from "@/lib/data";
 import QRScannerModal from "../_components/qr-scanner-modal";
 import { AttendeeCard } from "../_components/attendee-card";
+import { TeamPanel } from "@/components/event-team/team-panel";
 import { Id } from "@/convex/_generated/dataModel";
 
 export default function EventDashboardPage() {
@@ -80,6 +81,10 @@ export default function EventDashboardPage() {
   };
 
   const handleExportCSV = () => {
+    if (!permissions.canExport) {
+      toast.error("Your role cannot export attendee data");
+      return;
+    }
     if (!registrations || registrations.length === 0) {
       toast.error("No registrations to export");
       return;
@@ -96,7 +101,7 @@ export default function EventDashboardPage() {
       ],
       ...registrations.map((reg) => [
         reg.attendeeName,
-        reg.attendeeEmail,
+        "attendeeEmail" in reg ? (reg.attendeeEmail ?? "") : "",
         new Date(reg.registeredAt).toLocaleString(),
         reg.checkedIn ? "Yes" : "No",
         reg.checkedInAt ? new Date(reg.checkedInAt).toLocaleString() : "-",
@@ -127,13 +132,15 @@ export default function EventDashboardPage() {
     notFound();
   }
 
-  const { event, stats } = dashboardData;
+  const { event, stats, permissions } = dashboardData;
 
   // Filter registrations based on active tab and search
   const filteredRegistrations = registrations?.filter((reg) => {
     const matchesSearch =
       reg.attendeeName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      reg.attendeeEmail.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      ("attendeeEmail" in reg ? (reg.attendeeEmail ?? "") : "")
+        .toLowerCase()
+        .includes(searchQuery.toLowerCase()) ||
       reg.qrCode.toLowerCase().includes(searchQuery.toLowerCase());
 
     if (activeTab === "all") return matchesSearch && reg.status === "confirmed";
@@ -212,6 +219,7 @@ export default function EventDashboardPage() {
               size="sm"
               onClick={handleDelete}
               disabled={isDeleting}
+              hidden={!permissions.canDeleteEvent}
               className="text-red-500 hover:text-red-600 hover:bg-red-500/10 gap-2 flex-1 sm:flex-none"
             >
               <Trash2 className="w-4 h-4" />
@@ -269,14 +277,16 @@ export default function EventDashboardPage() {
               </div>
               <div>
                 <p className="text-2xl font-bold tracking-tight">
-                  {event.ticketType === "paid"
+                  {event.ticketType === "paid" && permissions.canViewRevenue
                     ? formatCurrency(stats.totalRevenue, {
                         currency: resolveEventCurrency(event),
                       })
                     : `${stats.checkInRate}%`}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {event.ticketType === "paid" ? "Revenue" : "Check-in Rate"}
+                  {event.ticketType === "paid" && permissions.canViewRevenue
+                    ? "Revenue"
+                    : "Check-in Rate"}
                 </p>
               </div>
             </CardContent>
@@ -308,16 +318,19 @@ export default function EventDashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight">
-                Attendee Management
+                {permissions.canViewAttendees ? "Attendee Management" : "Check-in"}
               </h2>
               <p className="text-sm text-muted-foreground">
-                View and manage attendee registrations for this event.
+                {permissions.canViewAttendees
+                  ? "View and manage attendee registrations for this event."
+                  : "Find attendees by name or QR code and check them in."}
               </p>
             </div>
             <Button
               variant="outline"
               size="sm"
               onClick={handleExportCSV}
+              hidden={!permissions.canExport}
               className="gap-2 shrink-0 self-start sm:self-center"
             >
               <Download className="w-4 h-4" />
@@ -332,7 +345,13 @@ export default function EventDashboardPage() {
           >
             {/* Filter controls bar */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              <TabsList className="grid grid-cols-3 w-full sm:w-[360px] h-10">
+              <TabsList
+                className={
+                  permissions.canViewTeam
+                    ? "grid grid-cols-4 w-full sm:w-[480px] h-10"
+                    : "grid grid-cols-3 w-full sm:w-[360px] h-10"
+                }
+              >
                 <TabsTrigger value="all" className="text-xs">
                   All ({stats.totalRegistrations})
                 </TabsTrigger>
@@ -342,12 +361,17 @@ export default function EventDashboardPage() {
                 <TabsTrigger value="pending" className="text-xs">
                   Pending ({stats.pendingCount})
                 </TabsTrigger>
+                {permissions.canViewTeam && (
+                  <TabsTrigger value="team" className="text-xs">
+                    Team
+                  </TabsTrigger>
+                )}
               </TabsList>
 
               <div className="relative w-full sm:max-w-xs">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search name, email, or QR code..."
+                  placeholder={permissions.canViewAttendees ? "Search name, email, or QR code..." : "Search name or QR code..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 h-10 text-xs"
@@ -357,7 +381,13 @@ export default function EventDashboardPage() {
 
             {/* Content area */}
             <TabsContent value={activeTab} className="mt-0 space-y-3">
-              {filteredRegistrations && filteredRegistrations.length > 0 ? (
+              {activeTab === "team" ? (
+                <TeamPanel
+                  eventId={event._id}
+                  eventTitle={event.title}
+                  canManage={permissions.canManageTeam}
+                />
+              ) : filteredRegistrations && filteredRegistrations.length > 0 ? (
                 filteredRegistrations.map((registration) => (
                   <AttendeeCard
                     key={registration._id}

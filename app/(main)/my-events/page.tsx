@@ -53,7 +53,7 @@ export default function MyEventsPage() {
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-4xl font-bold mb-2">My Events</h1>
-            <p className="text-muted-foreground">Manage your created events</p>
+            <p className="text-muted-foreground">Events you own or help run</p>
           </div>
         </div>
 
@@ -79,7 +79,7 @@ export default function MyEventsPage() {
                 event={event}
                 action="event"
                 onClick={() => handleEventClick(event._id)}
-                onDelete={handleDelete}
+                onDelete={event.viewerRole === "owner" ? handleDelete : undefined}
               />
             ))}
           </div>

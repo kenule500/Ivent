@@ -23,7 +23,14 @@ export type AuditAction =
   | "feedback.updated"
   | "feedback.deleted"
   | "export.generated"
-  | "maintenance.changed";
+  | "maintenance.changed"
+ | "event_team.invite_created"
+ | "event_team.invite_resent"
+ | "event_team.invite_revoked"
+ | "event_team.invite_accepted"
+ | "event_team.invite_declined"
+ | "event_team.member_role_changed"
+ | "event_team.member_removed";
 
 /**
  * Valid target types.

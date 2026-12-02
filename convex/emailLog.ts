@@ -6,6 +6,7 @@ export const MAX_LIFECYCLE_ATTEMPTS = 3;
 
 const emailTemplateValidator = v.union(
   v.literal("invite"),
+ v.literal("team_invite"),
   v.literal("announcement"),
   v.literal("registration_confirmation"),
   v.literal("reminder_24h"),

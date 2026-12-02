@@ -170,7 +170,46 @@ export default defineSchema({
         .index("by_inviteCode", ["inviteCode"])
         .index("by_status", ["status"]),
     
-    auditLogs: defineTable({
+    // Per-event team membership. The owner is always events.organizerId and is
+// intentionally NOT represented here; this table only holds delegated roles.
+eventMembers: defineTable({
+ eventId: v.id("events"),
+ userId: v.id("users"),
+ role: v.union(v.literal("co_organizer"), v.literal("check_in")),
+ invitedBy: v.id("users"),
+ createdAt: v.number(),
+ updatedAt: v.number(),
+})
+ .index("by_event", ["eventId"])
+ .index("by_user", ["userId"])
+ .index("by_event_user", ["eventId", "userId"]),
+
+// Invitations store only a SHA-256 hash of the single-use token.
+eventInvites: defineTable({
+ eventId: v.id("events"),
+ email: v.string(),
+ role: v.union(v.literal("co_organizer"), v.literal("check_in")),
+ tokenHash: v.string(),
+ status: v.union(
+ v.literal("pending"),
+ v.literal("accepted"),
+ v.literal("revoked"),
+ v.literal("declined")
+ ),
+ invitedBy: v.id("users"),
+ expiresAt: v.number(),
+ acceptedAt: v.optional(v.number()),
+ acceptedBy: v.optional(v.id("users")),
+ revokedAt: v.optional(v.number()),
+ lastSentAt: v.optional(v.number()),
+ createdAt: v.number(),
+ updatedAt: v.number(),
+})
+ .index("by_tokenHash", ["tokenHash"])
+ .index("by_event", ["eventId"])
+ .index("by_event_email", ["eventId", "email"]),
+
+auditLogs: defineTable({
         // Who performed the action
         actorId: v.id("users"),
         actorName: v.string(),
@@ -192,7 +231,14 @@ export default defineSchema({
             v.literal("feedback.updated"),
             v.literal("feedback.deleted"),
             v.literal("export.generated"),
-            v.literal("maintenance.changed")
+            v.literal("maintenance.changed"),
+ v.literal("event_team.invite_created"),
+ v.literal("event_team.invite_resent"),
+ v.literal("event_team.invite_revoked"),
+ v.literal("event_team.invite_accepted"),
+ v.literal("event_team.invite_declined"),
+ v.literal("event_team.member_role_changed"),
+ v.literal("event_team.member_removed")
         ),
         
         // What they acted on
@@ -217,7 +263,8 @@ export default defineSchema({
         })
         .index("by_createdAt", ["createdAt"])
         .index("by_actor", ["actorId"])
-        .index("by_action", ["action"]),
+        .index("by_action", ["action"])
+ .index("by_target", ["targetType", "targetId", "createdAt"]),
 
     // Platform-wide defaults, feature flags, and maintenance mode (singleton: key = "global")
     platformSettings: defineTable({
@@ -324,6 +371,7 @@ export default defineSchema({
             v.literal("invite"),
             v.literal("announcement"),
             v.literal("registration_confirmation"),
+ v.literal("team_invite"),
             v.literal("reminder_24h"),
             v.literal("post_event_thankyou"),
             v.literal("feedback_request")
