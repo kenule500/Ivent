@@ -1,0 +1,439 @@
+{
+  "feature": "event-editing-and-cancellation",
+  "status": "fail",
+  "checkedAt": "2026-12-02T16:33:43.072Z",
+  "summary": {
+    "matched": 27,
+    "missing": 8,
+    "renamed": 0,
+    "extra": 30,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventAccess.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/eventAccess.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/explore.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/explore.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/search.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/search.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleTemplates.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/lifecycleTemplates.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleEmails.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/lifecycleEmails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleSweeps.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/lifecycleSweeps.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/audit.ts"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/[eventId]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/*",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/error.tsx"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrations.registerForEvent",
+        "method": "POST",
+        "path": "convex.registrations.registerForEvent",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.events.getEventBySlug",
+        "method": "GET",
+        "path": "convex.events.getEventBySlug",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "updatedAt",
+        "fieldType": "number",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "slug",
+        "fieldType": "string",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "registrations",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "registrations",
+        "name": "status",
+        "fieldType": "union(\"confirmed\",\"cancelled\")",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "auditLogs",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "auditLogs",
+        "name": "metadata",
+        "fieldType": "object",
+        "action": "no_change",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "convex/eventAccess.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "convex/lifecycleTemplates.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "convex/lifecycleEmails.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      },
+      {
+        "type": "dependency",
+        "name": "@convex-dev/rate-limiter",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "Mailtrap via convex/emailService.ts",
+        "action": "no_change",
+        "depType": "external",
+        "resolution": null,
+        "note": "external dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [
+      {
+        "type": "component",
+        "name": "convex/eventEditing.ts",
+        "action": "create",
+        "resolution": null
+      },
+      {
+        "type": "component",
+        "name": "components/event-edit/event-edit-dialog.tsx",
+        "action": "create",
+        "resolution": null
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.updateEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.updateEvent",
+        "action": "create",
+        "resolution": null
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.cancelEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.cancelEvent",
+        "action": "create",
+        "resolution": null
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.reinstateEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.reinstateEvent",
+        "action": "create",
+        "resolution": null
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "status",
+        "fieldType": "union(\"published\",\"cancelled\")",
+        "action": "add",
+        "resolution": null
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "cancelledAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "cancelledBy",
+        "fieldType": "id(\"users\")",
+        "action": "add",
+        "resolution": null
+      }
+    ],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "convex/admin.ts",
+        "file": "convex/admin.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analytics.ts",
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analyticsFilters.ts",
+        "file": "convex/analyticsFilters.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementAudience.ts",
+        "file": "convex/announcementAudience.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcements.ts",
+        "file": "convex/announcements.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementsNode.ts",
+        "file": "convex/announcementsNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/auth.config.ts",
+        "file": "convex/auth.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/commandCenter.ts",
+        "file": "convex/commandCenter.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/convex.config.ts",
+        "file": "convex/convex.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/crons.ts",
+        "file": "convex/crons.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/dashboard.ts",
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailLog.ts",
+        "file": "convex/emailLog.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emails.ts",
+        "file": "convex/emails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailService.ts",
+        "file": "convex/emailService.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeam.ts",
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeamNode.ts",
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/exports.ts",
+        "file": "convex/exports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/feedback.ts",
+        "file": "convex/feedback.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/health.ts",
+        "file": "convex/health.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/helpers.ts",
+        "file": "convex/helpers.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/mailtrap.ts",
+        "file": "convex/mailtrap.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platform.ts",
+        "file": "convex/platform.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platformData.ts",
+        "file": "convex/platformData.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/rateLimiter.ts",
+        "file": "convex/rateLimiter.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/reports.ts",
+        "file": "convex/reports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/seed.ts",
+        "file": "convex/seed.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/settings.ts",
+        "file": "convex/settings.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/users.ts",
+        "file": "convex/users.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "GET",
+        "path": "/api/events/[slug]/calendar.ics",
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "POST",
+        "path": "/api/generate-event",
+        "file": "app/api/generate-event/route.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}

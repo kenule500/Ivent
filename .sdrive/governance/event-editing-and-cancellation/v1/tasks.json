@@ -1,0 +1,325 @@
+{
+  "feature": "event-editing-and-cancellation",
+  "version": 1,
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Data and access model",
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Extend the events schema with status, cancelledAt, cancelledBy, and an additive by_status_startDate index",
+          "description": "Optional fields so existing rows need no backfill; every existing index is preserved.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-008",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "Add edit_event and cancel_event capabilities to the event access resolver",
+          "description": "Owner gains both; co-organizer gains edit_event only; check-in staff gains neither.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-006",
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-013"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Extend the audit action union with event.updated, event.cancelled, and event.reinstated",
+          "description": "Schema union and TypeScript union stay in sync.",
+          "linkedRequirements": [
+            "FR-016"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009",
+            "AC-016"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Event mutation surface",
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "Extract the create-event field validation into a shared helper",
+          "description": "Country, currency, physical-location, sponsor, and date-order rules run identically on create and edit.",
+          "linkedRequirements": [
+            "FR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Implement updateEvent with the editable subset, protected-field rejection, and stable slug",
+          "description": "Rejects slug, organizerId, registrationCount, createdAt, and status explicitly; validates before writing.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-005",
+            "NFR-001",
+            "NFR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-003"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.3",
+          "title": "Write the audit row from the changed-field diff",
+          "description": "Records field names plus before/after values for date fields only; never attendee data.",
+          "linkedRequirements": [
+            "FR-016",
+            "NFR-003"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-016"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.4",
+          "title": "Implement cancelEvent and reinstateEvent as owner-only, idempotent status transitions",
+          "description": "Cancellation refuses an ended event; reinstatement clears cancelledAt and refuses once the event has ended.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009",
+            "AC-013",
+            "AC-015"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Read paths and registration guards",
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Exclude cancelled events from every discovery listing and title search",
+          "description": "Upcoming, by-location, by-category, and search queries all filter status.",
+          "linkedRequirements": [
+            "FR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Keep the public event page resolvable with a cancellation notice",
+          "description": "getEventBySlug returns status; the page renders the notice instead of the registration form.",
+          "linkedRequirements": [
+            "FR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.3",
+          "title": "Refuse registration on a cancelled event without touching registrationCount",
+          "description": "Non-enumerating message; check-in continues to work on cancelled events.",
+          "linkedRequirements": [
+            "FR-009",
+            "FR-015"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-011",
+            "AC-014"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P4",
+      "name": "Attendee notifications",
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Add reschedule_notice and event_cancelled templates with escaping and opt-out semantics",
+          "description": "The cancellation is transactional; the reschedule notice honours the opt-out flag.",
+          "linkedRequirements": [
+            "FR-012",
+            "FR-013",
+            "NFR-006"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-006",
+            "AC-012"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Schedule one dispatch per confirmed registration after the event write",
+          "description": "Runs only when a date field changed, or once on cancellation; bounded to 500 per call.",
+          "linkedRequirements": [
+            "FR-010",
+            "FR-011",
+            "NFR-002"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-005",
+            "AC-008",
+            "AC-012"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Add the notice sweep for fan-out beyond the per-request bound",
+          "description": "Reuses the claim-then-send dispatch so a repeated sweep cannot double-send.",
+          "linkedRequirements": [
+            "FR-012",
+            "NFR-002"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-004",
+            "AC-008"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.4",
+          "title": "Make notification failure non-fatal and report the outcome to the organizer",
+          "description": "Failed sends are settled in emailLog; the mutation returns notified and failed counts.",
+          "linkedRequirements": [
+            "FR-014"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-007"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P5",
+      "name": "Organizer surface",
+      "tasks": [
+        {
+          "id": "T5.1",
+          "title": "Build the event edit dialog over the shared UI primitives",
+          "description": "Dark-first, keyboard reachable, loading and error states per CON-301, CON-302, CON-304.",
+          "linkedRequirements": [
+            "FR-001"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.2",
+          "title": "Add edit, cancel, and reinstate actions plus the cancelled banner to the event dashboard",
+          "description": "Actions render from the resolved capabilities, never from a role literal in the client.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-006",
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-009",
+            "AC-015"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P6",
+      "name": "Verification",
+      "tasks": [
+        {
+          "id": "T6.1",
+          "title": "Write the convex-test acceptance suite covering AC-001 to AC-016",
+          "description": "Every acceptance criterion is asserted through the real resolver, mutations, and email log.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-006",
+            "FR-007",
+            "FR-008",
+            "FR-009",
+            "FR-010",
+            "FR-011",
+            "FR-012",
+            "FR-013",
+            "FR-014",
+            "FR-015",
+            "FR-016"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-004",
+            "AC-005",
+            "AC-006",
+            "AC-007",
+            "AC-008",
+            "AC-009",
+            "AC-010",
+            "AC-011",
+            "AC-012",
+            "AC-013",
+            "AC-014",
+            "AC-015",
+            "AC-016"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.2",
+          "title": "Type-check, lint, and run the full test suite",
+          "description": "npx tsc --noEmit, npm run lint, and npm test all pass on the feature branch.",
+          "linkedRequirements": [
+            "NFR-005",
+            "NFR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-009"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}

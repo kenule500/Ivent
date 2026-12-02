@@ -8,9 +8,19 @@
         "AC-001",
         "AC-003"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T1.2",
+        "T2.2",
+        "T5.1",
+        "T5.2",
+        "T6.1",
+        "T2.1",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-001"
+      ],
       "status": "not_started"
     },
     {
@@ -18,9 +28,14 @@
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-002"
+      ],
       "status": "not_started"
     },
     {
@@ -28,9 +43,14 @@
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-002"
+      ],
       "status": "not_started"
     },
     {
@@ -38,9 +58,19 @@
       "acceptanceCriteriaIds": [
         "AC-001"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.1",
+        "T6.1",
+        "T1.2",
+        "T2.2",
+        "T5.1",
+        "T5.2",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-003"
+      ],
       "status": "not_started"
     },
     {
@@ -48,9 +78,19 @@
       "acceptanceCriteriaIds": [
         "AC-001"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T6.1",
+        "T1.2",
+        "T2.1",
+        "T5.1",
+        "T5.2",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-004"
+      ],
       "status": "not_started"
     },
     {
@@ -59,9 +99,19 @@
         "AC-009",
         "AC-013"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T1.1",
+        "T1.2",
+        "T2.4",
+        "T5.2",
+        "T6.1",
+        "T1.3",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-005"
+      ],
       "status": "not_started"
     },
     {
@@ -69,9 +119,16 @@
       "acceptanceCriteriaIds": [
         "AC-015"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T1.2",
+        "T2.4",
+        "T5.2",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-006"
+      ],
       "status": "not_started"
     },
     {
@@ -79,9 +136,16 @@
       "acceptanceCriteriaIds": [
         "AC-010"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Read paths and registration guards",
+      "taskIds": [
+        "T1.1",
+        "T3.1",
+        "T3.2",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-007"
+      ],
       "status": "not_started"
     },
     {
@@ -89,9 +153,14 @@
       "acceptanceCriteriaIds": [
         "AC-011"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Read paths and registration guards",
+      "taskIds": [
+        "T3.3",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-008"
+      ],
       "status": "not_started"
     },
     {
@@ -101,9 +170,16 @@
         "AC-005",
         "AC-008"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.2",
+        "T6.1",
+        "T4.1",
+        "T4.3"
+      ],
+      "testIds": [
+        "TEST-009"
+      ],
       "status": "not_started"
     },
     {
@@ -111,9 +187,15 @@
       "acceptanceCriteriaIds": [
         "AC-012"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.2",
+        "T6.1",
+        "T4.1"
+      ],
+      "testIds": [
+        "TEST-010"
+      ],
       "status": "not_started"
     },
     {
@@ -122,9 +204,16 @@
         "AC-004",
         "AC-012"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.1",
+        "T4.3",
+        "T6.1",
+        "T4.2"
+      ],
+      "testIds": [
+        "TEST-011"
+      ],
       "status": "not_started"
     },
     {
@@ -132,9 +221,14 @@
       "acceptanceCriteriaIds": [
         "AC-006"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.1",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-012"
+      ],
       "status": "not_started"
     },
     {
@@ -142,9 +236,14 @@
       "acceptanceCriteriaIds": [
         "AC-007"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.4",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-013"
+      ],
       "status": "not_started"
     },
     {
@@ -152,9 +251,14 @@
       "acceptanceCriteriaIds": [
         "AC-014"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Read paths and registration guards",
+      "taskIds": [
+        "T3.3",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-014"
+      ],
       "status": "not_started"
     },
     {
@@ -164,9 +268,19 @@
         "AC-015",
         "AC-016"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T1.3",
+        "T2.3",
+        "T6.1",
+        "T1.1",
+        "T2.4",
+        "T5.2",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-015"
+      ],
       "status": "not_started"
     },
     {
@@ -175,9 +289,19 @@
         "AC-001",
         "AC-003"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T1.2",
+        "T2.1",
+        "T5.1",
+        "T5.2",
+        "T6.1",
+        "T6.2"
+      ],
+      "testIds": [
+        "TEST-016"
+      ],
       "status": "not_started"
     },
     {
@@ -185,9 +309,16 @@
       "acceptanceCriteriaIds": [
         "AC-004"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.2",
+        "T4.3",
+        "T4.1",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-017"
+      ],
       "status": "not_started"
     },
     {
@@ -195,9 +326,15 @@
       "acceptanceCriteriaIds": [
         "AC-016"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.3",
+        "T1.3",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-015"
+      ],
       "status": "not_started"
     },
     {
@@ -206,9 +343,17 @@
         "AC-010",
         "AC-011"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Read paths and registration guards",
+      "taskIds": [
+        "T1.1",
+        "T3.1",
+        "T3.2",
+        "T6.1",
+        "T3.3"
+      ],
+      "testIds": [
+        "TEST-017"
+      ],
       "status": "not_started"
     },
     {
@@ -217,9 +362,22 @@
         "AC-001",
         "AC-009"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T6.2",
+        "T1.2",
+        "T2.1",
+        "T5.1",
+        "T5.2",
+        "T6.1",
+        "T1.1",
+        "T1.3",
+        "T2.4"
+      ],
+      "testIds": [
+        "TEST-018"
+      ],
       "status": "not_started"
     },
     {
@@ -228,9 +386,16 @@
         "AC-004",
         "AC-012"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Attendee notifications",
+      "taskIds": [
+        "T4.1",
+        "T4.2",
+        "T4.3",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-011"
+      ],
       "status": "not_started"
     },
     {
@@ -238,9 +403,19 @@
       "acceptanceCriteriaIds": [
         "AC-001"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Verification",
+      "taskIds": [
+        "T6.2",
+        "T1.2",
+        "T2.1",
+        "T2.2",
+        "T5.1",
+        "T5.2",
+        "T6.1"
+      ],
+      "testIds": [
+        "TEST-018"
+      ],
       "status": "not_started"
     },
     {
@@ -249,9 +424,17 @@
         "AC-002",
         "AC-010"
       ],
-      "planSection": "pending",
-      "taskIds": [],
-      "testIds": [],
+      "planSection": "Event mutation surface",
+      "taskIds": [
+        "T2.2",
+        "T6.1",
+        "T1.1",
+        "T3.1",
+        "T3.2"
+      ],
+      "testIds": [
+        "TEST-006"
+      ],
       "status": "not_started"
     }
   ]
