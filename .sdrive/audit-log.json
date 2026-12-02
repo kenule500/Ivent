@@ -1152,6 +1152,15 @@
       "event": "gate_approved",
       "prevHash": "3ac6ca090bc10e8ef62b03f0eed5572155c4684ccac0ebc50fa2cc286f207d15",
       "hash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd"
+    },
+    {
+      "timestamp": "2026-12-02T15:48:08.523Z",
+      "actor": "Developer",
+      "feature": "team-roles-and-co-organizers",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "43ee178887b56aef2b77e682a770d38bc18c937dc30a890d3a36f29a63de77dd",
+      "hash": "3993018206eafa865211b6ab3c41060a886770a399f984d40a8d39f41083df0b"
     }
   ]
 }
