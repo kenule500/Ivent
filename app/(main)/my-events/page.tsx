@@ -79,7 +79,7 @@ export default function MyEventsPage() {
                 event={event}
                 action="event"
                 onClick={() => handleEventClick(event._id)}
-                onDelete={event.viewerRole === "owner" ? handleDelete : undefined}
+                onDelete={!event.viewerRole || event.viewerRole === "owner" ? handleDelete : undefined}
               />
             ))}
           </div>

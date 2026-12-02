@@ -152,6 +152,6 @@ describe("AC-011: cancelling a registration", () => {
       t.withIdentity(identity).mutation(api.registrations.cancelRegistration, {
         registrationId,
       })
-    ).rejects.toThrow(/unauthorized/i);
+    ).rejects.toThrow(/access denied/i);
   });
 });
