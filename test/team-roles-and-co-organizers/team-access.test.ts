@@ -386,6 +386,8 @@ describe("Team roles and co-organizers", () => {
       canManageTeam: true,
       canDeleteEvent: true,
       canExport: true,
+ canEditEvent: true,
+ canCancelEvent: true,
     });
 
     await t.withIdentity(ownerIdentity).mutation(api.events.deleteEvent, { eventId });

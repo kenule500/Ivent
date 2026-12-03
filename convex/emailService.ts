@@ -21,7 +21,9 @@ export type EmailTemplate =
   | "registration_confirmation"
   | "reminder_24h"
   | "post_event_thankyou"
-  | "feedback_request";
+  | "feedback_request"
+| "reschedule_notice"
+| "event_cancelled";
 
 interface SendEmailArgs {
   to: string;

@@ -1,0 +1,411 @@
+{
+  "feature": "event-editing-and-cancellation",
+  "title": "Edit, Cancel, and Reschedule a Published Event",
+  "version": 1,
+  "overview": {
+    "problemStatement": "An event is write-once: convex/events.ts offers only createEvent and the destructive deleteEvent, which cascades into every registration. A wrong venue or a moved start time can only be corrected by destroying attendee records and telling nobody, and a cancellation has the same gap - the organizer either erases the record of who registered or leaves a wrong event published. BP-009 names the missing capability; its dependency BP-001 and the BP-010 role resolver have both shipped.",
+    "proposedSolution": "Add an editable field subset with a stable slug, a soft cancelled status with an owner-only reinstate, listing and registration guards for cancelled events, two new lifecycle templates (reschedule and cancellation) dispatched through the existing idempotent email pipeline, and audit rows that name changed fields and date before/after values only. All mutations authorize through requireEventCapability with two new capabilities, edit_event and cancel_event.",
+    "targetAudience": "Event owners and co-organizers correcting a published event, attendees who registered before a change, and platform operators reviewing what changed and when.",
+    "assumptions": [
+      "A published event ends at endDate; cancellation and reinstate both refuse once that has passed.",
+      "Email delivery is best-effort in the hosted deployment; local and CI have no Mailtrap key and exercise the failure path deliberately.",
+      "The lifecycle renderer is the only sanctioned way to build an attendee email; hand-written HTML is not introduced for the new templates.",
+      "No external research was required; the specification is grounded in the repository and the product backlog."
+    ],
+    "outOfScope": [
+      "Deleting an event; deleteEvent keeps its current owner-only semantics.",
+      "Editing an event that has already ended, or changing organizerId.",
+      "Multi-session events, waitlist promotion (BP-008), or per-ticket changes.",
+      "Bumping wallet passes or regenerating ticket QR codes (BP-003).",
+      "In-app notifications, a notification centre, or free-text messages to attendees.",
+      "Cancelling an individual registration, or attendee-initiated transfers.",
+      "Refunds; the product collects no payment."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Fix a detail on my published event",
+      "role": "event owner",
+      "want": "correct an event after publishing it",
+      "benefit": "attendees see accurate information without me destroying their registrations",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given the owner or a co-organizer of an event, submitting changed title, description, dates, location, capacity, ticket settings, sponsors, or theme persists the change, updates `updatedAt`, and records an audit row naming the changed fields."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given an edit that changes the title, the event keeps its original `slug`, so every previously shared link and every ticket still resolves to the event."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given a user who is neither the owner nor an active member, or a check-in staff member, an edit is refused with the shared denial string and nothing is written."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Tell attendees when the event moved",
+      "role": "event owner",
+      "want": "attendees to be told when dates or place change",
+      "benefit": "nobody travels to the wrong room at the wrong time",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-004",
+          "text": "Given an edit that changes `startDate` or `endDate`, one reschedule notification is scheduled for each confirmed registration of that event, and every other confirmed registration of other events receives nothing."
+        },
+        {
+          "id": "AC-005",
+          "text": "Given an edit that changes only cosmetic fields, such as the description, tags, or sponsors, no notification is scheduled."
+        },
+        {
+          "id": "AC-006",
+          "text": "Given a confirmed registration whose attendee opted out of lifecycle email, a reschedule notification is not sent to that attendee; the event change itself still succeeds."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given the email provider fails for some recipients, the edit still completes, the affected sends are recorded as failed in `emailLog`, and the organizer sees how many notifications failed."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given the same reschedule is applied twice in a row, the second attempt changes nothing and schedules no second notification."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Call off an event without erasing it",
+      "role": "event owner",
+      "want": "cancel an event and tell everyone who registered",
+      "benefit": "attendees find out and I keep the record of who was coming",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-009",
+          "text": "Given the owner cancels a published event, the event is marked `cancelled`, `cancelledAt` is recorded, and the cancellation is written to the audit log."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given a cancelled event, the public page still resolves at its original URL and shows a cancellation notice instead of the registration form."
+        },
+        {
+          "id": "AC-011",
+          "text": "Given a cancelled event, a new registration is refused with a clear message and `registrationCount` does not change."
+        },
+        {
+          "id": "AC-012",
+          "text": "Given a cancellation, exactly one cancellation notification is scheduled per confirmed registration and the same cancellation never schedules a second one."
+        },
+        {
+          "id": "AC-013",
+          "text": "Given an event the caller does not own, including a co-organizer, cancelling is refused with the shared denial string, and the event is unchanged."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given a cancelled event, checking attendees in is still permitted so the record of who arrived stays accurate."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Undo a cancellation I made by mistake",
+      "role": "event owner",
+      "want": "reinstate a cancelled event",
+      "benefit": "a mistaken cancellation does not become a permanent one",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-015",
+          "text": "Given a cancelled event, the owner can reinstate it; the public page returns to its registration form, registrations open again, and the audit log records who reinstated it and when."
+        }
+      ]
+    },
+    {
+      "id": "US-005",
+      "title": "See what changed",
+      "role": "event owner or platform operator",
+      "want": "an audit trail of event changes",
+      "benefit": "a disputed change can be attributed",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-016",
+          "text": "Given any field edited, the audit row records the editor, the event, the list of changed fields, and for each changed date field the previous and new values, but never attendee personal data."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The system MUST provide an `updateEvent` mutation that accepts the editable subset of event fields and requires the `edit_event` capability.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The system MUST NOT let an edit change `slug`, `organizerId`, `registrationCount`, `createdAt`, or `status`; those fields MUST be rejected rather than silently ignored.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "An edit MUST leave the slug unchanged even when the title changes.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "The system MUST recompute and validate the same invariants on edit that `createEvent` enforces: country resolution, currency support, physical events needing a city and country, at most six sponsors with 1-60 character names, and end not before start.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "The system MUST refuse an edit whose capacity is below the number of confirmed registrations, and MUST NOT alter existing registrations when capacity is raised or lowered above that count.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The system MUST provide a `cancelEvent` mutation gated on the `cancel_event` capability that sets `status: \"cancelled\"` and `cancelledAt`, and MUST be idempotent.",
+      "linkedAcceptanceCriteria": [
+        "AC-009",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "The system MUST provide a `reinstateEvent` mutation gated on `cancel_event` that returns the event to `status: \"published\"` and clears `cancelledAt`.",
+      "linkedAcceptanceCriteria": [
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "Every event-scoped query that feeds a public listing MUST exclude cancelled events, and the public event page MUST still resolve a cancelled event with its status.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "`registerForEvent` MUST refuse a cancelled or ended event with a specific, non-enumerating message, and MUST NOT increment `registrationCount`.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "The system MUST schedule a reschedule notification at most once per confirmed registration when `startDate` or `endDate` changes.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-005",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "The system MUST schedule at most one cancellation notification per confirmed registration when an event is cancelled.",
+      "linkedAcceptanceCriteria": [
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "Notification delivery MUST run through the existing lifecycle dispatch so that idempotency and the opt-out rule are applied in one place.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "Attendee opt-out MUST suppress the reschedule notification and MUST NOT suppress the cancellation notification, which is treated as transactional.",
+      "linkedAcceptanceCriteria": [
+        "AC-006"
+      ]
+    },
+    {
+      "id": "FR-014",
+      "text": "A notification failure MUST NOT roll back or fail the originating edit or cancellation.",
+      "linkedAcceptanceCriteria": [
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-015",
+      "text": "`checkInAttendee` MUST continue to work for a cancelled event and MUST refuse once the event has ended.",
+      "linkedAcceptanceCriteria": [
+        "AC-014"
+      ]
+    },
+    {
+      "id": "FR-016",
+      "text": "Every edit, cancellation, and reinstatement MUST write an audit row with the actor, event, changed field names, and date before/after values only.",
+      "linkedAcceptanceCriteria": [
+        "AC-009",
+        "AC-015",
+        "AC-016"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "An edit MUST validate before writing, so a rejected edit leaves the event byte-for-byte unchanged.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-003"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Notification fan-out MUST be bounded; a single edit must not schedule more than 500 notifications, and the remainder MUST be processed by the existing sweep rather than in the request.",
+      "linkedAcceptanceCriteria": [
+        "AC-004"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Audit rows MUST NOT contain attendee names, email addresses, or ticket codes.",
+      "linkedAcceptanceCriteria": [
+        "AC-016"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "The `events` table MUST remain queryable by the existing indexes; a new status index MUST be additive and no existing index may be removed.",
+      "linkedAcceptanceCriteria": [
+        "AC-010",
+        "AC-011"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Every new mutation MUST use `secureMutation` and declare `convex/values` validators, per CON-205 and CON-207.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "Where an input is user-supplied free text that reaches an email body, it MUST be escaped by the lifecycle renderer rather than interpolated raw (CON-517).",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "text": "The feature MUST NOT introduce a new third-party dependency.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "text": "An event that already has registrations MUST remain readable after any edit, so no attendee sees a broken ticket.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-010"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "An event whose start date is in the past is still editable, but cancellation is refused because it would notify nobody usefully.",
+      "expectedBehavior": "The mutation refuses with a clear message and the event is unchanged."
+    },
+    {
+      "id": "EC-002",
+      "description": "A reschedule that moves the event into the past.",
+      "expectedBehavior": "Refused by the same end-not-before-start and future-date validation."
+    },
+    {
+      "id": "EC-003",
+      "description": "Cancelling an event with zero confirmed registrations.",
+      "expectedBehavior": "The event is cancelled and no notification is scheduled."
+    },
+    {
+      "id": "EC-004",
+      "description": "Reinstating an event whose start date has since passed but which has not ended.",
+      "expectedBehavior": "Reinstatement succeeds; once endDate has passed it is refused."
+    },
+    {
+      "id": "EC-005",
+      "description": "Capacity lowered to exactly the confirmed count.",
+      "expectedBehavior": "Accepted."
+    },
+    {
+      "id": "EC-006",
+      "description": "A reschedule on an event whose attendees all opted out.",
+      "expectedBehavior": "No sends are attempted and the organizer sees zero notified rather than an error."
+    },
+    {
+      "id": "EC-007",
+      "description": "A public page cached from before the cancellation.",
+      "expectedBehavior": "Revalidation follows the status change so the notice appears; the page never becomes a hard 404."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "convex/eventAccess.ts",
+      "type": "internal",
+      "notes": "Existing role resolver; two new capabilities added."
+    },
+    {
+      "name": "convex/lifecycleTemplates.ts",
+      "type": "internal",
+      "notes": "Existing renderer; two new templates added."
+    },
+    {
+      "name": "convex/lifecycleEmails.ts",
+      "type": "internal",
+      "notes": "Existing idempotent dispatch, reused unchanged."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "notes": "Existing dependency, reused for the new mutations."
+    },
+    {
+      "name": "Mailtrap via convex/emailService.ts",
+      "type": "external",
+      "notes": "Existing transport; no configuration change."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A mistaken cancellation notifies every attendee irreversibly.",
+      "mitigation": "Reinstatement exists, the confirmation step is explicit, and notifications are scheduled only after the status is written."
+    },
+    {
+      "id": "RISK-002",
+      "description": "A reschedule schedules hundreds of sends inside one mutation.",
+      "mitigation": "NFR-002 bounds fan-out to 500 per edit; the existing sweep handles the remainder."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Cancelled events leak into discovery listings.",
+      "mitigation": "FR-008 filters every listing query and AC-011 blocks the registration path independently."
+    },
+    {
+      "id": "RISK-004",
+      "description": "An edit path that reaches cascade semantics would silently drop registrations.",
+      "mitigation": "FR-002 rejects protected fields explicitly."
+    },
+    {
+      "id": "RISK-005",
+      "description": "An audit row records attendee personal data.",
+      "mitigation": "NFR-003 limits rows to field names and date values."
+    }
+  ]
+}

@@ -19,6 +19,7 @@ export const searchEvents = query({
       .query("events")
       .withSearchIndex("search_title", (q) => q.search("title", args.query))
       .filter((q) => q.gte(q.field("startDate"), now))
+ .filter((q) => q.neq(q.field("status"), "cancelled"))
       .take(args.limit ?? 5);
 
     return searchResults;

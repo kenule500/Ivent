@@ -17,6 +17,7 @@ import {
   ExternalLink,
   Flag,
   CheckCircle,
+ AlertTriangle,
 } from "lucide-react";
 import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
@@ -116,6 +117,7 @@ export default function EventDetailPage() {
 
   const isEventFull = event.registrationCount >= event.capacity;
   const isEventPast = event.endDate < Date.now();
+ const isCancelled = event.status === "cancelled";
   const isOrganizer = currentUser?._id === event.organizerId;
   // Events created before sponsors existed, and cached payloads, may omit it.
   const sponsors = event.sponsors ?? [];
@@ -149,7 +151,18 @@ export default function EventDetailPage() {
           </div>
         </div>
 
-        {/* Hero Image */}
+        {isCancelled && (
+ <div className="mb-6 flex items-start gap-3 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
+ <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0" />
+ <div>
+ <p className="font-semibold">This event has been cancelled</p>
+ <p className="text-sm">
+ The organizer has cancelled this event. If you were registered, check your email for details.
+ </p>
+ </div>
+ </div>
+ )}
+ {/* Hero Image */}
         {event.coverImage && (
           <div className="relative h-[400px] rounded-2xl overflow-hidden mb-6">
             <Image
@@ -378,7 +391,11 @@ export default function EventDetailPage() {
                       View Ticket
                     </Button>
                   </div>
-                ) : isEventPast ? (
+                ) : isCancelled ? (
+ <Button className="w-full" disabled>
+ Event Cancelled
+ </Button>
+ ) : isEventPast ? (
                   <Button className="w-full" disabled>
                     Event Ended
                   </Button>

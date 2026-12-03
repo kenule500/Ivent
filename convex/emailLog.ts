@@ -11,7 +11,9 @@ const emailTemplateValidator = v.union(
   v.literal("registration_confirmation"),
   v.literal("reminder_24h"),
   v.literal("post_event_thankyou"),
-  v.literal("feedback_request")
+  v.literal("feedback_request"),
+ v.literal("reschedule_notice"),
+ v.literal("event_cancelled")
 );
 
 /**
@@ -24,6 +26,7 @@ export const recordEmailEvent = internalMutation({
     recipient: v.string(),
     status: v.union(v.literal("sent"), v.literal("failed")),
     error: v.optional(v.string()),
+ previousEventDate: v.optional(v.number()),
     registrationId: v.optional(v.id("registrations")),
     idempotencyKey: v.optional(v.string()),
   },
@@ -34,6 +37,7 @@ export const recordEmailEvent = internalMutation({
       status: args.status,
       error: args.error,
       createdAt: Date.now(),
+ previousEventDate: args.previousEventDate,
       registrationId: args.registrationId,
       idempotencyKey: args.idempotencyKey,
       attempts: 1,
@@ -55,6 +59,7 @@ export const claimLifecycleSend = internalMutation({
     template: lifecycleTemplateValidator,
     idempotencyKey: v.string(),
     recipient: v.string(),
+ previousEventDate: v.optional(v.number()),
   },
   handler: async (ctx, args) => {
     const existing = await ctx.db
@@ -86,6 +91,7 @@ export const claimLifecycleSend = internalMutation({
       recipient: args.recipient,
       status: "queued",
       createdAt: Date.now(),
+ previousEventDate: args.previousEventDate,
       registrationId: args.registrationId,
       idempotencyKey: args.idempotencyKey,
       attempts: 1,

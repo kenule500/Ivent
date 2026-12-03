@@ -30,7 +30,10 @@ export type AuditAction =
  | "event_team.invite_accepted"
  | "event_team.invite_declined"
  | "event_team.member_role_changed"
- | "event_team.member_removed";
+ | "event_team.member_removed"
+| "event.updated"
+| "event.cancelled"
+| "event.reinstated";
 
 /**
  * Valid target types.

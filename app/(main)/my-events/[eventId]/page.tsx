@@ -19,6 +19,10 @@ import {
   Search,
   Eye,
   UserX,
+  PencilLine,
+  Ban,
+  RotateCcw,
+  AlertTriangle,
 } from "lucide-react";
 import { useConvexQuery, useConvexMutation } from "@/hooks/useConvexQuery";
 import { api } from "@/convex/_generated/api";
@@ -36,6 +40,7 @@ import { getCategoryIcon, getCategoryLabel } from "@/lib/data";
 import QRScannerModal from "../_components/qr-scanner-modal";
 import { AttendeeCard } from "../_components/attendee-card";
 import { TeamPanel } from "@/components/event-team/team-panel";
+import { EventEditDialog } from "@/components/event-edit/event-edit-dialog";
 import { Id } from "@/convex/_generated/dataModel";
 
 // Compatibility for dashboards produced before role-aware permissions existed.
@@ -47,6 +52,8 @@ const FALLBACK_PERMISSIONS = {
   canManageTeam: true,
   canDeleteEvent: true,
   canExport: true,
+ canEditEvent: true,
+ canCancelEvent: true,
 } as const;
 
 export default function EventDashboardPage() {
@@ -57,6 +64,7 @@ export default function EventDashboardPage() {
   const [activeTab, setActiveTab] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [showQRScanner, setShowQRScanner] = useState(false);
+ const [showEditDialog, setShowEditDialog] = useState(false);
 
   // Fetch event dashboard data
   const { data: dashboardData, isLoading } = useConvexQuery(
@@ -92,7 +100,46 @@ export default function EventDashboardPage() {
     }
   };
 
-  const handleExportCSV = () => {
+  const { mutate: cancelEvent, isLoading: isCancelling } = useConvexMutation(
+ api.eventEditing.cancelEvent
+ );
+ const { mutate: reinstateEvent, isLoading: isReinstating } = useConvexMutation(
+ api.eventEditing.reinstateEvent
+ );
+
+ const handleCancel = async () => {
+ const confirmed = window.confirm(
+ "Cancel this event? It stays on its page with a cancellation notice, stops taking registrations, and everyone registered is emailed."
+ );
+
+ if (!confirmed) return;
+
+ try {
+ const result = await cancelEvent({ eventId });
+ toast.success(
+ result.notified > 0
+ ? `Event cancelled. ${result.notified} attendee${result.notified === 1 ? "" : "s"} will be notified.`
+ : "Event cancelled"
+ );
+ } catch (error) {
+ toast.error(
+ error instanceof Error ? error.message : "Failed to cancel event"
+ );
+ }
+ };
+
+ const handleReinstate = async () => {
+ try {
+ await reinstateEvent({ eventId });
+ toast.success("Event reinstated");
+ } catch (error) {
+ toast.error(
+ error instanceof Error ? error.message : "Failed to reinstate event"
+ );
+ }
+ };
+
+ const handleExportCSV = () => {
     if (!permissions.canExport) {
       toast.error("Your role cannot export attendee data");
       return;
@@ -216,7 +263,7 @@ export default function EventDashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
             <Button
               variant="outline"
               size="sm"
@@ -236,9 +283,48 @@ export default function EventDashboardPage() {
             >
               <Trash2 className="w-4 h-4" />
               {isDeleting ? "Deleting..." : "Delete"}
-            </Button>
-          </div>
-        </div>
+ </Button>
+ </div>
+ </div>
+
+ {event.status === "cancelled" && (
+ <div className="flex flex-col gap-3 rounded-xl border border-red-500/40 bg-red-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+ <div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
+ <AlertTriangle className="w-4 h-4 shrink-0" />
+ <span>
+ This event is cancelled. Registrations are closed and attendees have been notified.
+ </span>
+ </div>
+ {permissions.canCancelEvent && (
+ <Button variant="outline" size="sm" onClick={handleReinstate} disabled={isReinstating} className="gap-2">
+ <RotateCcw className="w-4 h-4" />
+ {isReinstating ? "Reinstating..." : "Reinstate"}
+ </Button>
+ )}
+ </div>
+ )}
+
+ <div className="flex flex-wrap items-center gap-2">
+ {permissions.canEditEvent && event.status !== "cancelled" && (
+ <Button variant="outline" size="sm" onClick={() => setShowEditDialog(true)} className="gap-2">
+ <PencilLine className="w-4 h-4" />
+ Edit
+ </Button>
+ )}
+ {permissions.canCancelEvent && event.status !== "cancelled" && !stats.isEventPast && (
+ <Button
+ variant="outline"
+ size="sm"
+ onClick={handleCancel}
+ disabled={isCancelling}
+ className="gap-2 text-red-500 hover:text-red-600 hover:bg-red-500/10"
+ >
+ <Ban className="w-4 h-4" />
+ {isCancelling ? "Cancelling..." : "Cancel event"}
+ </Button>
+ )}
+ </div>
+ {/* end actions */}
 
         {/* Quick Actions - Show QR Scanner if event is today */}
         {stats.isEventToday && !stats.isEventPast && (
@@ -433,6 +519,13 @@ export default function EventDashboardPage() {
           onClose={() => setShowQRScanner(false)}
         />
       )}
+    {showEditDialog && (
+      <EventEditDialog
+        event={event}
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+      />
+    )}
     </div>
   );
 }

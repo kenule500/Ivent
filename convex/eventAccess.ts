@@ -12,7 +12,9 @@ export type EventCapability =
  | "export_csv"
  | "view_team"
  | "manage_team"
- | "delete_event";
+ | "delete_event"
+ | "edit_event"
+ | "cancel_event";
 
 export const EVENT_ACCESS_DENIED = "Event not found or access denied.";
 
@@ -27,6 +29,8 @@ const CAPABILITIES: Record<EventRole, readonly EventCapability[]> = {
  "view_team",
  "manage_team",
  "delete_event",
+ "edit_event",
+ "cancel_event",
  ],
  co_organizer: [
  "view_dashboard",
@@ -36,6 +40,7 @@ const CAPABILITIES: Record<EventRole, readonly EventCapability[]> = {
  "cancel_registration",
  "export_csv",
  "view_team",
+ "edit_event",
  ],
  check_in: [
  "view_dashboard",

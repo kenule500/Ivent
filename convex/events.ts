@@ -1,33 +1,13 @@
 import { query } from "./_generated/server";
 import { v } from "convex/values";
-import { Country } from "country-state-city";
 import { secureMutation, secureQuery } from "./helpers";
-import { normalizeCurrencyCode, resolveEventCurrency } from "../lib/currency";
-import { readSettings, withDefaults } from "./platformData";
+import { resolveEventCurrency } from "../lib/currency";
 import { QueryCtx, MutationCtx } from "./_generated/server";
 import { Doc } from "./_generated/dataModel";
 import { requireEventCapability } from "./eventAccess";
+import { readSettings, withDefaults } from "./platformData";
+import { normalizeEventFields } from "./eventFields";
 import { logAdminAction } from "./audit";
-
-const COUNTRY_NAMES = new Map(
-  Country.getAllCountries().map((country) => [
-    country.name.trim().toLowerCase(),
-    country.name,
-  ])
-);
-
-/** Canonical ISO 3166-1 display name; undefined when blank, throws when unknown. */
-function resolveCountryName(value?: string): string | undefined {
-  const candidate = value?.trim();
-  if (!candidate) return undefined;
-
-  const canonical = COUNTRY_NAMES.get(candidate.toLowerCase());
-  if (!canonical) {
-    throw new Error("Choose a country from the list.");
-  }
-
-  return canonical;
-}
 
 // Helper function to safely resolve cover image URLs across Unsplash, Base64, and Convex Storage IDs
 async function resolveImageUrl(ctx: QueryCtx | MutationCtx, imageSource?: string) {
@@ -108,39 +88,8 @@ export const createEvent = secureMutation({
 
     const themeColor = hasPro ? (args.themeColor ?? defaultColor) : defaultColor;
 
-    const sponsorList = (args.sponsors ?? []).map((sponsor) => ({
-      name: sponsor.name.trim(),
-      logo: sponsor.logo || undefined,
-    }));
-
-    if (sponsorList.length > 6) {
-      throw new Error("An event can list at most 6 sponsors.");
-    }
-
-    if (sponsorList.some((sponsor) => sponsor.name.length === 0 || sponsor.name.length > 60)) {
-      throw new Error("Each sponsor needs a name between 1 and 60 characters.");
-    }
-
-    const sponsors = sponsorList.length > 0 ? sponsorList : undefined;
-
-    const isPhysical = args.locationType === "physical";
-    if (isPhysical && (!args.city?.trim() || !args.country?.trim())) {
-      throw new Error("A physical event needs a city and a country.");
-    }
-
-    const country = resolveCountryName(args.country);
-    const city = isPhysical ? args.city?.trim() : undefined;
-    const state = isPhysical ? args.state?.trim() : undefined;
-
-    if (args.currency !== undefined && !normalizeCurrencyCode(args.currency)) {
-      throw new Error("Choose a supported currency.");
-    }
-
-    const settings = withDefaults(await readSettings(ctx));
-    const currency =
-      normalizeCurrencyCode(args.currency) ??
-      normalizeCurrencyCode(settings.defaultCurrency) ??
-      "USD";
+    const { sponsors, city, state, country, currency } =
+    await normalizeEventFields(ctx, args);
 
     const slug = args.title
       .toLowerCase()

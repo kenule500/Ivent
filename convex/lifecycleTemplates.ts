@@ -1,18 +1,20 @@
 import { v } from "convex/values";
 
 /**
- * Lifecycle email templates (FR-001, FR-009).
- *
- * One registry, one renderer. Every interpolated value is escaped here, and the
- * renderer only ever receives a single registration's context, so one
- * attendee's data cannot appear in another's message (NFR-003).
- */
+* Lifecycle email templates (FR-001, FR-009).
+*
+* One registry, one renderer. Every interpolated value is escaped here, and the
+* renderer only ever receives a single registration's context, so one
+* attendee's data cannot appear in another's message (NFR-003).
+*/
 
 export const LIFECYCLE_TEMPLATES = [
   "registration_confirmation",
   "reminder_24h",
   "post_event_thankyou",
   "feedback_request",
+  "reschedule_notice",
+  "event_cancelled",
 ] as const;
 
 export type LifecycleTemplate = (typeof LIFECYCLE_TEMPLATES)[number];
@@ -21,24 +23,38 @@ export const lifecycleTemplateValidator = v.union(
   v.literal("registration_confirmation"),
   v.literal("reminder_24h"),
   v.literal("post_event_thankyou"),
-  v.literal("feedback_request")
+  v.literal("feedback_request"),
+  v.literal("reschedule_notice"),
+  v.literal("event_cancelled")
 );
 
-/** Only the confirmation is transactional: an opt-out cannot suppress it. */
+/**
+* Transactional messages survive an opt-out. A cancellation is treated as
+* transactional because an attendee must not be left expecting a cancelled
+* event to happen; a reschedule remains optional.
+*/
 const TRANSACTIONAL_TEMPLATES: ReadonlySet<LifecycleTemplate> = new Set([
   "registration_confirmation",
+  "event_cancelled",
 ]);
 
 export function isTransactional(template: LifecycleTemplate): boolean {
   return TRANSACTIONAL_TEMPLATES.has(template);
 }
 
-/** Idempotency key: one lifecycle email per registration per template. */
+/**
+* Idempotency key. The optional revision scopes a notice to one occurrence of
+* an event change, so a reschedule or a cancellation can be sent again after
+* the event moves a second time.
+*/
 export function lifecycleKey(
   registrationId: string,
-  template: LifecycleTemplate
+  template: LifecycleTemplate,
+  revision?: number
 ): string {
-  return `${registrationId}:${template}`;
+  return revision === undefined
+    ? `${registrationId}:${template}`
+    : `${registrationId}:${template}:${revision}`;
 }
 
 export interface LifecycleContext {
@@ -49,6 +65,8 @@ export interface LifecycleContext {
   ticketCode: string;
   ticketUrl: string;
   feedbackUrl: string;
+  /** Previous start date, when this message announces a change. */
+  previousEventDate?: string;
   /** Set when the attendee has opted out of optional email. */
   emailOptOut: boolean;
 }
@@ -123,6 +141,30 @@ const templates: Record<LifecycleTemplate, TemplateDefinition> = {
       `Hi ${c.attendeeName},\n\nWe would love your feedback on ${c.eventTitle}.\n\n` +
       `Leave feedback: ${c.feedbackUrl}`,
   },
+  reschedule_notice: {
+    subject: (c) => `New time for ${c.eventTitle}`,
+    body: (c) =>
+      `<p>Hi ${c.attendeeName},</p>` +
+      `<p><strong>${c.eventTitle}</strong> has moved.</p>` +
+      `<p>${c.previousEventDate ? `It was ${c.previousEventDate}. ` : ""}It is now ${c.eventDate}${c.eventLocation ? ` at ${c.eventLocation}` : ""}.</p>` +
+      `<p><a href="${c.ticketUrl}">View your ticket</a></p>`,
+    text: (c) =>
+      `Hi ${c.attendeeName},\n\n${c.eventTitle} has moved.\n` +
+      `${c.previousEventDate ? `It was ${c.previousEventDate}. ` : ""}It is now ${c.eventDate}${c.eventLocation ? ` at ${c.eventLocation}` : ""}.\n\n` +
+      `View your ticket: ${c.ticketUrl}`,
+  },
+  event_cancelled: {
+    subject: (c) => `${c.eventTitle} has been cancelled`,
+    body: (c) =>
+      `<p>Hi ${c.attendeeName},</p>` +
+      `<p><strong>${c.eventTitle}</strong> has been cancelled by the organizer.</p>` +
+      `<p>${c.eventDate}${c.eventLocation ? ` &middot; ${c.eventLocation}` : ""}</p>` +
+      `<p>Your registration is kept on file. No further action is required.</p>`,
+    text: (c) =>
+      `Hi ${c.attendeeName},\n\n${c.eventTitle} has been cancelled by the organizer.\n` +
+      `${c.eventDate}${c.eventLocation ? ` - ${c.eventLocation}` : ""}\n\n` +
+      `Your registration is kept on file.`,
+  },
 };
 
 export function renderLifecycleEmail(
@@ -138,6 +180,9 @@ export function renderLifecycleEmail(
     ticketCode: escapeHtml(raw.ticketCode),
     ticketUrl: escapeHtml(raw.ticketUrl),
     feedbackUrl: escapeHtml(raw.feedbackUrl),
+    previousEventDate: raw.previousEventDate
+      ? escapeHtml(raw.previousEventDate)
+      : undefined,
     emailOptOut: raw.emailOptOut,
   };
 

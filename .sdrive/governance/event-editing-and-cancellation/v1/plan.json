@@ -1,0 +1,379 @@
+{
+  "feature": "event-editing-and-cancellation",
+  "version": 1,
+  "architecture": {
+    "approach": "Keep event mutation in Convex and add one new module (convex/eventEditing.ts) that owns the editable field subset, the shared validator, the audit diff, and the notification scheduling. Authorization stays in the BP-010 resolver: two new capabilities are added to eventAccess.ts and every mutation calls requireEventCapability, so the edit path cannot grant access the team model does not. Notifications reuse the lifecycle pipeline end to end - a new template is added to the registry, dispatched by the existing claim-then-send action, so idempotency and the opt-out rule are not reimplemented. Cancellation is a soft status on the events row rather than a delete, which keeps the slug, the registrations, and the audit trail intact.",
+    "components": [
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Add optional `status` (`published` | `cancelled`), `cancelledAt`, and `cancelledBy`, plus an additive `by_status_startDate` index; every existing index stays.",
+        "linkedRequirements": [
+          "FR-006",
+          "FR-008",
+          "NFR-004"
+        ]
+      },
+      {
+        "name": "convex/eventAccess.ts",
+        "action": "modify",
+        "description": "Add the `edit_event` (owner, co-organizer) and `cancel_event` (owner) capabilities to the existing union and role table.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-006",
+          "FR-007"
+        ]
+      },
+      {
+        "name": "convex/eventEditing.ts",
+        "action": "create",
+        "description": "New module holding `updateEvent`, `cancelEvent`, and `reinstateEvent`, the shared field-validation helper extracted from `createEvent`, the change-diff and audit writer, and the bounded notification fan-out.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-005",
+          "FR-006",
+          "FR-007",
+          "FR-016"
+        ]
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "Reuse the extracted validator so create and edit cannot drift; keep `slug` assignment; leave `deleteEvent` unchanged.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-004"
+        ]
+      },
+      {
+        "name": "convex/explore.ts",
+        "action": "modify",
+        "description": "Exclude cancelled events from `getUpcomingEvents`, `getEventsByLocation`, and `getEventsByCategory`.",
+        "linkedRequirements": [
+          "FR-008"
+        ]
+      },
+      {
+        "name": "convex/search.ts",
+        "action": "modify",
+        "description": "Exclude cancelled events from title search results.",
+        "linkedRequirements": [
+          "FR-008"
+        ]
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "Still resolve a cancelled event and return its `status`, so the public page can render a notice rather than a 404.",
+        "linkedRequirements": [
+          "FR-008",
+          "AC-010"
+        ]
+      },
+      {
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "description": "Refuse registration on a cancelled event before incrementing `registrationCount`; keep check-in working for cancelled events.",
+        "linkedRequirements": [
+          "FR-009",
+          "FR-015"
+        ]
+      },
+      {
+        "name": "convex/lifecycleTemplates.ts",
+        "action": "modify",
+        "description": "Add `reschedule_notice` and `event_cancelled` templates; mark `event_cancelled` transactional and leave `reschedule_notice` subject to opt-out.",
+        "linkedRequirements": [
+          "FR-012",
+          "FR-013",
+          "NFR-006"
+        ]
+      },
+      {
+        "name": "convex/lifecycleEmails.ts",
+        "action": "modify",
+        "description": "Accept the two new templates through the existing claim-then-send dispatch without changing its ordering.",
+        "linkedRequirements": [
+          "FR-012",
+          "FR-014"
+        ]
+      },
+      {
+        "name": "convex/lifecycleSweeps.ts",
+        "action": "modify",
+        "description": "Add a reschedule/cancellation notice sweep so fan-out beyond the per-request bound is delivered later.",
+        "linkedRequirements": [
+          "NFR-002"
+        ]
+      },
+      {
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "description": "Extend `AuditAction` with `event.updated`, `event.cancelled`, and `event.reinstated`.",
+        "linkedRequirements": [
+          "FR-016"
+        ]
+      },
+      {
+        "name": "components/event-edit/event-edit-dialog.tsx",
+        "action": "create",
+        "description": "Edit form reusing the create-event field set and the shared `components/ui` primitives.",
+        "linkedRequirements": [
+          "AC-001"
+        ]
+      },
+      {
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "description": "Add Edit, Cancel, and Reinstate actions gated on the computed capabilities; show the cancelled banner and the notification outcome.",
+        "linkedRequirements": [
+          "AC-001",
+          "AC-009",
+          "AC-015"
+        ]
+      },
+      {
+        "name": "app/(public)/events/[slug]/*",
+        "action": "modify",
+        "description": "Render a cancellation notice in place of the registration form while keeping the page and its metadata resolvable.",
+        "linkedRequirements": [
+          "AC-010"
+        ]
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "FR-014",
+      "FR-015",
+      "FR-016",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "events",
+        "action": "update",
+        "fields": [
+          {
+            "name": "status",
+            "type": "union(\"published\",\"cancelled\")",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "cancelledAt",
+            "type": "number",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "cancelledBy",
+            "type": "id(\"users\")",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "updatedAt",
+            "type": "number",
+            "nullable": true,
+            "action": "no_change"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "nullable": false,
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "registrations",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "status",
+            "type": "union(\"confirmed\",\"cancelled\")",
+            "nullable": false,
+            "action": "no_change"
+          }
+        ]
+      },
+      {
+        "name": "auditLogs",
+        "action": "no_change",
+        "fields": [
+          {
+            "name": "metadata",
+            "type": "object",
+            "nullable": true,
+            "action": "no_change"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "An organizer edits an event: the mutation resolves the capability, validates the submitted subset against the same invariants as createEvent, computes the changed-field diff, patches the event and its updatedAt, writes one audit row, and - only when a date field changed - schedules one lifecycle dispatch per confirmed registration. A cancellation writes status and cancelledAt, then schedules the cancellation template for each confirmed registration. Registration and listing queries read status and exclude cancelled events; the public page reads it to render a notice."
+  },
+  "apiContracts": [
+    {
+      "method": "POST",
+      "path": "convex.eventEditing.updateEvent",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-005",
+        "FR-010",
+        "FR-014",
+        "FR-016"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventEditing.cancelEvent",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-006",
+        "FR-011",
+        "FR-014",
+        "FR-016"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.eventEditing.reinstateEvent",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007",
+        "FR-016"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrations.registerForEvent",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-009"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.events.getEventBySlug",
+      "action": "modify",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-008"
+      ]
+    }
+  ],
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-005",
+      "description": "Every new mutation uses secureMutation, declares convex/values validators, and calls requireEventCapability before any read of the submitted fields (CON-205, CON-207)."
+    },
+    {
+      "requirementId": "NFR-003",
+      "description": "The audit metadata is built from a whitelist of field names and date values, so attendee identifiers cannot reach it (CON-206, CON-517)."
+    },
+    {
+      "requirementId": "NFR-006",
+      "description": "Notification bodies go through renderLifecycleEmail, which escapes every interpolated value; the new templates add no raw HTML interpolation."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-002",
+      "strategy": "Schedule at most 500 dispatches per mutation; the remainder is picked up by the notice sweep, which is idempotent because the dispatch claims the log row first."
+    },
+    {
+      "requirementId": "NFR-004",
+      "strategy": "Cancelled rows stay in every existing index; filtering happens after the bounded index read, so index planning is unchanged."
+    },
+    {
+      "requirementId": "NFR-001",
+      "strategy": "Validate the whole submission before the first write so a rejected edit performs no database mutation."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "convex/eventAccess.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Existing role resolver; two new capabilities added."
+    },
+    {
+      "name": "convex/lifecycleTemplates.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Existing renderer; two new templates added."
+    },
+    {
+      "name": "convex/lifecycleEmails.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Existing idempotent dispatch, reused unchanged."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Existing dependency, reused for the new mutations."
+    },
+    {
+      "name": "Mailtrap via convex/emailService.ts",
+      "type": "external",
+      "action": "no_change",
+      "notes": "Existing transport; no configuration change."
+    }
+  ],
+  "risks": [
+    {
+      "description": "A mistaken cancellation notifies every attendee irreversibly.",
+      "mitigation": "Reinstatement exists, the confirmation step is explicit, and notifications are scheduled only after the status is written."
+    },
+    {
+      "description": "A reschedule schedules hundreds of sends inside one mutation.",
+      "mitigation": "NFR-002 bounds fan-out to 500 per edit; the existing sweep handles the remainder."
+    },
+    {
+      "description": "Cancelled events leak into discovery listings.",
+      "mitigation": "FR-008 filters every listing query and AC-011 blocks the registration path independently."
+    },
+    {
+      "description": "An edit path that reaches cascade semantics would silently drop registrations.",
+      "mitigation": "FR-002 rejects protected fields explicitly."
+    },
+    {
+      "description": "An audit row records attendee personal data.",
+      "mitigation": "NFR-003 limits rows to field names and date values."
+    }
+  ]
+}

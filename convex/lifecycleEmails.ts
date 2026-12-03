@@ -25,6 +25,9 @@ import {
 export const sendLifecycleEmail = internalAction({
   args: {
     registrationId: v.id("registrations"),
+ // Set by a change notice so the message can state the old time.
+ previousEventDate: v.optional(v.number()),
+ revision: v.optional(v.number()),
     template: lifecycleTemplateValidator,
   },
   handler: async (ctx, args) => {
@@ -35,17 +38,28 @@ export const sendLifecycleEmail = internalAction({
 
     if (!context) return { status: "skipped" as const, reason: "registration gone" };
 
+ // A notice is only valid for the revision that scheduled it. A reinstatement or
+ // a later edit supersedes it, so a stale cancellation/reschedule never sends.
+ if (args.revision !== undefined && context.eventRevision !== args.revision) {
+ return { status: "skipped" as const, reason: "superseded" };
+ }
+
     if (!isTransactional(args.template) && context.emailOptOut) {
       return { status: "skipped" as const, reason: "opted out" };
     }
 
-    const key = lifecycleKey(args.registrationId, args.template);
+    const key = lifecycleKey(
+ args.registrationId,
+ args.template,
+ args.revision
+ );
 
     const claimed = await ctx.runMutation(internal.emailLog.claimLifecycleSend, {
       registrationId: args.registrationId,
       template: args.template,
       idempotencyKey: key,
       recipient: context.attendeeEmail,
+ previousEventDate: args.previousEventDate,
     });
 
     if (!claimed) return { status: "duplicate" as const };
@@ -59,6 +73,12 @@ export const sendLifecycleEmail = internalAction({
       ticketCode: context.ticketCode,
       ticketUrl: `${siteUrl}/my-tickets`,
       feedbackUrl: `${siteUrl}/feedback?event=${encodeURIComponent(context.eventSlug)}`,
+ previousEventDate:
+ args.previousEventDate !== undefined
+ ? new Date(args.previousEventDate).toISOString()
+ : context.previousEventDate !== undefined
+ ? new Date(context.previousEventDate).toISOString()
+ : undefined,
       emailOptOut: context.emailOptOut,
     });
 

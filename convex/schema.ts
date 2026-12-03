@@ -92,11 +92,26 @@ export default defineSchema({
             )
         ),
 
-        //Timestamps
+        //Lifecycle (BP-009). Optional so existing rows stay valid without a backfill;
+        //an absent status reads as "published".
+        status: v.optional(v.union(v.literal("published"), v.literal("cancelled"))),
+        cancelledAt: v.optional(v.number()),
+        cancelledBy: v.optional(v.id("users")),
+        // Bumped on every change that notifies attendees, so a later change sends again.
+        eventRevision: v.optional(v.number()),
+        // Set while a notice fan-out is still being drained (NFR-002).
+        pendingNoticeTemplate: v.optional(v.string()),
+        pendingNoticeRevision: v.optional(v.number()),
+        pendingNoticeCursor: v.optional(v.number()),
+        pendingNoticePreviousDate: v.optional(v.number()),
+
+//Timestamps
         createdAt: v.optional(v.number()),
         updatedAt: v.optional(v.number()),
     })
     .index("by_organizer", ["organizerId"])
+.index("by_status_startDate", ["status", "startDate"])
+.index("by_pendingNotice", ["pendingNoticeTemplate"])
     .index("by_slug", ["slug"])
     .index("by_category", ["category"])
     .index("by_startDate", ["startDate"])
@@ -238,7 +253,10 @@ auditLogs: defineTable({
  v.literal("event_team.invite_accepted"),
  v.literal("event_team.invite_declined"),
  v.literal("event_team.member_role_changed"),
- v.literal("event_team.member_removed")
+ v.literal("event_team.member_removed"),
+v.literal("event.updated"),
+v.literal("event.cancelled"),
+v.literal("event.reinstated")
         ),
         
         // What they acted on
@@ -374,7 +392,9 @@ auditLogs: defineTable({
  v.literal("team_invite"),
             v.literal("reminder_24h"),
             v.literal("post_event_thankyou"),
-            v.literal("feedback_request")
+            v.literal("feedback_request"),
+ v.literal("reschedule_notice"),
+ v.literal("event_cancelled")
         ),
         recipient: v.string(),
         status: v.union(
@@ -384,6 +404,7 @@ auditLogs: defineTable({
         ),
         error: v.optional(v.string()),
         createdAt: v.number(),
+ previousEventDate: v.optional(v.number()),
 
         // Lifecycle delivery (BP-001): which registration this belongs to, the
         // key that makes a send idempotent, and how many attempts it took.

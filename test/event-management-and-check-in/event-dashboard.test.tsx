@@ -32,6 +32,11 @@ vi.mock("@/convex/_generated/api", () => ({
       checkInAttendee: { __apiName: "registrations.checkInAttendee" },
     },
     events: { deleteEvent: { __apiName: "events.deleteEvent" } },
+ eventEditing: {
+ updateEvent: { __apiName: "eventEditing.updateEvent" },
+ cancelEvent: { __apiName: "eventEditing.cancelEvent" },
+ reinstateEvent: { __apiName: "eventEditing.reinstateEvent" },
+ },
   },
 }));
 vi.mock("next/image", () => ({
