@@ -1240,6 +1240,29 @@
       "event": "test_passed",
       "prevHash": "a806834af366a3ea0bd2b53dcf93c6b32c270f6431820b05118de15ad61701a5",
       "hash": "6945c01fe4e1ade894fd4aa247ccd5c6924f5597cc5a1a3dc5cf38c7fc3e42c9"
+    },
+    {
+      "timestamp": "2026-12-03T02:21:27.393Z",
+      "actor": "Developer",
+      "feature": "event-editing-and-cancellation",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "6945c01fe4e1ade894fd4aa247ccd5c6924f5597cc5a1a3dc5cf38c7fc3e42c9",
+      "hash": "22525d6da98a517ca613934925f49d7a8bcc465f2d12ae95b99ff35869f9d18f"
+    },
+    {
+      "timestamp": "2026-12-03T02:22:42.514Z",
+      "actor": "Developer",
+      "feature": "event-editing-and-cancellation",
+      "version": "v1",
+      "total": 31,
+      "durationMs": 19354,
+      "event": "test_passed",
+      "prevHash": "22525d6da98a517ca613934925f49d7a8bcc465f2d12ae95b99ff35869f9d18f",
+      "hash": "5dcd283a5f431280f2c07813d4c1f0d3271af9a5606dfe9513dc97ef37aa2aa7"
     }
   ]
 }
