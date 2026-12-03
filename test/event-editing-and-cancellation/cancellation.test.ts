@@ -60,7 +60,7 @@ function snapshot(t: ReturnType<typeof createConvexTest>) {
 }
 
 describe("AC-006 TEST-008: cancelling an event", () => {
-  test("AC-006 TEST-008: cancelling keeps the row, the registrations, and the audit trail", async () => {
+  test("AC-009 TEST-008: cancelling keeps the row, the registrations, and the audit trail", async () => {
     const { t, eventId, registrationId } = await setup();
 
     const result = await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
@@ -80,7 +80,7 @@ describe("AC-006 TEST-008: cancelling an event", () => {
     expect(state.logs.some((entry) => entry.action === "event.cancelled")).toBe(true);
   });
 
-  test("AC-006 TEST-008: a cancelled event cannot be cancelled again", async () => {
+  test("AC-012 TEST-008: a cancelled event cannot be cancelled again", async () => {
     const { t, eventId } = await setup();
 
     await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
@@ -93,7 +93,7 @@ describe("AC-006 TEST-008: cancelling an event", () => {
     expect(state.logs.filter((entry) => entry.action === "event.cancelled")).toHaveLength(1);
   });
 
-  test("AC-006 TEST-008: a check-in member cannot cancel the event", async () => {
+  test("AC-013 TEST-008: a check-in member cannot cancel the event", async () => {
     const { t, eventId } = await setup();
 
     await expect(
@@ -102,8 +102,8 @@ describe("AC-006 TEST-008: cancelling an event", () => {
   });
 });
 
-describe("AC-007 TEST-009: cancellation notice recipients", () => {
-  test("AC-007 TEST-009: the cancellation notice reaches confirmed and opted-out attendees, not cancelled registrations", async () => {
+describe("AC-012 TEST-009: cancellation notice recipients", () => {
+  test("AC-012 TEST-009: the cancellation notice reaches confirmed and opted-out attendees, not cancelled registrations", async () => {
     const t = createConvexTest();
 
     const ids = await t.run(async (ctx) => {
@@ -147,7 +147,7 @@ describe("AC-007 TEST-009: cancellation notice recipients", () => {
     expect(targets).toEqual(expect.arrayContaining([ids.confirmed, ids.optedOut]));
   });
 
-  test("AC-007 TEST-009: the cancellation notice is dispatched a day later so a mistake can be undone", async () => {
+  test("AC-012 TEST-009: the cancellation notice is dispatched a day later so a mistake can be undone", async () => {
     const { t, eventId } = await setup();
 
     await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
@@ -158,8 +158,8 @@ describe("AC-007 TEST-009: cancellation notice recipients", () => {
   });
 });
 
-describe("AC-008 TEST-010: an ended event cannot be cancelled", () => {
-  test("AC-008 TEST-010: cancelling a past event is refused", async () => {
+describe("AC-009 TEST-010: an ended event cannot be cancelled", () => {
+  test("AC-009 TEST-010: cancelling a past event is refused", async () => {
     const { t, ownerId } = await setup();
     const eventId = await t.run(async (ctx) => {
       const past = Date.now() - 3 * DAY;
@@ -172,8 +172,8 @@ describe("AC-008 TEST-010: an ended event cannot be cancelled", () => {
   });
 });
 
-describe("AC-009 TEST-011: reinstating a cancellation", () => {
-  test("AC-009 TEST-011: reinstating publishes the event again and clears the cancellation", async () => {
+describe("AC-015 TEST-011: reinstating a cancellation", () => {
+  test("AC-015 TEST-011: reinstating publishes the event again and clears the cancellation", async () => {
     const { t, eventId } = await setup();
 
     await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
@@ -187,7 +187,7 @@ describe("AC-009 TEST-011: reinstating a cancellation", () => {
     expect(state.logs.some((entry) => entry.action === "event.reinstated")).toBe(true);
   });
 
-  test("AC-009 TEST-011: reinstating a published event is a no-op", async () => {
+  test("AC-015 TEST-011: reinstating a published event is a no-op", async () => {
     const { t, eventId } = await setup();
 
     const result = await t.withIdentity(ownerIdentity).mutation(api.eventEditing.reinstateEvent, { eventId });
@@ -198,22 +198,28 @@ describe("AC-009 TEST-011: reinstating a cancellation", () => {
   });
 });
 
-describe("AC-010 TEST-012: a cancelled event is no longer discoverable", () => {
-  test("AC-010 TEST-012: the cancelled event drops out of the public browsing lists", async () => {
-    const { t, eventId } = await setup();
+describe("AC-010 TEST-012: a cancelled event keeps resolving at its slug", () => {
+test("AC-010 TEST-012: the cancelled event resolves by slug and drops out of browsing", async () => {
+  const { t, eventId } = await setup();
 
-    const before = await t.query(api.explore.getPopularEvents, {});
-    expect(before.map((event) => event._id)).toContain(eventId);
+  const before = await t.query(api.explore.getPopularEvents, {});
+  expect(before.map((event) => event._id)).toContain(eventId);
 
-    await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
+  await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
 
-    const after = await t.query(api.explore.getPopularEvents, {});
-    expect(after.map((event) => event._id)).not.toContain(eventId);
-  });
+  const stored = await t.run(async (ctx) => await ctx.db.get(eventId));
+  expect(stored?.status).toBe("cancelled");
+  const page = await t.query(api.events.getEventBySlug, { slug: stored!.slug });
+  expect(page?._id).toBe(eventId);
+  expect(page?.status).toBe("cancelled");
+
+  const after = await t.query(api.explore.getPopularEvents, {});
+  expect(after.map((event) => event._id)).not.toContain(eventId);
+});
 });
 
-describe("AC-006 TEST-012: an opt-out suppresses only optional notices", () => {
-  test("AC-006 TEST-012: a reschedule notice is skipped for an opted-out attendee", async () => {
+describe("AC-006 TEST-021: an opt-out suppresses only optional notices", () => {
+  test("AC-006 TEST-021: a reschedule notice is skipped for an opted-out attendee", async () => {
     const { t, eventId, registrationId } = await setup();
 
     await t.run(async (ctx) => ctx.db.patch(registrationId, { emailOptOut: true }));

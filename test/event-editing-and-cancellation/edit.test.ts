@@ -123,7 +123,7 @@ describe("AC-001 TEST-001: the organizer edits a published event", () => {
     expect(log?.targetType).toBe("event");
   });
 
-  test("AC-001 TEST-002: the slug never changes, so shared links keep working", async () => {
+  test("AC-002 TEST-002: the slug never changes, so shared links keep working", async () => {
     const { t, eventId } = await setup();
     const before = await snapshot(t);
 
@@ -139,7 +139,7 @@ describe("AC-001 TEST-001: the organizer edits a published event", () => {
     expect(after.events[0].slug).toBe(before.events[0].slug);
   });
 
-  test("AC-001 TEST-002: organizerId and status cannot be changed by an edit", async () => {
+  test("AC-002 TEST-002: organizerId and status cannot be changed by an edit", async () => {
     const { t, eventId, attendeeId } = await setup();
 
     await expect(
@@ -158,8 +158,8 @@ describe("AC-001 TEST-001: the organizer edits a published event", () => {
   });
 });
 
-describe("AC-002 TEST-003: only the owner or a co-organizer may edit", () => {
-  test("AC-002 TEST-003: a check-in member cannot edit or cancel the event", async () => {
+describe("AC-003 TEST-003: only the owner or a co-organizer may edit", () => {
+  test("AC-003 TEST-003: a check-in member cannot edit or cancel the event", async () => {
     const { t, eventId } = await setup();
 
     await expect(
@@ -171,7 +171,7 @@ describe("AC-002 TEST-003: only the owner or a co-organizer may edit", () => {
     ).rejects.toThrow(/access denied/i);
   });
 
-  test("AC-002 TEST-003: a published event is reachable by co-organizers and denied to everyone else", async () => {
+  test("AC-003 TEST-003: a published event is reachable by co-organizers and denied to everyone else", async () => {
     const { t, eventId } = await setup();
 
     const coResult = await t.withIdentity(coIdentity).mutation(api.eventEditing.updateEvent, {
@@ -187,8 +187,8 @@ describe("AC-002 TEST-003: only the owner or a co-organizer may edit", () => {
   });
 });
 
-describe("AC-003 TEST-004: date validation", () => {
-  test("AC-003 TEST-004: an event cannot be moved into the past", async () => {
+describe("AC-001 TEST-004: date validation", () => {
+  test("AC-001 TEST-004: an event cannot be moved into the past", async () => {
     const { t, eventId } = await setup();
 
     await expect(
@@ -200,7 +200,7 @@ describe("AC-003 TEST-004: date validation", () => {
     ).rejects.toThrow(/cannot be moved into the past/i);
   });
 
-  test("AC-003 TEST-004: an event must still end after it starts", async () => {
+  test("AC-001 TEST-004: an event must still end after it starts", async () => {
     const { t, eventId } = await setup();
 
     await expect(
@@ -213,8 +213,8 @@ describe("AC-003 TEST-004: date validation", () => {
   });
 });
 
-describe("AC-004 TEST-005: capacity cannot drop below the confirmed count", () => {
-  test("AC-004 TEST-005: lowering capacity under the confirmed registrations is refused", async () => {
+describe("AC-001 TEST-005: capacity cannot drop below the confirmed count", () => {
+  test("AC-001 TEST-005: lowering capacity under the confirmed registrations is refused", async () => {
     const { t, eventId } = await setup();
 
     await expect(
@@ -225,7 +225,7 @@ describe("AC-004 TEST-005: capacity cannot drop below the confirmed count", () =
     expect(state.events[0].capacity).toBe(10);
   });
 
-  test("AC-004 TEST-005: raising capacity on an edit succeeds", async () => {
+  test("AC-001 TEST-005: raising capacity on an edit succeeds", async () => {
     const { t, eventId } = await setup();
 
     await t.withIdentity(ownerIdentity).mutation(api.eventEditing.updateEvent, { eventId, capacity: 25 });
@@ -235,8 +235,8 @@ describe("AC-004 TEST-005: capacity cannot drop below the confirmed count", () =
   });
 });
 
-describe("AC-005 TEST-006: a date change schedules one reschedule notice per attendee", () => {
-  test("AC-005 TEST-006: moving the start date schedules a reschedule notice for the confirmed attendee", async () => {
+describe("AC-004 TEST-006: a date change schedules one reschedule notice per attendee", () => {
+  test("AC-004 TEST-006: moving the start date schedules a reschedule notice for the confirmed attendee", async () => {
     const { t, eventId, registrationId, startDate } = await setup();
     const newStart = startDate + DAY;
 
@@ -273,7 +273,7 @@ describe("AC-005 TEST-006: a date change schedules one reschedule notice per att
     expect(scheduled).toHaveLength(0);
   });
 
-  test("AC-005 TEST-007: an identical edit is a no-op that writes no audit entry", async () => {
+  test("AC-008 TEST-020: an identical edit is a no-op that writes no audit entry", async () => {
     const { t, eventId } = await setup();
 
     const first = await t.withIdentity(ownerIdentity).mutation(api.eventEditing.updateEvent, {

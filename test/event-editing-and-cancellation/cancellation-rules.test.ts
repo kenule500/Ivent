@@ -84,8 +84,8 @@ function snapshot(t: Setup["t"]) {
   }));
 }
 
-describe("AC-011 TEST-013: a cancelled event refuses new registrations", () => {
-  test("AC-011 TEST-013: registering for a cancelled event fails and leaves the count alone", async () => {
+describe("AC-011 TEST-019: a cancelled event refuses new registrations", () => {
+  test("AC-011 TEST-019: registering for a cancelled event fails and leaves the count alone", async () => {
     const { t, eventId, coId } = await setup();
 
     await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
