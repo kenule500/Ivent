@@ -7,6 +7,7 @@ import {
   canViewFullAttendees,
   requireEventCapability,
 } from "./eventAccess";
+import { isEventCancelled, isEventEnded } from "./eventEditing";
 import { logAdminAction } from "./audit";
 
 /** Fields a check-in staff member may see (no attendee email or account id). */
@@ -55,7 +56,9 @@ export const registerForEvent = secureMutation({
   handler: async (ctx, args) => {
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error("Event not found");
-    const confirmedCount = await countConfirmedRegistrations(ctx, args.eventId);
+    if (isEventCancelled(event)) throw new Error("This event has been cancelled");
+ if (isEventEnded(event)) throw new Error("This event has already ended");
+ const confirmedCount = await countConfirmedRegistrations(ctx, args.eventId);
     if (confirmedCount >= event.capacity) throw new Error("Event is full");
 
     const existingRegistration = await ctx.db

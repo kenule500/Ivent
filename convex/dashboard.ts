@@ -79,6 +79,8 @@ export const getEventDashboard = secureQuery({
         canViewTeam: roleCan(role, "view_team"),
         canManageTeam: roleCan(role, "manage_team"),
         canDeleteEvent: roleCan(role, "delete_event"),
+ canEditEvent: roleCan(role, "edit_event"),
+ canCancelEvent: roleCan(role, "cancel_event"),
         canExport: roleCan(role, "export_csv"),
       },
       stats: {

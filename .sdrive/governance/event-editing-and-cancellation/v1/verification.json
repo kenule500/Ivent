@@ -1,12 +1,12 @@
 {
   "feature": "event-editing-and-cancellation",
-  "status": "fail",
-  "checkedAt": "2026-12-02T16:33:43.072Z",
+  "status": "warn",
+  "checkedAt": "2026-12-03T00:31:44.186Z",
   "summary": {
-    "matched": 27,
-    "missing": 8,
+    "matched": 35,
+    "missing": 0,
     "renamed": 0,
-    "extra": 30,
+    "extra": 31,
     "withdrawn": 0
   },
   "items": {
@@ -24,6 +24,13 @@
         "action": "modify",
         "resolution": null,
         "file": "convex/eventAccess.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventEditing.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventEditing.ts"
       },
       {
         "type": "component",
@@ -90,6 +97,13 @@
       },
       {
         "type": "component",
+        "name": "components/event-edit/event-edit-dialog.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "components/event-edit/event-edit-dialog.tsx"
+      },
+      {
+        "type": "component",
         "name": "app/(main)/my-events/[eventId]/page.tsx",
         "action": "modify",
         "resolution": null,
@@ -101,6 +115,33 @@
         "action": "modify",
         "resolution": null,
         "file": "app/(public)/events/[slug]/error.tsx"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.updateEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.updateEvent",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventEditing.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.cancelEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.cancelEvent",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventEditing.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.eventEditing.reinstateEvent",
+        "method": "POST",
+        "path": "convex.eventEditing.reinstateEvent",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/eventEditing.ts"
       },
       {
         "type": "endpoint",
@@ -124,6 +165,33 @@
         "type": "entity",
         "name": "events",
         "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "status",
+        "fieldType": "union(\"published\",\"cancelled\")",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "cancelledAt",
+        "fieldType": "number",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "cancelledBy",
+        "fieldType": "id(\"users\")",
+        "action": "add",
         "resolution": null,
         "file": "convex/schema.ts"
       },
@@ -217,68 +285,7 @@
         "note": "external dependency; not manifest-verifiable"
       }
     ],
-    "missing": [
-      {
-        "type": "component",
-        "name": "convex/eventEditing.ts",
-        "action": "create",
-        "resolution": null
-      },
-      {
-        "type": "component",
-        "name": "components/event-edit/event-edit-dialog.tsx",
-        "action": "create",
-        "resolution": null
-      },
-      {
-        "type": "endpoint",
-        "name": "POST convex.eventEditing.updateEvent",
-        "method": "POST",
-        "path": "convex.eventEditing.updateEvent",
-        "action": "create",
-        "resolution": null
-      },
-      {
-        "type": "endpoint",
-        "name": "POST convex.eventEditing.cancelEvent",
-        "method": "POST",
-        "path": "convex.eventEditing.cancelEvent",
-        "action": "create",
-        "resolution": null
-      },
-      {
-        "type": "endpoint",
-        "name": "POST convex.eventEditing.reinstateEvent",
-        "method": "POST",
-        "path": "convex.eventEditing.reinstateEvent",
-        "action": "create",
-        "resolution": null
-      },
-      {
-        "type": "field",
-        "entity": "events",
-        "name": "status",
-        "fieldType": "union(\"published\",\"cancelled\")",
-        "action": "add",
-        "resolution": null
-      },
-      {
-        "type": "field",
-        "entity": "events",
-        "name": "cancelledAt",
-        "fieldType": "number",
-        "action": "add",
-        "resolution": null
-      },
-      {
-        "type": "field",
-        "entity": "events",
-        "name": "cancelledBy",
-        "fieldType": "id(\"users\")",
-        "action": "add",
-        "resolution": null
-      }
-    ],
+    "missing": [],
     "renamed": [],
     "extra": [
       {
@@ -350,6 +357,11 @@
         "type": "component",
         "name": "convex/emailService.ts",
         "file": "convex/emailService.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventFields.ts",
+        "file": "convex/eventFields.ts"
       },
       {
         "type": "component",

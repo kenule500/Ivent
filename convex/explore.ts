@@ -8,6 +8,7 @@ export async function getUpcomingEvents(ctx: QueryCtx, limit: number = 100) {
   return await ctx.db
     .query("events")
     .withIndex("by_startDate", (q) => q.gte("startDate", now))
+ .filter((q) => q.neq(q.field("status"), "cancelled"))
     .order("asc")
     .take(limit);
 }
@@ -45,7 +46,8 @@ export const getEventsByLocation = query({
     if (args.city) {
       events = await ctx.db
         .query("events")
-        .withIndex("by_city_startDate", (q) =>
+        .filter((q) => q.neq(q.field("status"), "cancelled"))
+ .withIndex("by_city_startDate", (q) =>
           q.eq("city", args.city).gte("startDate", now)
         )
         .order("asc")
@@ -57,7 +59,8 @@ export const getEventsByLocation = query({
     } else if (args.state) {
       events = await ctx.db
         .query("events")
-        .withIndex("by_state_startDate", (q) =>
+        .filter((q) => q.neq(q.field("status"), "cancelled"))
+ .withIndex("by_state_startDate", (q) =>
           q.eq("state", args.state).gte("startDate", now)
         )
         .order("asc")
@@ -84,7 +87,8 @@ export const getEventsByCategory = query({
 
     const events = await ctx.db
       .query("events")
-      .withIndex("by_category_startDate", (q) =>
+      .filter((q) => q.neq(q.field("status"), "cancelled"))
+ .withIndex("by_category_startDate", (q) =>
         q.eq("category", args.category).gte("startDate", now)
       )
       .order("asc")

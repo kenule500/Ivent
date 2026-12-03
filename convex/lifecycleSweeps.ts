@@ -176,6 +176,7 @@ export const loadContext = internalQuery({
       attendeeEmail: registration.attendeeEmail,
       emailOptOut: registration.emailOptOut === true,
       ticketCode: registration.qrCode,
+ previousEventDate: undefined as number | undefined,
       eventTitle: event.title,
       eventDate: new Date(event.startDate).toISOString(),
       eventLocation: [event.venue, event.city]

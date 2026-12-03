@@ -89,4 +89,12 @@ crons.daily(
   internal.lifecycleSweeps.runFollowUpSweep
 );
 
+// Change-notice fan-out (BP-009). A notice reaches at most 500 attendees per
+// mutation, so events with a larger audience are finished here (NFR-002).
+crons.interval(
+ "event change notice drain",
+ { minutes: 1 },
+ internal.eventEditing.runNoticeDrain
+);
+
 export default crons;

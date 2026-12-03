@@ -16,6 +16,8 @@ import type * as announcements from "../announcements.js";
 import type * as announcementsNode from "../announcementsNode.js";
 import type * as audit from "../audit.js";
 import type * as eventAccess from "../eventAccess.js";
+import type * as eventEditing from "../eventEditing.js";
+import type * as eventFields from "../eventFields.js";
 import type * as eventTeam from "../eventTeam.js";
 import type * as eventTeamNode from "../eventTeamNode.js";
 import type * as commandCenter from "../commandCenter.js";
@@ -59,6 +61,8 @@ declare const fullApi: ApiFromModules<{
   announcementsNode: typeof announcementsNode;
   audit: typeof audit;
 eventAccess: typeof eventAccess;
+eventEditing: typeof eventEditing;
+eventFields: typeof eventFields;
 eventTeam: typeof eventTeam;
 eventTeamNode: typeof eventTeamNode;
   commandCenter: typeof commandCenter;
