@@ -38,6 +38,12 @@ export const sendLifecycleEmail = internalAction({
 
     if (!context) return { status: "skipped" as const, reason: "registration gone" };
 
+ // A notice is only valid for the revision that scheduled it. A reinstatement or
+ // a later edit supersedes it, so a stale cancellation/reschedule never sends.
+ if (args.revision !== undefined && context.eventRevision !== args.revision) {
+ return { status: "skipped" as const, reason: "superseded" };
+ }
+
     if (!isTransactional(args.template) && context.emailOptOut) {
       return { status: "skipped" as const, reason: "opted out" };
     }

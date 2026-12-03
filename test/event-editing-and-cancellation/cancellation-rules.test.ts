@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { api } from "../../convex/_generated/api";
+import { api, internal } from "../../convex/_generated/api";
 import { createConvexTest, identityFor } from "../helpers/convex";
 import { seedEvent, seedRegistration, seedUser } from "../helpers/seed";
 
@@ -173,6 +173,25 @@ describe("AC-015 TEST-017: reinstating reopens registration", () => {
     expect(log?.actorName).toBe(ownerIdentity.name);
     expect(log?.createdAt).toBeTypeOf("number");
   });
+});
+
+test("AC-015 TEST-017: reinstatement supersedes a pending cancellation notice", async () => {
+  const { t, eventId, registrationId } = await setup();
+
+  await t.withIdentity(ownerIdentity).mutation(api.eventEditing.cancelEvent, { eventId });
+  await t.withIdentity(ownerIdentity).mutation(api.eventEditing.reinstateEvent, { eventId });
+
+  const result = await t.action(internal.lifecycleEmails.sendLifecycleEmail, {
+    registrationId,
+    template: "event_cancelled",
+    revision: 1,
+  });
+
+  expect(result).toEqual({ status: "skipped", reason: "superseded" });
+  const sent = await t.run(async (ctx) =>
+    ctx.db.query("emailEvents").collect()
+  );
+  expect(sent.filter((row) => row.registrationId === registrationId)).toHaveLength(0);
 });
 
 describe("AC-016 TEST-018: the audit row is precise but not leaky", () => {

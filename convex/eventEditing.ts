@@ -457,6 +457,8 @@ export const reinstateEvent = secureMutation({
       cancelledAt: undefined,
       cancelledBy: undefined,
       updatedAt: Date.now(),
+ // Any notice scheduled before this reinstatement is now stale.
+ eventRevision: (event.eventRevision ?? 0) + 1,
       pendingNoticeTemplate: undefined,
       pendingNoticeRevision: undefined,
  pendingNoticePreviousDate: undefined,
