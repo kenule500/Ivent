@@ -1275,6 +1275,15 @@
       "event": "gate_approved",
       "prevHash": "5dcd283a5f431280f2c07813d4c1f0d3271af9a5606dfe9513dc97ef37aa2aa7",
       "hash": "fe73fc3709f0c72b7c03258c3f05744328d3b0155e9b9545ae05a262442cfa0c"
+    },
+    {
+      "timestamp": "2026-12-03T02:49:53.350Z",
+      "actor": "Developer",
+      "feature": "event-editing-and-cancellation",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "fe73fc3709f0c72b7c03258c3f05744328d3b0155e9b9545ae05a262442cfa0c",
+      "hash": "a07f79acd8408b28a817cb633c02d8a182ab8d69bf76059cbee283ecd9c1eb64"
     }
   ]
 }

@@ -766,7 +766,7 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "ongoing",
+          "phase": "completed",
           "currentStep": "implementation",
           "gates": {
             "specification": "approved",
@@ -815,6 +815,14 @@
               "previousValue": "backlog",
               "newValue": "ongoing",
               "timestamp": "2026-12-03T02:40:59.950Z"
+            },
+            {
+              "event": "feature_archived",
+              "by": "Developer",
+              "from": "ongoing",
+              "version": "v1",
+              "mergeCommit": "307ee49d87824c443b0d253d9208a564902d0bbe",
+              "timestamp": "2026-12-03T02:49:53.346Z"
             }
           ]
         }
