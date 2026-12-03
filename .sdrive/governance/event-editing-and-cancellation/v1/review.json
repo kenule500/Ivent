@@ -1,0 +1,134 @@
+{
+  "feature": "event-editing-and-cancellation",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "e91e1bb9fd5a4496ea1610c8a4985f31f2f1ff4d",
+  "base": "main",
+  "branch": "feature/event-editing-and-cancellation",
+  "reviewedBy": "Developer",
+  "reviewedAt": "2026-12-03T14:42:00.000Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "AC-001",
+      "status": "pass",
+      "detail": "TEST-001 — an edit persists the editable fields, refreshes `updatedAt`, and writes an audit row naming the changed fields. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-001 TEST-001: the owner updates the title and description and the change is audited."
+    },
+    {
+      "id": "AC-002",
+      "status": "pass",
+      "detail": "TEST-002 — the slug is unchanged after a title change, and protected fields are rejected instead of silently ignored. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-002 TEST-002: the slug never changes, so shared links keep working."
+    },
+    {
+      "id": "AC-003",
+      "status": "pass",
+      "detail": "TEST-003 — check-in staff and non-members are denied with the shared message and nothing is written; co-organizers retain access. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-003 TEST-003: a check-in member cannot edit or cancel the event."
+    },
+    {
+      "id": "AC-004",
+      "status": "pass",
+      "detail": "TEST-004 — a date change schedules one reschedule notice per confirmed registration, and nothing for other events. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-004 TEST-006: moving the start date schedules a reschedule notice for the confirmed attendee."
+    },
+    {
+      "id": "AC-005",
+      "status": "pass",
+      "detail": "TEST-005 — a cosmetic-only edit schedules no notification. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-005 TEST-007: an edit with no date change notifies nobody."
+    },
+    {
+      "id": "AC-006",
+      "status": "pass",
+      "detail": "TEST-006 — an opted-out attendee receives no reschedule notice while the edit still succeeds. Covered by: test/event-editing-and-cancellation/cancellation.test.ts › AC-006 TEST-021: an opt-out suppresses only optional notices."
+    },
+    {
+      "id": "AC-007",
+      "status": "pass",
+      "detail": "TEST-007 — a failed cancellation send is recorded as failed and the event remains cancelled. Covered by: test/event-editing-and-cancellation/cancellation.test.ts › AC-007 TEST-013: a failed cancellation notice is recorded and the event stays cancelled."
+    },
+    {
+      "id": "AC-008",
+      "status": "pass",
+      "detail": "TEST-008 — re-applying an identical edit changes nothing and schedules no second notice. Covered by: test/event-editing-and-cancellation/edit.test.ts › AC-008 TEST-020: an identical edit is a no-op."
+    },
+    {
+      "id": "AC-009",
+      "status": "pass",
+      "detail": "TEST-009 — cancellation marks the event, records `cancelledAt`, retains registrations, and writes the audit row; an ended event is refused. Covered by: test/event-editing-and-cancellation/cancellation.test.ts › AC-009 TEST-008: cancelling keeps the row, the registrations, and the audit trail."
+    },
+    {
+      "id": "AC-010",
+      "status": "pass",
+      "detail": "TEST-010 — a cancelled event still resolves by its original slug with cancelled status and is excluded from public browsing lists. Covered by: test/event-editing-and-cancellation/cancellation.test.ts › AC-010 TEST-012: the cancelled event resolves by slug and drops out of browsing."
+    },
+    {
+      "id": "AC-011",
+      "status": "pass",
+      "detail": "TEST-011 — a new registration on a cancelled event is refused and the count is unchanged. Covered by: test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-011 TEST-019: registering for a cancelled event fails and leaves the count alone."
+    },
+    {
+      "id": "AC-012",
+      "status": "pass",
+      "detail": "TEST-012 — exactly one cancellation notice is scheduled per confirmed registration; cancelling twice schedules no second notice. Covered by: test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-012 TEST-014: cancelling twice does not schedule a second notice."
+    },
+    {
+      "id": "AC-013",
+      "status": "pass",
+      "detail": "TEST-013 — a co-organizer and a check-in member cannot cancel the event. Covered by: test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-013 TEST-015: a co-organizer cannot cancel the event."
+    },
+    {
+      "id": "AC-014",
+      "status": "pass",
+      "detail": "TEST-014 — check-in still works for a cancelled event. Covered by: test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-014 TEST-016: a door staff member can still check an attendee in after cancellation."
+    },
+    {
+      "id": "AC-015",
+      "status": "pass",
+      "detail": "TEST-011, TEST-017 — reinstatement publishes the event again, reopens registration, clears the cancellation, is audited, and supersedes a pending cancellation notice. Covered by: test/event-editing-and-cancellation/cancellation.test.ts › AC-015 TEST-011: reinstating publishes the event again and clears the cancellation; test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-015 TEST-017: reinstatement supersedes a pending cancellation notice."
+    },
+    {
+      "id": "AC-016",
+      "status": "pass",
+      "detail": "TEST-016 — the audit row names the editor, event, changed fields, and date before/after values only, never attendee personal data. Covered by: test/event-editing-and-cancellation/cancellation-rules.test.ts › AC-016 TEST-018: the audit row names the changed fields and the old and new dates."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "low",
+      "issue": "`runNoticeDrain` walks the pending fan-out with `registeredAt > cursor`. Confirmed registrations that share the exact millisecond at a 500-row boundary could be skipped; the cap is large enough that this needs a very large event, but the cursor should use a tie-breaker such as registration id.",
+      "location": "convex/eventEditing.ts",
+      "fixRequired": false
+    },
+    {
+      "severity": "info",
+      "issue": "Cancellation notices are intentionally delayed by `CANCELLATION_WINDOW_MS` (one day) so an organizer can undo the cancellation. Reinstatement bumps `eventRevision`, so a notice that has not sent yet is skipped as superseded; attendees who already received it are not re-notified when the event returns.",
+      "location": "convex/eventEditing.ts",
+      "fixRequired": false
+    },
+    {
+      "severity": "info",
+      "issue": "`sendLifecycleEmail` applies the revision guard only when the caller provides `revision`. Internal/admin callers that omit it retain the previous behaviour; all feature dispatch paths pass the revision explicitly.",
+      "location": "convex/lifecycleEmails.ts",
+      "fixRequired": false
+    },
+    {
+      "severity": "info",
+      "issue": "`sdrive verify` still reports the repository's 31 pre-existing undeclared modules as warnings. The three missing schema fields for this feature are now resolved, and the verifier exits successfully.",
+      "location": ".sdrive/governance/event-editing-and-cancellation/v1/verification.json",
+      "fixRequired": false
+    }
+  ],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/event-editing-and-cancellation/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-event-editing-and-cancellation-v1-2026-12-03.md",
+    "verification": ".sdrive/governance/event-editing-and-cancellation/v1/verification.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "Every new mutation authorizes through `requireEventCapability` with the `edit_event` or `cancel_event` capability. All use `secureMutation` and `convex/values` validators, write audit rows without attendee PII, and introduce no new secret or third-party dependency."
+  },
+  "performance": {
+    "status": "pass",
+    "reason": "Writes are bounded: at most 500 notice dispatches per mutation, with the remainder drained by an indexed sweep. Queries use existing or additive indexes, and the lifecycle pipeline applies idempotency and opt-out in one place.",
+    "method": "convex-test integration suite; 31 feature tests passing",
+    "nfr": []
+  }
+}
