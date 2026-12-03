@@ -766,13 +766,13 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "backlog",
-          "currentStep": "specification",
+          "phase": "ongoing",
+          "currentStep": "implementation",
           "gates": {
             "specification": "approved",
             "planning": "approved",
             "implementation": "approved",
-            "review": "pending"
+            "review": "approved"
           },
           "history": [
             {
@@ -800,6 +800,21 @@
               "actor": "Developer",
               "previousValue": "pending",
               "timestamp": "2026-12-03T02:21:27.286Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T02:27:46.539Z"
+            },
+            {
+              "event": "lifecycle_transitioned",
+              "by": "sdrive:apply",
+              "actor": "Developer",
+              "previousValue": "backlog",
+              "newValue": "ongoing",
+              "timestamp": "2026-12-03T02:40:59.950Z"
             }
           ]
         }
