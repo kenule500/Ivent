@@ -1,18 +1,43 @@
 {
   "feature": "custom-registration-questions",
   "version": "v1",
-  "recordedAt": "2026-12-04T00:37:05.869Z",
+  "recordedAt": "2026-12-04T01:45:23.762Z",
   "by": null,
   "steps": [
     {
-      "command": "sdrive test custom-registration-questions",
-      "kind": "cli",
-      "why": "Review needs passing test evidence; run the tests first."
+      "command": "/sdrive:apply custom-registration-questions",
+      "kind": "slash",
+      "why": "high severity, round 1 of 3: AC-003: tab (U+0009) and C1 controls are accepted in question labels and option values"
     },
     {
-      "command": "sdrive approve custom-registration-questions review",
+      "command": "/sdrive:apply custom-registration-questions",
+      "kind": "slash",
+      "why": "high severity, round 1 of 3: AC-012: multi-event admin export mixes archived columns before other events' active columns"
+    },
+    {
+      "command": "/sdrive:apply custom-registration-questions",
+      "kind": "slash",
+      "why": "medium severity, round 1 of 3: README and CHANGELOG omit the custom registration questions feature"
+    },
+    {
+      "command": "/sdrive:secure custom-registration-questions",
+      "kind": "slash",
+      "why": "high severity, round 1 of 3: Two high and one moderate production dependency advisories remain"
+    },
+    {
+      "command": "sdrive test custom-registration-questions",
+      "kind": "cli",
+      "why": "A fix moves HEAD, so the test record must be re-stamped before review can read it."
+    },
+    {
+      "command": "sdrive approve custom-registration-questions implementation",
       "kind": "human",
-      "why": "Approving is a sign-off, so it stays with you."
+      "why": "New fix tasks leave the implementation sign-off unsatisfied until it is given again."
+    },
+    {
+      "command": "/sdrive:review custom-registration-questions",
+      "kind": "slash",
+      "why": "Review re-audits the new commit and clears the verdict."
     }
   ]
 }

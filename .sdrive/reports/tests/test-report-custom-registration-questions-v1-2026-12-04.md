@@ -9,7 +9,7 @@
 - **Coverage:** 100%
 - **Tests Passed:** 50/50
 - **Exit code:** 0
-- **Evidence:** `.sdrive/governance/custom-registration-questions/v1/test-evidence.json` (commit `f4d2fa1`, branch `feature/custom-registration-questions`)
+- **Evidence:** `.sdrive/governance/custom-registration-questions/v1/test-evidence.json` (commit `7b2b801`, branch `feature/custom-registration-questions`)
 
 ## 2. AC → Test Mapping
 | AC ID | Test ID | File | Status |
@@ -42,7 +42,7 @@ All 50 tests in the seven feature files pass; no test is skipped and no focused 
 ## 4. Notes
 - The initial keyboard pass failed AC-017 because validation errors did not move focus. The builder now focuses the first invalid field; TEST-043 covers the repaired behaviour.
 - Public answer rendering is proven by TEST-044 and TEST-045 (AC-011). Organizer CSV columns and formula neutralisation are proven by TEST-046 and TEST-047 (AC-012/AC-013). Historical option text is proven by TEST-048 (AC-015).
-- Full feature suite: 50 passed, 0 failed, 0 skipped across 7 files in 34.1s.
+- Full feature suite: 50 passed, 0 failed, 0 skipped across 7 files in 66.0s (`node .sdrive/reports/tests/run-feature-evidence.js custom-registration-questions`).
 - `npx tsc --noEmit` — exit 0.
 - `npx eslint` on every changed source and test file — exit 0.
 - `npx sdrive verify custom-registration-questions` — WARN: 0 missing, 32 matched, 47 pre-existing files outside this feature's plan scope. No required file is missing.

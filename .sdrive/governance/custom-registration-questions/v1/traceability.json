@@ -79,7 +79,8 @@
         "T1.2",
         "T1.3",
         "T2.1",
-        "T2.2"
+        "T2.2",
+        "T6.1"
       ],
       "testIds": [
         "TEST-005",
@@ -87,7 +88,7 @@
         "TEST-013",
         "TEST-040"
       ],
-      "status": "complete",
+      "status": "in_progress",
       "planSection": "Architecture: shared question domain and embedded data model"
     },
     {
@@ -236,7 +237,8 @@
         "T1.2",
         "T4.1",
         "T4.2",
-        "T4.3"
+        "T4.3",
+        "T6.2"
       ],
       "testIds": [
         "TEST-018",
@@ -247,7 +249,7 @@
         "TEST-046",
         "TEST-047"
       ],
-      "status": "complete",
+      "status": "in_progress",
       "planSection": "Architecture: shared question domain and embedded data model"
     },
     {

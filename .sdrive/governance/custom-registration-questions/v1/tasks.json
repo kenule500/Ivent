@@ -331,6 +331,74 @@
           "completed": true
         }
       ]
+    },
+    {
+      "phaseId": "P6",
+      "name": "Review remediation",
+      "dependencies": [
+        "P5"
+      ],
+      "tasks": [
+        {
+          "id": "T6.1",
+          "title": "Reject every control character in labels and option values",
+          "description": "Reject tab and the C1 control range in question labels and option values, and add tests for each rejected class.",
+          "linkedRequirements": [
+            "FR-004",
+            "NFR-004",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.2",
+          "title": "Order admin export question columns globally",
+          "description": "Emit every active question column in position order, then every archived question column in archival order, across all exported events.",
+          "linkedRequirements": [
+            "FR-011",
+            "NFR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-012"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.3",
+          "title": "Document the custom registration questions feature",
+          "description": "Document the builder, public form, answer display, and dynamic CSV columns in README and CHANGELOG.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-011",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-003",
+            "AC-012",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.4",
+          "title": "Clear high-severity production dependency advisories",
+          "description": "Upgrade or otherwise remove the high-severity ws and Next.js production advisories, or record a human-approved security exception.",
+          "linkedRequirements": [
+            "NFR-001",
+            "NFR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
     }
   ]
 }
+
