@@ -1,0 +1,492 @@
+{
+  "feature": "custom-registration-questions",
+  "title": "Custom registration questions with per-question CSV columns",
+  "version": 1,
+  "overview": {
+    "problemStatement": "Registration currently collects only attendee name and email. Organizers who need dietary requirements, session choices, association membership, or emergency details must chase attendees after the fact or maintain a parallel spreadsheet. The registration CSV is equally fixed, so even ad-hoc answers would not arrive in a usable column.",
+    "proposedSolution": "Let owners and co-organizers define an ordered set of custom questions per event, with short text, long text, single-select, and checkbox-group answer types. Attendees answer active questions inside the existing registration modal. The server validates every answer against the event's current question configuration and stores accepted values on the registration. Organizers see answers in the attendee list, and both the organizer CSV and the admin registrations CSV gain one column per question.",
+    "targetAudience": "Event owners and co-organizers who need structured attendee information; attendees completing registration; admins who export registration data for support and reporting.",
+    "assumptions": [
+      "The confirmed feature name is custom-registration-questions; it targets Product Plan item BP-007 and merges into main from feature/custom-registration-questions.",
+      "Supported question types are short text, long text, single select, and checkbox group.",
+      "An event has at most 10 active questions and at most 50 questions in total, including archived questions.",
+      "Question labels are 1-200 characters, help text is 0-300 characters, short-text answers are 1-200 characters, long-text answers are 1-2,000 characters, and select/checkbox questions have 2-20 options of 1-100 characters each.",
+      "Active question labels and option labels are unique per event, compared case-insensitively after trimming.",
+      "Question and option text is plain text; labels and option values are single-line and reject line breaks and control characters.",
+      "Questions are embedded on the event document and answers are embedded on the registration document; both fields are optional for existing rows.",
+      "Question identifiers are server-generated UUID strings, stable and never supplied by the client.",
+      "Only active questions appear on the public form; answers are captured once at registration and cannot be edited by the attendee afterwards.",
+      "Archived questions stop appearing on the public form but keep stored answers and their CSV column.",
+      "A question's type becomes immutable after its first stored answer; label, help text, required flag, options, and order remain editable.",
+      "A required question added after existing registrations applies only to new registrations.",
+      "The organizer dashboard CSV and the admin registrations CSV are the only export surfaces affected."
+    ],
+    "outOfScope": [
+      "Attendee editing or withdrawing answers after registration.",
+      "Reusable question templates across events or organization-wide question libraries.",
+      "Conditional questions, date/time questions, file uploads, rankings, payments, or questions tied to tiers.",
+      "Answer analytics, per-question statistics, filtering by answer, or searching answer values.",
+      "Sending custom answers in confirmation, reminder, cancellation, or other lifecycle emails.",
+      "Adding an organizer-facing server CSV endpoint.",
+      "Hard-deleting questions that already have answers.",
+      "Internationalisation of question labels or generated UI copy."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Configure custom registration questions",
+      "role": "event owner or co-organizer",
+      "want": "define ordered custom questions for my event",
+      "benefit": "I can collect the information my event actually needs",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given an organizer can edit an event, when they add, update, reorder, archive, or restore a custom question, then the event's question configuration is persisted, the organizer dashboard reflects the new state, and an audit entry records the operation without recording any attendee answer."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given a signed-in user who is not an owner or co-organizer with edit_event, when they attempt to read or change the question configuration through Convex, then the mutation or query is rejected with the standard access-denied error and no data is changed."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given a proposed question set, when a label or option is blank, over its length limit, duplicated case-insensitively within the event, contains a line break or control character, has fewer than two or more than twenty options, or would create more than ten active or fifty total questions, then the save is rejected with a field-level message and no partial question data is written."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given a question has at least one stored answer, when an organizer tries to change its type, then the change is rejected and the stored question and answers are unchanged; label, help text, required flag, options, and order may still change."
+        },
+        {
+          "id": "AC-005",
+          "text": "Given a question is archived, when an attendee views or submits the public registration form, then the question is absent from the form and cannot be submitted as an answer; when the organizer views answers or exports CSV, then the archived question and its existing answers remain visible and present. Restoring archives appends the question to the end of the active order and is rejected while ten active questions already exist."
+        },
+        {
+          "id": "AC-017",
+          "text": "Given an organizer uses only a keyboard, when they add, edit, reorder, archive, or restore questions, then all controls are reachable in a logical tab order, every icon-only control has an accessible name, errors appear below the field, and focus moves to the first invalid field."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "Answer custom questions during registration",
+      "role": "attendee",
+      "want": "answer the organizer's questions in the registration form",
+      "benefit": "I can complete registration without leaving the page or following up by email",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-006",
+          "text": "Given an event has active custom questions, when an attendee opens the registration modal, then the questions render in the organizer's order with the correct control for each type, required questions are marked, help text and selectable options are shown, and the form remains usable at a 360px viewport in the dark theme."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given an attendee submits registration, when any required question is unanswered, a text answer is blank or over its limit, a select answer is not one of the current options, a required checkbox group has no selection, a checkbox value is not a current option, or the payload contains an unknown, archived, duplicated, or other-event question id, then registration is rejected with a field-level error and no registration or answer is written."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given the submitted answers are valid, when registration succeeds, then the registration stores only non-empty answers keyed by question id, select and checkbox answers store the exact current option text, checkbox selections are de-duplicated, and the existing capacity, cancellation, ended-event, duplicate-registration, QR-code, and confirmation-email behaviour is unchanged."
+        },
+        {
+          "id": "AC-009",
+          "text": "Given an event has no custom questions, when an attendee registers, then the registration flow and stored document remain compatible with today's behaviour and no empty answers array or placeholder column is produced."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given a registration exists, when any attendee, anonymous visitor, or check-in staff member reads the public event page, ticket, check-in card, or check-in query, then no custom answer value or answer-bearing field is returned; only users with view_registrations or an admin capability may read answers."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Review and export answers",
+      "role": "organizer or admin",
+      "want": "attendee answers in the registration view and in CSV exports",
+      "benefit": "I can prepare for the event and hand off a complete attendee list",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-011",
+          "text": "Given an event has custom questions and registrations, when an organizer opens the event dashboard, then each attendee's answered questions appear with the current question label and the stored value in the configured question order; archived questions remain visible and unanswered questions are omitted from the card rather than shown as blank fields."
+        },
+        {
+          "id": "AC-012",
+          "text": "Given an organizer or admin exports registrations as CSV, when custom questions exist, then the file keeps all existing columns in their current order and appends one column per question after them: active questions first in position order, archived questions afterwards in archival order, with the question label as the header and an empty cell for a missing answer; checkbox selections are joined with \"; \" inside one cell."
+        },
+        {
+          "id": "AC-013",
+          "text": "Given a question label or answer contains a comma, double quote, line break, leading =, +, -, @, tab, carriage return, or line feed, when either CSV export is generated, then the value is quoted and formula-neutralised by the shared CSV helper so it cannot execute as a spreadsheet formula or break column alignment."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given a caller lacks view_registrations or export_csv, when they request answers or a registrations export, then the request is rejected and no answer data is returned; exports remain limited to 10,000 rows and the admin export remains rate-limited."
+        }
+      ]
+    },
+    {
+      "id": "US-004",
+      "title": "Keep question changes and historical answers coherent",
+      "role": "organizer",
+      "want": "edits to questions to preserve what attendees already submitted",
+      "benefit": "changing the form does not destroy or silently rewrite registration data",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-015",
+          "text": "Given a registration stored an answer before a label, help text, required flag, or option changed, when an organizer views or exports that registration, then the answer remains attached to the same question id and shows the option text captured at registration; edits affect future registrations only."
+        },
+        {
+          "id": "AC-016",
+          "text": "Given an event is cancelled or has ended, when an organizer attempts to add, update, reorder, archive, or restore a question, then the change is rejected under the same event-editing rules that block other event edits, while existing questions and answers remain readable to authorized users."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The events schema MUST add an optional registrationQuestions array containing questionId, label, optional helpText, type, required, optional options, position, and optional archivedAt; the registrations schema MUST add an optional answers array containing questionId and values. All new fields MUST be optional so existing rows remain valid without a migration.",
+      "linkedAcceptanceCriteria": [
+        "AC-008",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-002",
+      "text": "The system MUST provide authenticated Convex mutations to add, update, reorder, archive, and restore registration questions for an event, using the existing event-capability resolver and edit_event authorization.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "Question identifiers MUST be generated on the server with crypto.randomUUID() and MUST be treated as opaque stable identifiers; client-supplied question ids are accepted only when matching an existing question of the same event.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "Question configuration MUST enforce the supported types, length limits, active/total limits, single-line text rules, and case-insensitive label/option uniqueness defined in the assumptions. Validation MUST run in the mutation, not only in the browser.",
+      "linkedAcceptanceCriteria": [
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "A question with one or more stored answers MUST reject type changes; archival MUST be a soft state that preserves the question and answers, removes it from the public form, and remains visible in organizer and export views.",
+      "linkedAcceptanceCriteria": [
+        "AC-004",
+        "AC-005",
+        "AC-011",
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The public event query MUST expose only active question definitions and MUST NOT expose answers. The registration modal MUST render those definitions in position order with type-appropriate accessible controls.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "registerForEvent MUST accept an optional answer payload, validate it against the event's current active questions and option lists, reject unknown/archived/duplicate/cross-event question ids, and write the registration and answers atomically.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-008"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "Accepted answers MUST be stored on the registration as non-empty values keyed by question id, with select and checkbox answers storing the exact current option text and checkbox values de-duplicated.",
+      "linkedAcceptanceCriteria": [
+        "AC-008",
+        "AC-015"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "Attendee answer data MUST NOT be included in public event rendering, tickets, check-in queries, check-in cards, confirmation emails, or lifecycle emails.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "The organizer event dashboard MUST show each attendee's answered questions with current labels in question order, including archived questions, while omitting unanswered questions.",
+      "linkedAcceptanceCriteria": [
+        "AC-011"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "The organizer dashboard CSV and the admin registrations CSV MUST append dynamic question columns as specified in AC-012, preserve existing columns, and use the shared CSV serialization/escaping helper for every field.",
+      "linkedAcceptanceCriteria": [
+        "AC-012",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "Question configuration changes MUST be recorded through logAdminAction with a new event.questions_updated action whose metadata contains only the operation, question id when applicable, and active/total question counts; it MUST NOT contain answer values.",
+      "linkedAcceptanceCriteria": [
+        "AC-001"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "Question management MUST follow the existing event lifecycle: cancelled and ended events reject configuration changes, while reads remain available to authorized roles.",
+      "linkedAcceptanceCriteria": [
+        "AC-016"
+      ]
+    },
+    {
+      "id": "FR-014",
+      "text": "The organizer question builder MUST let an organizer add a question, choose type and required state, enter help text, manage select/checkbox options, move questions up or down with accessible buttons, archive a question, and restore an archived question.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-003",
+        "AC-005",
+        "AC-017"
+      ]
+    },
+    {
+      "id": "FR-015",
+      "text": "Client-side validation MUST mirror the server rules for immediate feedback and MUST preserve the attendee's typed answers when the server rejects the submission.",
+      "linkedAcceptanceCriteria": [
+        "AC-007",
+        "AC-009"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "All question-management and registration functions MUST use secureQuery/secureMutation, or requireAdmin for admin export, so Clerk authentication and the Convex JWT identity are required; no client-supplied user or organizer identity may be trusted.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-010"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Authorization MUST be enforced in Convex: edit_event for question changes, view_registrations for reading attendee answers, and export_csv for CSV export. Check-in-only members MUST receive a projection without answers.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-010",
+        "AC-014"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Question configuration mutations MUST be limited through @convex-dev/rate-limiter at 20 operations per minute per acting user, and registerForEvent MUST be limited at 10 submissions per minute per user; exceeding a limit MUST return a generic retry message and persist nothing.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-007",
+        "AC-014"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Every Convex argument MUST be declared with convex/values; server-side validation MUST enforce types, bounds, option membership, required answers, uniqueness, and limits. Client validation MUST mirror the same rules.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-007",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Labels, help text, options, and answers MUST be rendered as text through React's default escaping. No dangerouslySetInnerHTML or HTML interpretation may be introduced. CSV values MUST use the shared formula-neutralisation helper.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "The feature MUST NOT add environment variables, secrets, tokens, or .env files. Existing Clerk and Convex configuration remains the only server configuration.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "text": "The feature MUST continue to be served over the existing production HTTPS deployment; no new transport or HSTS configuration is introduced because TLS termination remains at the hosting layer.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "text": "The public event page MUST continue to load the event and its active questions in one query, with at most ten active questions and a worst-case answer payload of ten questions; no per-question query or extra network round trip may be added.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "text": "The builder and public form MUST remain keyboard-operable and accessible: every input has a programmatic label, checkbox groups use a fieldset/legend, errors are announced and linked with aria-describedby, icon-only reorder/archive buttons have aria-label, focus remains visible, and the layout remains usable at 360px in dark mode.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-017"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "text": "Stored question ids and answer values MUST remain stable and immutable after registration; archival, reordering, label edits, and option edits MUST NOT rewrite historical answers or make them disappear from authorized views and exports.",
+      "linkedAcceptanceCriteria": [
+        "AC-010",
+        "AC-011",
+        "AC-015"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "Event has no custom questions.",
+      "expectedBehavior": "Registration behaves exactly as today and the answer field is omitted from the stored document."
+    },
+    {
+      "id": "EC-002",
+      "description": "A required question is added after registrations exist.",
+      "expectedBehavior": "Existing registrations remain valid; new registrations must answer it."
+    },
+    {
+      "id": "EC-003",
+      "description": "Archived question has answers.",
+      "expectedBehavior": "It is hidden from the public form but its answers remain in the organizer view and CSV."
+    },
+    {
+      "id": "EC-004",
+      "description": "An option is removed or renamed.",
+      "expectedBehavior": "Historical answers continue to show the exact option text captured at registration; new submissions may only use current options."
+    },
+    {
+      "id": "EC-005",
+      "description": "Organizer attempts to change the type of a question with answers.",
+      "expectedBehavior": "Rejected with a clear message; no stored data changes."
+    },
+    {
+      "id": "EC-006",
+      "description": "Duplicate labels differing only by case or surrounding whitespace.",
+      "expectedBehavior": "Rejected; the duplicate is not saved."
+    },
+    {
+      "id": "EC-007",
+      "description": "Answer payload repeats a question id, includes an id from another event, or includes an id that has since been archived.",
+      "expectedBehavior": "Rejected; no registration is created."
+    },
+    {
+      "id": "EC-008",
+      "description": "Required checkbox question has an empty selection.",
+      "expectedBehavior": "Rejected with an error associated with that group."
+    },
+    {
+      "id": "EC-009",
+      "description": "Question label or answer begins with a spreadsheet formula character.",
+      "expectedBehavior": "CSV cell is quoted and prefixed with a tab; no formula executes."
+    },
+    {
+      "id": "EC-010",
+      "description": "Event is full, cancelled, ended, or the attendee is already registered.",
+      "expectedBehavior": "The existing rejection wins and no answer data is persisted."
+    },
+    {
+      "id": "EC-011",
+      "description": "Two attendees submit for the last seat concurrently.",
+      "expectedBehavior": "Existing capacity logic remains authoritative; only the successful registration stores answers."
+    },
+    {
+      "id": "EC-012",
+      "description": "Organizer restores an archived question while ten active questions exist.",
+      "expectedBehavior": "Restore is rejected and the question stays archived."
+    },
+    {
+      "id": "EC-013",
+      "description": "Organizer loses event access while the editor is open.",
+      "expectedBehavior": "The save is rejected with the standard access-denied message and local edits are not persisted."
+    },
+    {
+      "id": "EC-014",
+      "description": "An answer contains quotes, commas, line breaks, or a long text body.",
+      "expectedBehavior": "Stored as text, rendered safely, and exported as one quoted CSV cell."
+    },
+    {
+      "id": "EC-015",
+      "description": "A select or checkbox option contains a semicolon.",
+      "expectedBehavior": "The CSV cell remains quoted; the semicolon join is documented as a human-readable convention, not a lossless multi-value encoding."
+    },
+    {
+      "id": "EC-016",
+      "description": "Event is deleted while answers exist.",
+      "expectedBehavior": "Existing cascading deletion removes registrations and their answers as it does today; no orphan answer documents exist."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "Convex",
+      "type": "library",
+      "notes": "Schema extension, queries, mutations, and atomic registration writes."
+    },
+    {
+      "name": "Clerk",
+      "type": "service",
+      "notes": "Existing authentication and identity for organizers, attendees, and admins."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "notes": "New question-write and registration-submit limits."
+    },
+    {
+      "name": "Zod",
+      "type": "library",
+      "notes": "Client-side mirror of server validation for immediate feedback."
+    },
+    {
+      "name": "convex/eventAccess.ts",
+      "type": "internal",
+      "notes": "Existing capability resolver and event authorization checks."
+    },
+    {
+      "name": "lib/csv.ts",
+      "type": "internal",
+      "notes": "Existing CSV quoting and formula neutralisation shared by exports."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A hard delete or answer rewrite could destroy registration data.",
+      "mitigation": "Archive-only removal for answered questions, immutable stored values, and AC-015 regression coverage."
+    },
+    {
+      "id": "RISK-002",
+      "description": "Changing a question type or option list after answers exist could make historical answers unreadable.",
+      "mitigation": "Lock type after the first answer, retain stored option text, and reject invalid option membership on new submissions."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Answers are personal data and could leak to check-in staff or public pages.",
+      "mitigation": "Field projection in check-in views, explicit view_registrations checks, and AC-010/AC-014 coverage."
+    },
+    {
+      "id": "RISK-004",
+      "description": "Organizer-entered labels or attendee answers could inject spreadsheet formulas.",
+      "mitigation": "Reuse escapeCsvField/neutralizeCell in both exports and cover leading formula characters in tests."
+    },
+    {
+      "id": "RISK-005",
+      "description": "Adding question columns to CSV could break existing exports or exceed row limits.",
+      "mitigation": "Preserve base columns, append dynamic columns, retain the 10,000-row cap, and test empty-answer cells."
+    },
+    {
+      "id": "RISK-006",
+      "description": "Unbounded questions or answers could inflate the event document or registration payload.",
+      "mitigation": "Ten active / fifty total question limits, per-field length limits, and answer payload validation."
+    }
+  ]
+}

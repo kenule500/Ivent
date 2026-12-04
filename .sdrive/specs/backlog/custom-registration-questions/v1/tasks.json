@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "feature": "custom-registration-questions",
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Data and shared question domain",
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Add optional registrationQuestions and answers fields",
+          "description": "Add optional registrationQuestions to events and optional answers to registrations.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-005",
+            "FR-006",
+            "FR-007",
+            "NFR-001",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005",
+            "AC-008",
+            "AC-010",
+            "AC-015"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "Create the shared registration question domain module",
+          "description": "Create the shared registration question domain module.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-005",
+            "FR-006",
+            "FR-007",
+            "FR-008",
+            "FR-009",
+            "FR-010",
+            "FR-011",
+            "NFR-004",
+            "NFR-005",
+            "NFR-008",
+            "NFR-009",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003",
+            "AC-004",
+            "AC-005",
+            "AC-006",
+            "AC-007",
+            "AC-012",
+            "AC-013",
+            "AC-015",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Create Convex question management mutations and organizer query",
+          "description": "Create Convex question management mutations and organizer query.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-009",
+            "FR-010",
+            "FR-012",
+            "FR-013",
+            "NFR-003",
+            "NFR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-004",
+            "AC-009",
+            "AC-010",
+            "AC-011",
+            "AC-015",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.4",
+          "title": "Extend audit actions and rate-limit buckets",
+          "description": "Extend audit actions and rate-limit buckets.",
+          "linkedRequirements": [
+            "FR-013",
+            "NFR-003"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-010",
+            "AC-013",
+            "AC-017"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Organizer builder",
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "Create the registration questions builder component",
+          "description": "Create the registration questions builder component.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-009",
+            "FR-010",
+            "FR-012",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-003",
+            "AC-004",
+            "AC-009",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Embed the builder in the event edit dialog",
+          "description": "Embed the builder in the event edit dialog.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-009",
+            "FR-012",
+            "FR-014"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-009",
+            "AC-014"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.3",
+          "title": "Wire builder data into the event dashboard page",
+          "description": "Wire builder data into the event dashboard page.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-012",
+            "FR-014"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-009",
+            "AC-014"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Public registration",
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Add active question projection to the public event query",
+          "description": "Add active question projection to the public event query.",
+          "linkedRequirements": [
+            "FR-005",
+            "NFR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005",
+            "AC-006",
+            "AC-010",
+            "AC-012",
+            "AC-015"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Render and validate questions in the registration modal",
+          "description": "Render and validate questions in the registration modal.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-006",
+            "NFR-004",
+            "NFR-008",
+            "NFR-009",
+            "FR-015"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-005",
+            "AC-006",
+            "AC-007",
+            "AC-014",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.3",
+          "title": "Validate and persist answers in registerForEvent",
+          "description": "Validate and persist answers in registerForEvent.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-007",
+            "FR-008",
+            "NFR-001",
+            "NFR-002",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-007",
+            "AC-008",
+            "AC-010",
+            "AC-014",
+            "AC-015"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P4",
+      "name": "Attendee answers and CSV",
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Render stored answers in attendee cards",
+          "description": "Render stored answers in attendee cards.",
+          "linkedRequirements": [
+            "FR-011",
+            "NFR-002"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-011",
+            "AC-015",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Add dynamic question columns to organizer CSV export",
+          "description": "Add dynamic question columns to organizer CSV export.",
+          "linkedRequirements": [
+            "FR-011",
+            "NFR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-012",
+            "AC-013",
+            "AC-016"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Append dynamic question columns to admin registrations export",
+          "description": "Append dynamic question columns to admin registrations export.",
+          "linkedRequirements": [
+            "FR-011",
+            "NFR-006",
+            "NFR-005"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-012",
+            "AC-013",
+            "AC-016"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P5",
+      "name": "Hardening and verification",
+      "tasks": [
+        {
+          "id": "T5.1",
+          "title": "Add accessibility refinements to builder and public form",
+          "description": "Add accessibility refinements to builder and public form.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-014",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-002",
+            "AC-004",
+            "AC-009",
+            "AC-014",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.2",
+          "title": "Run type-check, lint, and governance verification",
+          "description": "Run type-check, lint, and governance verification.",
+          "linkedRequirements": [
+            "NFR-005",
+            "NFR-006",
+            "NFR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-003",
+            "AC-010",
+            "AC-012",
+            "AC-013",
+            "AC-016",
+            "AC-017"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}

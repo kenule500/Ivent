@@ -166,7 +166,11 @@ export function secureQuery<Args extends PropertyValidators, Return>(options: {
 // 3. Custom Mutation Wrapper (Injects user & handles optional rate limiting)
 export function secureMutation<Args extends PropertyValidators, Return>(options: {
   args: Args;
-  rateLimitName?: "checkInRateLimit" | "createEventRateLimit";
+  rateLimitName?:
+    | "checkInRateLimit"
+    | "createEventRateLimit"
+    | "registrationQuestionWrite"
+    | "registerForEvent";
   handler: (
     ctx: MutationCtx & { user: Doc<"users"> },
     args: ObjectType<Args>

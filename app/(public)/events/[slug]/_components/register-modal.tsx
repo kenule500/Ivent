@@ -18,11 +18,32 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import CalendarActions from "@/components/calendar-actions";
 import { useAnnounce } from "@/components/a11y/live-region";
 import { Id } from "@/convex/_generated/dataModel";
 import { formatCurrency } from "@/lib/format";
 import { resolveEventCurrency } from "@/lib/currency";
+import {
+  answerErrorId,
+  answerFieldId,
+  answerHelpId,
+  MAX_LONG_ANSWER_LENGTH,
+  MAX_SHORT_ANSWER_LENGTH,
+  sortActiveQuestions,
+  validateRegistrationAnswers,
+  type PublicRegistrationQuestion,
+  type RegistrationAnswer,
+} from "@/lib/registrationQuestions";
 
 interface RegisterModalProps {
   event: {
@@ -42,6 +63,7 @@ interface RegisterModalProps {
     city?: string;
     state?: string;
     country?: string;
+  registrationQuestions?: PublicRegistrationQuestion[];
   } & Record<string, unknown>;
   isOpen: boolean;
   onClose: () => void;
@@ -61,6 +83,19 @@ export default function RegisterModal({ event, isOpen, onClose }: RegisterModalP
 
   const attendeeName = user?.fullName ?? user?.username ?? "Guest";
   const attendeeEmail = user?.primaryEmailAddress?.emailAddress ?? "";
+  const registrationQuestions = sortActiveQuestions(
+    (event.registrationQuestions ?? []) as PublicRegistrationQuestion[]
+  );
+  const [answerValues, setAnswerValues] = useState<Record<string, string | string[]>>(
+    () => {
+      const initial: Record<string, string | string[]> = {};
+      for (const question of registrationQuestions) {
+        initial[question.questionId] = question.type === "checkbox" ? [] : "";
+      }
+      return initial;
+    }
+  );
+  const [answerErrors, setAnswerErrors] = useState<Record<string, string>>({});
 
   // The ticket appears in My Tickets immediately: an optimistic entry is placed
   // in the cache the query reads, and Convex discards it on success or failure
@@ -107,12 +142,48 @@ export default function RegisterModal({ event, isOpen, onClose }: RegisterModalP
     // while the first request is still in flight (AC-002).
     if (isSubmitting) return;
 
+    const answerPayload: RegistrationAnswer[] = registrationQuestions
+      .map((question) => {
+        const raw = answerValues[question.questionId];
+        if (question.type === "checkbox") {
+          return {
+            questionId: question.questionId,
+            values: Array.isArray(raw) ? raw : [],
+          };
+        }
+        return {
+          questionId: question.questionId,
+          values: typeof raw === "string" && raw.trim().length > 0 ? [raw] : [],
+        };
+      })
+      .filter((answer) => answer.values.length > 0);
+
+    const answerValidation = validateRegistrationAnswers(
+      registrationQuestions,
+      answerPayload
+    );
+    if (!answerValidation.ok) {
+      setAnswerErrors(answerValidation.errors);
+      const firstQuestion = registrationQuestions.find(
+        (question) => answerValidation.errors[question.questionId]
+      );
+      if (firstQuestion) {
+        document.getElementById(answerFieldId(firstQuestion.questionId))?.focus();
+      }
+      announce("Please answer the highlighted questions.", "assertive");
+      return;
+    }
+    setAnswerErrors({});
+
     setErrorMessage(null);
     setIsSubmitting(true);
 
     try {
       await registerForEvent({
         eventId: event._id,
+        ...(answerValidation.answers.length > 0
+          ? { answers: answerValidation.answers }
+          : {}),
       });
 
       setIsSuccess(true);
@@ -222,7 +293,193 @@ export default function RegisterModal({ event, isOpen, onClose }: RegisterModalP
             </p>
           </div>
 
-          {/* Terms */}
+  {registrationQuestions.length > 0 && (
+    <div className="space-y-4">
+      <div className="space-y-1">
+        <p className="text-sm font-medium">Registration questions</p>
+        <p className="text-xs text-muted-foreground">
+          Your answers are shared with the event organizer.
+        </p>
+      </div>
+  
+      {registrationQuestions.map((question) => {
+        const rawValue = answerValues[question.questionId];
+        const value = typeof rawValue === "string" ? rawValue : "";
+        const values = Array.isArray(rawValue) ? rawValue : [];
+        const error = answerErrors[question.questionId];
+        const controlId = answerFieldId(question.questionId);
+        const helpId = answerHelpId(question.questionId);
+        const errorId = answerErrorId(question.questionId);
+        const describedBy =
+          [question.helpText ? helpId : null, error ? errorId : null]
+            .filter(Boolean)
+            .join(" ") || undefined;
+  
+        const clearError = () =>
+          setAnswerErrors((current) => {
+            if (!current[question.questionId]) return current;
+            const next = { ...current };
+            delete next[question.questionId];
+            return next;
+          });
+  
+        const updateText = (nextValue: string) => {
+          setAnswerValues((current) => ({
+            ...current,
+            [question.questionId]: nextValue,
+          }));
+          clearError();
+        };
+  
+        const toggleOption = (option: string, checked: boolean) => {
+          setAnswerValues((current) => {
+            const previous = Array.isArray(current[question.questionId])
+              ? (current[question.questionId] as string[])
+              : [];
+            const next = checked
+              ? [...previous, option]
+              : previous.filter((item) => item !== option);
+            return { ...current, [question.questionId]: next };
+          });
+          clearError();
+        };
+  
+        if (question.type === "checkbox") {
+          return (
+            <fieldset
+              key={question.questionId}
+              id={controlId}
+              tabIndex={-1}
+              className="space-y-2 rounded-lg border p-3"
+              aria-describedby={describedBy}
+              aria-invalid={Boolean(error)}
+            >
+              <legend className="text-sm font-medium">
+                {question.label}
+                {question.required && (
+                  <span className="ml-1 text-destructive" aria-hidden="true">
+                    *
+                  </span>
+                )}
+                {question.required && <span className="sr-only"> (required)</span>}
+              </legend>
+              {question.helpText && (
+                <p id={helpId} className="text-xs text-muted-foreground">
+                  {question.helpText}
+                </p>
+              )}
+              <div className="space-y-2">
+                {(question.options ?? []).map((option, index) => (
+                  <label
+                    key={option}
+                    className="flex items-start gap-2 text-sm"
+                  >
+                    <input
+                      id={`${controlId}-${index}`}
+                      type="checkbox"
+                      checked={values.includes(option)}
+                      onChange={(event) => toggleOption(option, event.target.checked)}
+                      className="mt-0.5 h-4 w-4"
+                    />
+                    <span>{option}</span>
+                  </label>
+                ))}
+              </div>
+              {error && (
+                <p id={errorId} role="alert" className="text-xs text-destructive">
+                  {error}
+                </p>
+              )}
+            </fieldset>
+          );
+        }
+  
+        return (
+          <div key={question.questionId} className="space-y-2">
+            <Label htmlFor={controlId}>
+              {question.label}
+              {question.required && (
+                <span className="ml-1 text-destructive" aria-hidden="true">
+                  *
+                </span>
+              )}
+              {question.required && <span className="sr-only"> (required)</span>}
+            </Label>
+  
+            {question.type === "short_text" && (
+              <Input
+                id={controlId}
+                value={value}
+                maxLength={MAX_SHORT_ANSWER_LENGTH}
+                onChange={(event) => updateText(event.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={describedBy}
+              />
+            )}
+  
+            {question.type === "long_text" && (
+              <Textarea
+                id={controlId}
+                rows={3}
+                value={value}
+                maxLength={MAX_LONG_ANSWER_LENGTH}
+                onChange={(event) => updateText(event.target.value)}
+                aria-invalid={Boolean(error)}
+                aria-describedby={describedBy}
+              />
+            )}
+  
+            {question.type === "single_select" && (
+              <div className="space-y-1">
+                <Select
+                  value={value || undefined}
+                  onValueChange={(nextValue) => updateText(nextValue as string)}
+                >
+                  <SelectTrigger
+                    id={controlId}
+                    className="w-full"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={describedBy}
+                  >
+                    <SelectValue placeholder="Choose an option" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(question.options ?? []).map((option) => (
+                      <SelectItem key={option} value={option}>
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {!question.required && value.length > 0 && (
+                  <button
+                    type="button"
+                    className="text-xs text-muted-foreground underline underline-offset-2"
+                    onClick={() => updateText("")}
+                  >
+                    Clear answer
+                  </button>
+                )}
+              </div>
+            )}
+  
+            {question.helpText && (
+              <p id={helpId} className="text-xs text-muted-foreground">
+                {question.helpText}
+              </p>
+            )}
+            {error && (
+              <p id={errorId} role="alert" className="text-xs text-destructive">
+                {error}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  )}
+  
+{/* Terms */}
           <p className="text-xs text-muted-foreground">
             By registering, you agree to receive event updates and reminders via
             email.

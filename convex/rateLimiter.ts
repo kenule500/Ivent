@@ -35,4 +35,13 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   feedbackWrite: { kind: "token bucket", rate: 30, period: 1 * MINUTE, capacity: 30 },
   // Public feedback submission from a signed-in user.
   feedbackSubmit: { kind: "fixed window", rate: 5, period: 60 * MINUTE },
+  // Organizer registration-question writes (BP-007, NFR-003).
+  registrationQuestionWrite: {
+    kind: "token bucket",
+    rate: 20,
+    period: 1 * MINUTE,
+    capacity: 20,
+  },
+  // Public registration submissions per signed-in user (BP-007, NFR-003).
+  registerForEvent: { kind: "fixed window", rate: 10, period: 60 * MINUTE },
 });

@@ -1,0 +1,507 @@
+{
+  "feature": "custom-registration-questions",
+  "status": "warn",
+  "checkedAt": "2026-12-04T01:03:44.700Z",
+  "summary": {
+    "matched": 32,
+    "missing": 0,
+    "renamed": 0,
+    "extra": 47,
+    "withdrawn": 0
+  },
+  "items": {
+    "matched": [
+      {
+        "type": "component",
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/registrationQuestions.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "lib/registrationQuestions.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/registrationQuestions.ts",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/events.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/audit.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/rateLimiter.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/rateLimiter.ts"
+      },
+      {
+        "type": "component",
+        "name": "components/event-edit/registration-questions-builder.tsx",
+        "action": "create",
+        "resolution": null,
+        "file": "components/event-edit/registration-questions-builder.tsx"
+      },
+      {
+        "type": "component",
+        "name": "components/event-edit/event-edit-dialog.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "components/event-edit/event-edit-dialog.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/[eventId]/page.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(main)/my-events/_components/attendee-card.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(main)/my-events/_components/attendee-card.tsx"
+      },
+      {
+        "type": "component",
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "resolution": null,
+        "file": "app/(public)/events/[slug]/_components/register-modal.tsx"
+      },
+      {
+        "type": "component",
+        "name": "convex/exports.ts",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/exports.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/csv.ts",
+        "action": "reuse",
+        "resolution": null,
+        "file": "lib/csv.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.registrationQuestions.listForOrganizer",
+        "method": "GET",
+        "path": "convex.registrationQuestions.listForOrganizer",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrationQuestions.addQuestion",
+        "method": "POST",
+        "path": "convex.registrationQuestions.addQuestion",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrationQuestions.updateQuestion",
+        "method": "POST",
+        "path": "convex.registrationQuestions.updateQuestion",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrationQuestions.reorderQuestions",
+        "method": "POST",
+        "path": "convex.registrationQuestions.reorderQuestions",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrationQuestions.archiveQuestion",
+        "method": "POST",
+        "path": "convex.registrationQuestions.archiveQuestion",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrationQuestions.restoreQuestion",
+        "method": "POST",
+        "path": "convex.registrationQuestions.restoreQuestion",
+        "action": "create",
+        "resolution": null,
+        "file": "convex/registrationQuestions.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.events.getEventBySlug",
+        "method": "GET",
+        "path": "convex.events.getEventBySlug",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/events.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.registrations.registerForEvent",
+        "method": "POST",
+        "path": "convex.registrations.registerForEvent",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "GET convex.registrations.getEventRegistrations",
+        "method": "GET",
+        "path": "convex.registrations.getEventRegistrations",
+        "action": "reuse",
+        "resolution": null,
+        "file": "convex/registrations.ts"
+      },
+      {
+        "type": "endpoint",
+        "name": "POST convex.exports.generate",
+        "method": "POST",
+        "path": "convex.exports.generate",
+        "action": "modify",
+        "resolution": null,
+        "file": "convex/exports.ts"
+      },
+      {
+        "type": "entity",
+        "name": "events",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "events",
+        "name": "registrationQuestions",
+        "fieldType": "array of registration question objects",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "entity",
+        "name": "registrations",
+        "action": "update",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "field",
+        "entity": "registrations",
+        "name": "answers",
+        "fieldType": "array of answer objects keyed by questionId",
+        "action": "add",
+        "resolution": null,
+        "file": "convex/schema.ts"
+      },
+      {
+        "type": "dependency",
+        "name": "convex",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "@convex-dev/rate-limiter",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "zod",
+        "action": "no_change",
+        "depType": "library",
+        "resolution": null
+      },
+      {
+        "type": "dependency",
+        "name": "lib/csv.ts",
+        "action": "no_change",
+        "depType": "internal",
+        "resolution": null,
+        "note": "internal dependency; not manifest-verifiable"
+      }
+    ],
+    "missing": [],
+    "renamed": [],
+    "extra": [
+      {
+        "type": "component",
+        "name": "convex/admin.ts",
+        "file": "convex/admin.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analytics.ts",
+        "file": "convex/analytics.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/analyticsFilters.ts",
+        "file": "convex/analyticsFilters.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementAudience.ts",
+        "file": "convex/announcementAudience.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcements.ts",
+        "file": "convex/announcements.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/announcementsNode.ts",
+        "file": "convex/announcementsNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/auth.config.ts",
+        "file": "convex/auth.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/commandCenter.ts",
+        "file": "convex/commandCenter.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/convex.config.ts",
+        "file": "convex/convex.config.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/crons.ts",
+        "file": "convex/crons.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/dashboard.ts",
+        "file": "convex/dashboard.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailLog.ts",
+        "file": "convex/emailLog.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emails.ts",
+        "file": "convex/emails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/emailService.ts",
+        "file": "convex/emailService.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventAccess.ts",
+        "file": "convex/eventAccess.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventEditing.ts",
+        "file": "convex/eventEditing.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventFields.ts",
+        "file": "convex/eventFields.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeam.ts",
+        "file": "convex/eventTeam.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/eventTeamNode.ts",
+        "file": "convex/eventTeamNode.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/explore.ts",
+        "file": "convex/explore.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/feedback.ts",
+        "file": "convex/feedback.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/health.ts",
+        "file": "convex/health.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/helpers.ts",
+        "file": "convex/helpers.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleEmails.ts",
+        "file": "convex/lifecycleEmails.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleSweeps.ts",
+        "file": "convex/lifecycleSweeps.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/lifecycleTemplates.ts",
+        "file": "convex/lifecycleTemplates.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/mailtrap.ts",
+        "file": "convex/mailtrap.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platform.ts",
+        "file": "convex/platform.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/platformData.ts",
+        "file": "convex/platformData.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/reports.ts",
+        "file": "convex/reports.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/search.ts",
+        "file": "convex/search.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/seed.ts",
+        "file": "convex/seed.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/settings.ts",
+        "file": "convex/settings.ts"
+      },
+      {
+        "type": "component",
+        "name": "convex/users.ts",
+        "file": "convex/users.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/admin-nav.ts",
+        "file": "lib/admin-nav.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/analytics-filters.ts",
+        "file": "lib/analytics-filters.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/calendar.ts",
+        "file": "lib/calendar.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/currency.ts",
+        "file": "lib/currency.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/data.ts",
+        "file": "lib/data.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-seo.ts",
+        "file": "lib/event-seo.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/event-team.ts",
+        "file": "lib/event-team.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/format.ts",
+        "file": "lib/format.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-slug.ts",
+        "file": "lib/location-slug.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/location-utils.ts",
+        "file": "lib/location-utils.ts"
+      },
+      {
+        "type": "component",
+        "name": "lib/utils.ts",
+        "file": "lib/utils.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "GET",
+        "path": "/api/events/[slug]/calendar.ics",
+        "file": "app/api/events/[slug]/calendar.ics/route.ts"
+      },
+      {
+        "type": "endpoint",
+        "method": "POST",
+        "path": "/api/generate-event",
+        "file": "app/api/generate-event/route.ts"
+      }
+    ],
+    "withdrawn": []
+  }
+}

@@ -33,7 +33,8 @@ export type AuditAction =
  | "event_team.member_removed"
 | "event.updated"
 | "event.cancelled"
-| "event.reinstated";
+  | "event.reinstated"
+  | "event.questions_updated";
 
 /**
  * Valid target types.

@@ -1,16 +1,16 @@
 {
-  "feature": "event-page-polish",
+  "feature": "custom-registration-questions",
   "version": "v1",
-  "recordedAt": "2026-11-29T12:16:14.458Z",
+  "recordedAt": "2026-12-04T00:37:05.869Z",
   "by": null,
   "steps": [
     {
-      "command": "sdrive test event-page-polish",
+      "command": "sdrive test custom-registration-questions",
       "kind": "cli",
       "why": "Review needs passing test evidence; run the tests first."
     },
     {
-      "command": "sdrive approve event-page-polish review",
+      "command": "sdrive approve custom-registration-questions review",
       "kind": "human",
       "why": "Approving is a sign-off, so it stays with you."
     }

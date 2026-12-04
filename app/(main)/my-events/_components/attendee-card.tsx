@@ -6,6 +6,11 @@ import { format } from "date-fns";
 import { CheckCircle, Circle, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Id } from "@/convex/_generated/dataModel";
+import {
+  answerDisplayValue,
+  orderQuestionsForDisplay,
+  type RegistrationQuestion,
+} from "@/lib/registrationQuestions";
 
 /**
  * The attendee list is projected for check-in staff. Email is absent for that
@@ -22,17 +27,27 @@ export interface AttendeeListItem {
  checkedInAt?: number;
  status: "confirmed" | "cancelled";
  registeredAt: number;
+  answers?: Array<{ questionId: string; values: string[] }>;
 }
 
 // Attendee Card Component
 export function AttendeeCard({
- registration,
+  registration,
+  questions = [],
 }: {
- registration: AttendeeListItem;
+  registration: AttendeeListItem;
+  questions?: RegistrationQuestion[];
 }) {
   const { mutate: checkInAttendee, isLoading } = useConvexMutation(
     api.registrations.checkInAttendee
   );
+
+  const answeredQuestions = orderQuestionsForDisplay(questions)
+    .map((question) => ({
+      question,
+      value: answerDisplayValue(registration, question.questionId),
+    }))
+    .filter((entry) => entry.value !== undefined);
 
   const handleManualCheckIn = async () => {
     try {
@@ -77,6 +92,17 @@ export function AttendeeCard({
             </span>
             <span className="font-mono">QR: {registration.qrCode}</span>
           </div>
+
+        {answeredQuestions.length > 0 && (
+          <dl className="mt-3 grid gap-1 rounded-md border bg-muted/20 p-2 text-xs">
+            {answeredQuestions.map(({ question, value }) => (
+              <div key={question.questionId} className="grid gap-0.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:gap-2">
+                <dt className="font-medium break-words">{question.label}</dt>
+                <dd className="text-muted-foreground break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         </div>
 
         {!registration.checkedIn && (

@@ -8,6 +8,7 @@ import { requireEventCapability } from "./eventAccess";
 import { readSettings, withDefaults } from "./platformData";
 import { normalizeEventFields } from "./eventFields";
 import { logAdminAction } from "./audit";
+import { toPublicRegistrationQuestions } from "../lib/registrationQuestions";
 
 // Helper function to safely resolve cover image URLs across Unsplash, Base64, and Convex Storage IDs
 async function resolveImageUrl(ctx: QueryCtx | MutationCtx, imageSource?: string) {
@@ -164,6 +165,9 @@ export const getEventBySlug = query({
       ...event,
       currency: resolveEventCurrency(event, settings.defaultCurrency),
       coverImageUrl,
+      registrationQuestions: toPublicRegistrationQuestions(
+        event.registrationQuestions
+      ),
       sponsors,
     };
   },

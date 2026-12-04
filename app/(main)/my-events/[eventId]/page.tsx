@@ -29,6 +29,8 @@ import { api } from "@/convex/_generated/api";
 import { toast } from "sonner";
 import { formatCurrency } from "@/lib/format";
 import { resolveEventCurrency } from "@/lib/currency";
+import { buildCsvExport, type CsvColumn } from "@/lib/csv";
+import { buildRegistrationQuestionCsvColumns } from "@/lib/registrationQuestions";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,7 +43,7 @@ import QRScannerModal from "../_components/qr-scanner-modal";
 import { AttendeeCard } from "../_components/attendee-card";
 import { TeamPanel } from "@/components/event-team/team-panel";
 import { EventEditDialog } from "@/components/event-edit/event-edit-dialog";
-import { Id } from "@/convex/_generated/dataModel";
+import { Doc, Id } from "@/convex/_generated/dataModel";
 
 // Compatibility for dashboards produced before role-aware permissions existed.
 // The server always returns permissions for current events.
@@ -139,7 +141,7 @@ export default function EventDashboardPage() {
  }
  };
 
- const handleExportCSV = () => {
+  const handleExportCSV = () => {
     if (!permissions.canExport) {
       toast.error("Your role cannot export attendee data");
       return;
@@ -149,32 +151,68 @@ export default function EventDashboardPage() {
       return;
     }
 
-    const csvContent = [
-      [
-        "Name",
-        "Email",
-        "Registered At",
-        "Checked In",
-        "Checked In At",
-        "QR Code",
-      ],
-      ...registrations.map((reg) => [
-        reg.attendeeName,
-        "attendeeEmail" in reg ? (reg.attendeeEmail ?? "") : "",
-        new Date(reg.registeredAt).toLocaleString(),
-        reg.checkedIn ? "Yes" : "No",
-        reg.checkedInAt ? new Date(reg.checkedInAt).toLocaleString() : "-",
-        reg.qrCode,
-      ]),
-    ]
-      .map((row) => row.join(","))
-      .join("\n");
+    const rows = registrations as Doc<"registrations">[];
+    const columns: CsvColumn<Doc<"registrations">>[] = [
+      {
+        key: "name",
+        rawHeader: true,
+        header: "Name",
+        value: (row) => row.attendeeName,
+      },
+      {
+        key: "email",
+        rawHeader: true,
+        header: "Email",
+        value: (row) => ("attendeeEmail" in row ? row.attendeeEmail ?? "" : ""),
+      },
+      {
+        key: "registeredAt",
+        rawHeader: true,
+        header: "Registered At",
+        value: (row) => new Date(row.registeredAt).toLocaleString(),
+      },
+      {
+        key: "checkedIn",
+        rawHeader: true,
+        header: "Checked In",
+        value: (row) => (row.checkedIn ? "Yes" : "No"),
+      },
+      {
+        key: "checkedInAt",
+        rawHeader: true,
+        header: "Checked In At",
+        value: (row) =>
+          row.checkedInAt ? new Date(row.checkedInAt).toLocaleString() : "-",
+      },
+      {
+        key: "qrCode",
+        rawHeader: true,
+        header: "QR Code",
+        value: (row) => row.qrCode,
+      },
+      ...buildRegistrationQuestionCsvColumns<Doc<"registrations">>(
+        dashboardData?.event.registrationQuestions
+      ),
+    ];
 
-    const blob = new Blob([csvContent], { type: "text/csv" });
+    const result = buildCsvExport({
+      module: "registrations",
+      rows,
+      columns,
+      dateStamp: new Date().toISOString().slice(0, 10),
+    lineEnding: "\n",
+    });
+
+    if (!result.ok) {
+      toast.error(result.reason === "empty" ? "No registrations to export" : "Too many registrations to export");
+      return;
+    }
+
+    const blob = new Blob([result.csv], { type: "text/csv" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${dashboardData?.event.title || "event"}_registrations.csv`;
+    a.download = result.filename;
     a.click();
     toast.success("CSV exported successfully");
   };
@@ -490,6 +528,7 @@ export default function EventDashboardPage() {
                   <AttendeeCard
                     key={registration._id}
                     registration={registration}
+                    questions={event.registrationQuestions ?? []}
                   />
                 ))
               ) : (
@@ -524,6 +563,7 @@ export default function EventDashboardPage() {
         event={event}
         open={showEditDialog}
         onOpenChange={setShowEditDialog}
+        canEditQuestions={permissions.canEditEvent}
       />
     )}
     </div>

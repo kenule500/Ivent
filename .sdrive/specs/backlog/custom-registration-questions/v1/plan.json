@@ -1,0 +1,456 @@
+{
+  "version": 1,
+  "feature": "custom-registration-questions",
+  "architecture": {
+    "approach": "Embed ordered registrationQuestions on events and answers on registrations; share pure validation, projection, and CSV helpers between client and Convex; reuse event access capabilities and the existing CSV helper.",
+    "components": [
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Add optional registrationQuestions array to events and answers array to registrations.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-005",
+          "FR-006",
+          "FR-007",
+          "NFR-001",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "lib/registrationQuestions.ts",
+        "action": "create",
+        "description": "Shared types, constants, validation, projection, answer normalization, cell rendering, and CSV column construction.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-005",
+          "FR-006",
+          "FR-007",
+          "FR-008",
+          "FR-009",
+          "FR-010",
+          "FR-011",
+          "NFR-004",
+          "NFR-005",
+          "NFR-008",
+          "NFR-009",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "convex/registrationQuestions.ts",
+        "action": "create",
+        "description": "Organizer query and mutations with authorization, rate limiting, and audit metadata.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-009",
+          "FR-010",
+          "FR-011",
+          "FR-012",
+          "FR-013",
+          "NFR-003",
+          "NFR-007"
+        ]
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "Return the public active-question projection from getEventBySlug.",
+        "linkedRequirements": [
+          "FR-005",
+          "NFR-008"
+        ]
+      },
+      {
+        "name": "convex/registrations.ts",
+        "action": "modify",
+        "description": "Validate and persist answers; keep check-in projections answer-free.",
+        "linkedRequirements": [
+          "FR-006",
+          "FR-007",
+          "FR-008",
+          "NFR-001",
+          "NFR-002"
+        ]
+      },
+      {
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "description": "Add event.questions_updated without answer values.",
+        "linkedRequirements": [
+          "FR-013",
+          "NFR-003"
+        ]
+      },
+      {
+        "name": "convex/rateLimiter.ts",
+        "action": "modify",
+        "description": "Add registrationQuestionWrite bucket.",
+        "linkedRequirements": [
+          "FR-013",
+          "NFR-003"
+        ]
+      },
+      {
+        "name": "components/event-edit/registration-questions-builder.tsx",
+        "action": "create",
+        "description": "Ordered builder UI for add, edit, reorder, archive, restore, and errors.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-009",
+          "FR-010",
+          "FR-012",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "components/event-edit/event-edit-dialog.tsx",
+        "action": "modify",
+        "description": "Embed the question builder for authorized organizers.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-009",
+          "FR-012",
+          "FR-014"
+        ]
+      },
+      {
+        "name": "app/(main)/my-events/[eventId]/page.tsx",
+        "action": "modify",
+        "description": "Wire builder data, attendee answers, and dynamic CSV columns.",
+        "linkedRequirements": [
+          "FR-011",
+          "FR-012",
+          "FR-014",
+          "NFR-005"
+        ]
+      },
+      {
+        "name": "app/(main)/my-events/_components/attendee-card.tsx",
+        "action": "modify",
+        "description": "Render stored answers beneath attendee details.",
+        "linkedRequirements": [
+          "FR-011",
+          "NFR-002"
+        ]
+      },
+      {
+        "name": "app/(public)/events/[slug]/_components/register-modal.tsx",
+        "action": "modify",
+        "description": "Render, validate, and submit active question answers.",
+        "linkedRequirements": [
+          "FR-005",
+          "FR-006",
+          "NFR-004",
+          "NFR-008",
+          "NFR-009",
+          "FR-015"
+        ]
+      },
+      {
+        "name": "convex/exports.ts",
+        "action": "modify",
+        "description": "Append dynamic question columns to the registrations export.",
+        "linkedRequirements": [
+          "FR-011"
+        ]
+      },
+      {
+        "name": "lib/csv.ts",
+        "action": "reuse",
+        "description": "Existing escaping and formula neutralisation for every field.",
+        "linkedRequirements": [
+          "FR-011",
+          "NFR-005"
+        ]
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "FR-014",
+      "FR-015",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008",
+      "NFR-009",
+      "NFR-010"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "events",
+        "action": "update",
+        "fields": [
+          {
+            "name": "registrationQuestions",
+            "type": "array of registration question objects",
+            "nullable": true,
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "registrations",
+        "action": "update",
+        "fields": [
+          {
+            "name": "answers",
+            "type": "array of answer objects keyed by questionId",
+            "nullable": true,
+            "action": "add"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "The organizer creates and orders questions on an event. Active questions are projected into the public event page. A registration submits answers with the standard registration payload. Convex validates each answer against the event question configuration and stores accepted answers. Organizer and admin exports append one column per question from the same shared helper."
+  },
+  "apiContracts": [
+    {
+      "method": "GET",
+      "path": "convex.registrationQuestions.listForOrganizer",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-009",
+        "FR-012"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrationQuestions.addQuestion",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-009",
+        "FR-010",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrationQuestions.updateQuestion",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-010",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrationQuestions.reorderQuestions",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-009",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrationQuestions.archiveQuestion",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-003",
+        "FR-010",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrationQuestions.restoreQuestion",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-001",
+        "FR-003",
+        "FR-010",
+        "FR-013"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.events.getEventBySlug",
+      "action": "modify",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-005",
+        "NFR-008"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.registrations.registerForEvent",
+      "action": "modify",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-006",
+        "FR-007",
+        "FR-008",
+        "NFR-001",
+        "NFR-004"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex.registrations.getEventRegistrations",
+      "action": "reuse",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-011",
+        "NFR-002"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex.exports.generate",
+      "action": "modify",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-011"
+      ]
+    }
+  ],
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "description": "Validate answers server-side before incrementing registrationCount and reject unknown, archived, duplicate, or invalid values."
+    },
+    {
+      "requirementId": "NFR-002",
+      "description": "Keep answers out of check-in projections and QR payloads."
+    },
+    {
+      "requirementId": "NFR-003",
+      "description": "Rate-limit question writes and audit question changes without storing answer values."
+    },
+    {
+      "requirementId": "NFR-004",
+      "description": "Trim and length-limit answer values and reject unsafe control characters."
+    },
+    {
+      "requirementId": "NFR-005",
+      "description": "Use the shared CSV helper for every CSV field in both exports."
+    },
+    {
+      "requirementId": "NFR-006",
+      "description": "Keep question management on the existing edit_event capability and HTTPS transport."
+    },
+    {
+      "requirementId": "NFR-007",
+      "description": "Use Convex validators on every mutation argument."
+    },
+    {
+      "requirementId": "NFR-009",
+      "description": "Keep labels, controls, and errors accessible and keyboard-operable."
+    },
+    {
+      "requirementId": "NFR-010",
+      "description": "Preserve existing registration documents and indexes while adding only optional fields."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-008",
+      "strategy": "Embed questions and return one public projection query with only active questions."
+    },
+    {
+      "requirementId": "NFR-002",
+      "strategy": "Exclude answers from check-in views and limit attendee CSV work to existing row caps."
+    },
+    {
+      "requirementId": "NFR-003",
+      "strategy": "Rate-limit question writes and keep audit metadata small."
+    },
+    {
+      "requirementId": "NFR-010",
+      "strategy": "Add optional fields without rewriting existing rows or indexes."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "convex",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Validators and generated document types."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Existing rate limiter instance."
+    },
+    {
+      "name": "zod",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Client form validation."
+    },
+    {
+      "name": "lib/csv.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Shared escaping and formula neutralisation."
+    }
+  ],
+  "risks": [
+    {
+      "description": "Immutable question types and options may feel restrictive.",
+      "mitigation": "Keep label and help text editable while active and preserve archived history."
+    },
+    {
+      "description": "Archived labels remain unique and can block reuse.",
+      "mitigation": "Prevent duplicate CSV headers and keep historical columns unambiguous."
+    },
+    {
+      "description": "A registration submitted against stale question state could fail.",
+      "mitigation": "Validate before writing and return field-level errors without incrementing counts."
+    },
+    {
+      "description": "Answer values can contain CSV-injection payloads.",
+      "mitigation": "Route every value through the shared CSV helper."
+    },
+    {
+      "description": "Dynamic columns can widen exports.",
+      "mitigation": "Preserve base columns, append only question columns, and retain row caps."
+    }
+  ]
+}

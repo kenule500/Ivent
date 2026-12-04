@@ -17,6 +17,7 @@ import {
   serializeCsv,
   type CsvColumn,
 } from "../lib/csv";
+import { buildRegistrationQuestionCsvColumns } from "../lib/registrationQuestions";
 
 /**
  * CSV exports (FR-018 to FR-020, NFR-013).
@@ -292,6 +293,7 @@ export const generate = mutation({
         return tooMany(registrations.length);
       }
 
+      const questionsByEvent = new Map<string, Doc<"events">>();
       const titles = new Map<string, string>();
       const eventIds = Array.from(
         new Set(registrations.map((registration) => registration.eventId))
@@ -299,10 +301,35 @@ export const generate = mutation({
       for (const eventId of eventIds) {
         const event = await ctx.db.get(eventId);
         if (event) titles.set(eventId, event.title);
+        if (event) questionsByEvent.set(eventId, event);
       }
 
       rows = registrations;
-      columns = registrationColumns(titles) as CsvColumn<unknown>[];
+      const registrationQuestionColumns = [];
+      const usedHeaders = new Set(
+        registrationColumns(titles).map((column) => column.header.toLowerCase())
+      );
+      for (const eventId of eventIds) {
+        const event = questionsByEvent.get(eventId);
+        if (!event) continue;
+        for (const column of buildRegistrationQuestionCsvColumns<Doc<"registrations">>(
+          event.registrationQuestions
+        )) {
+          let header = column.header;
+          let suffix = 2;
+          while (usedHeaders.has(header.toLowerCase())) {
+            header = `${column.header} (${event.title}${suffix > 2 ? ` ${suffix}` : ""})`;
+            suffix += 1;
+          }
+          usedHeaders.add(header.toLowerCase());
+          registrationQuestionColumns.push({ ...column, header });
+        }
+      }
+
+      columns = [
+        ...registrationColumns(titles),
+        ...registrationQuestionColumns,
+      ] as CsvColumn<unknown>[];
     } else if (exportModule === "audit") {
       const from = args.filters?.start;
       const to = args.filters?.end;

@@ -827,6 +827,61 @@
           ]
         }
       ]
+    },
+    {
+      "name": "custom-registration-questions",
+      "branch": "feature/custom-registration-questions",
+      "base": "main",
+      "productItems": [
+        "BP-007"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "backlog",
+          "currentStep": "specification",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "pending"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-03T18:56:38.632Z"
+            },
+            {
+              "event": "plan_and_tasks_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-03T20:09:29.805Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T20:11:12.134Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T20:11:24.016Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-03T21:10:17.318Z"
+            }
+          ]
+        }
+      ]
     }
   ],
   "onboarding": {

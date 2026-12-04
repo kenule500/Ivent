@@ -92,6 +92,29 @@ export default defineSchema({
             )
         ),
 
+        // Custom registration questions (BP-007). Optional so existing events stay
+        // valid without a backfill. Definitions live in event order and are never
+        // deleted: archiving is a soft state that preserves historical answers.
+        registrationQuestions: v.optional(
+          v.array(
+            v.object({
+              questionId: v.string(),
+              label: v.string(),
+              helpText: v.optional(v.string()),
+              type: v.union(
+                v.literal("short_text"),
+                v.literal("long_text"),
+                v.literal("single_select"),
+                v.literal("checkbox")
+              ),
+              required: v.boolean(),
+              options: v.optional(v.array(v.string())),
+              position: v.number(),
+              archivedAt: v.optional(v.number()),
+            })
+          )
+        ),
+
         //Lifecycle (BP-009). Optional so existing rows stay valid without a backfill;
         //an absent status reads as "published".
         status: v.optional(v.union(v.literal("published"), v.literal("cancelled"))),
@@ -143,6 +166,17 @@ export default defineSchema({
         // Lifecycle email preference (BP-001). Absent means "receives
         // reminders and follow-ups"; the confirmation is never suppressed.
         emailOptOut: v.optional(v.boolean()),
+
+        // Custom registration question answers (BP-007). Only non-empty answers are
+        // stored; text and single-select hold one value, checkbox holds selected texts.
+        answers: v.optional(
+          v.array(
+            v.object({
+              questionId: v.string(),
+              values: v.array(v.string()),
+            })
+          )
+        ),
 
         registeredAt: v.number()
     })
@@ -256,7 +290,8 @@ auditLogs: defineTable({
  v.literal("event_team.member_removed"),
 v.literal("event.updated"),
 v.literal("event.cancelled"),
-v.literal("event.reinstated")
+    v.literal("event.reinstated"),
+    v.literal("event.questions_updated")
         ),
         
         // What they acted on

@@ -1284,6 +1284,119 @@
       "event": "feature_archived",
       "prevHash": "fe73fc3709f0c72b7c03258c3f05744328d3b0155e9b9545ae05a262442cfa0c",
       "hash": "a07f79acd8408b28a817cb633c02d8a182ab8d69bf76059cbee283ecd9c1eb64"
+    },
+    {
+      "timestamp": "2026-12-03T20:11:13.258Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "a07f79acd8408b28a817cb633c02d8a182ab8d69bf76059cbee283ecd9c1eb64",
+      "hash": "119a63f7367bceae50d8e4573e7256c7ed856024908c288c40d726013b60c7d2"
+    },
+    {
+      "timestamp": "2026-12-03T20:11:24.318Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "119a63f7367bceae50d8e4573e7256c7ed856024908c288c40d726013b60c7d2",
+      "hash": "a154fe8140b6e206327a10cc31a4fac4d514b4163a15630d4000cff426cd74f3"
+    },
+    {
+      "timestamp": "2026-12-03T21:10:17.484Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "a154fe8140b6e206327a10cc31a4fac4d514b4163a15630d4000cff426cd74f3",
+      "hash": "c90f4312a03fbedd80b513dcdaff275d48a09e6dea277527f88dfbbf5d6e3925"
+    },
+    {
+      "timestamp": "2026-12-03T21:19:42.285Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 1,
+      "event": "test_failed",
+      "prevHash": "c90f4312a03fbedd80b513dcdaff275d48a09e6dea277527f88dfbbf5d6e3925",
+      "hash": "3b4dd74dea9453d617bbe93b1f78da459eb8518473b3ac0439cc2de84e99f758"
+    },
+    {
+      "timestamp": "2026-12-03T21:22:03.713Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 2,
+      "event": "test_failed",
+      "prevHash": "3b4dd74dea9453d617bbe93b1f78da459eb8518473b3ac0439cc2de84e99f758",
+      "hash": "f9d901159e2bf2e44b7db8ebca673c9a9f5460c8f75c22ef4f92c42ca04e28ee"
+    },
+    {
+      "timestamp": "2026-12-03T21:52:36.991Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 1,
+      "event": "test_failed",
+      "prevHash": "f9d901159e2bf2e44b7db8ebca673c9a9f5460c8f75c22ef4f92c42ca04e28ee",
+      "hash": "1fe8a3d4890956fb4ad76167aa6f64ca27036ed68dba0d06345e6e5cbcb8c789"
+    },
+    {
+      "timestamp": "2026-12-03T23:23:00.660Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 221105,
+      "event": "test_passed",
+      "prevHash": "1fe8a3d4890956fb4ad76167aa6f64ca27036ed68dba0d06345e6e5cbcb8c789",
+      "hash": "ea48264efdefef42c8bea770c581d873ced05287057b22d1def4bbbf558014ed"
+    },
+    {
+      "timestamp": "2026-12-03T23:32:26.628Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 74491,
+      "event": "test_passed",
+      "prevHash": "ea48264efdefef42c8bea770c581d873ced05287057b22d1def4bbbf558014ed",
+      "hash": "1bc572ab9824afa5c93d88afd1b8b15002b4cf9eb25604253fbe16313001a592"
+    },
+    {
+      "timestamp": "2026-12-04T00:30:33.579Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 244998,
+      "event": "test_passed",
+      "prevHash": "1bc572ab9824afa5c93d88afd1b8b15002b4cf9eb25604253fbe16313001a592",
+      "hash": "46c9c236ae3d6662a4c0ad10444d0a6b4c215b365012993f9f20ef0c3f23022a"
+    },
+    {
+      "timestamp": "2026-12-04T00:32:15.269Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "total": 50,
+      "durationMs": 34134,
+      "event": "test_passed",
+      "prevHash": "46c9c236ae3d6662a4c0ad10444d0a6b4c215b365012993f9f20ef0c3f23022a",
+      "hash": "89d94f6407d85f86e3ff9cca598bffe03a810363170965e0c9970851dfd6e828"
     }
   ]
 }

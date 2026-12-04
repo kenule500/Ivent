@@ -15,12 +15,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { RegistrationQuestionsBuilder } from "./registration-questions-builder";
 
 interface EventEditDialogProps {
   event: Doc<"events">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved?: (result: { notified: number; pending: boolean }) => void;
+  canEditQuestions?: boolean;
 }
 
 function toLocalInput(timestamp: number): string {
@@ -81,11 +83,13 @@ function EventEditForm({
  open,
  onOpenChange,
  onSaved,
+  canEditQuestions = true,
 }: {
  event: Doc<"events">;
  open: boolean;
  onOpenChange: (open: boolean) => void;
  onSaved?: (result: { notified: number; pending: boolean }) => void;
+  canEditQuestions?: boolean;
 }) {
  const { mutate: updateEvent, isLoading } = useConvexMutation(api.eventEditing.updateEvent);
  const {
@@ -308,6 +312,8 @@ function EventEditForm({
               </div>
             )}
           </div>
+
+            <RegistrationQuestionsBuilder eventId={event._id} disabled={!canEditQuestions} />
 
           <p className="text-xs text-muted-foreground">
             Sharing link stays the same: /events/{event.slug}

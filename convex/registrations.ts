@@ -9,6 +9,11 @@ import {
 } from "./eventAccess";
 import { isEventCancelled, isEventEnded } from "./eventEditing";
 import { logAdminAction } from "./audit";
+import {
+  validateRegistrationAnswers,
+  type RegistrationAnswer,
+  type RegistrationQuestion,
+} from "../lib/registrationQuestions";
 
 /** Fields a check-in staff member may see (no attendee email or account id). */
 function toCheckInView(registration: Doc<"registrations">) {
@@ -21,6 +26,28 @@ function toCheckInView(registration: Doc<"registrations">) {
     checkedIn: registration.checkedIn,
     checkedInAt: registration.checkedInAt,
     status: registration.status,
+    registeredAt: registration.registeredAt,
+  };
+}
+
+/**
+ * Attendee-facing projection. Answer values are deliberately absent: they are
+ * organizer-only data and must not travel with ticket or check-registration
+ * payloads (BP-007, FR-009).
+ */
+function toAttendeeView(registration: Doc<"registrations">) {
+  return {
+    _id: registration._id,
+    _creationTime: registration._creationTime,
+    eventId: registration.eventId,
+    userId: registration.userId,
+    attendeeName: registration.attendeeName,
+    attendeeEmail: registration.attendeeEmail,
+    qrCode: registration.qrCode,
+    checkedIn: registration.checkedIn,
+    checkedInAt: registration.checkedInAt,
+    status: registration.status,
+    emailOptOut: registration.emailOptOut,
     registeredAt: registration.registeredAt,
   };
 }
@@ -52,7 +79,16 @@ async function countConfirmedRegistrations(
 export const registerForEvent = secureMutation({
   args: {
     eventId: v.id("events"),
+    answers: v.optional(
+      v.array(
+        v.object({
+          questionId: v.string(),
+          values: v.array(v.string()),
+        })
+      )
+    ),
   },
+  rateLimitName: "registerForEvent",
   handler: async (ctx, args) => {
     const event = await ctx.db.get(args.eventId);
     if (!event) throw new Error("Event not found");
@@ -72,6 +108,19 @@ export const registerForEvent = secureMutation({
       throw new Error("You are already registered for this event");
     }
 
+    const questions = (event.registrationQuestions ?? []) as RegistrationQuestion[];
+    const answerValidation = validateRegistrationAnswers(
+      questions,
+      args.answers as RegistrationAnswer[] | undefined
+    );
+    if (!answerValidation.ok) {
+      throw new Error(
+        Object.values(answerValidation.errors)[0] ??
+          "Your answers are not valid for this event."
+      );
+    }
+    const answers = answerValidation.answers;
+
     const qrCode = generateQRCode();
 
     if (existingRegistration && existingRegistration.status === "cancelled") {
@@ -81,6 +130,7 @@ export const registerForEvent = secureMutation({
         qrCode,
         attendeeName: ctx.user.name,
         attendeeEmail: ctx.user.email,
+        ...(answers.length > 0 ? { answers } : { answers: undefined }),
         registeredAt: Date.now(),
       });
       await ctx.db.patch(args.eventId, { registrationCount: confirmedCount + 1 });
@@ -105,6 +155,7 @@ export const registerForEvent = secureMutation({
       qrCode,
       checkedIn: false,
       status: "confirmed",
+      ...(answers.length > 0 ? { answers } : {}),
       registeredAt: Date.now(),
     });
 
@@ -147,14 +198,16 @@ export const setEmailPreference = secureMutation({
 // Check if current user is registered for an event
 export const checkRegistration = secureQuery({
   args: { eventId: v.id("events") },
-  handler: async (ctx, args) => {
-    return await ctx.db
-      .query("registrations")
-      .withIndex("by_event_user", (q) =>
-        q.eq("eventId", args.eventId).eq("userId", ctx.user._id)
-      )
-      .unique();
-  },
+    handler: async (ctx, args) => {
+      const registration = await ctx.db
+        .query("registrations")
+        .withIndex("by_event_user", (q) =>
+          q.eq("eventId", args.eventId).eq("userId", ctx.user._id)
+        )
+        .unique();
+
+      return registration ? toAttendeeView(registration) : null;
+    },
 });
 
 // Get user's registered tickets with event details
@@ -171,7 +224,7 @@ export const getMyRegistrations = secureQuery({
       registrations.map(async (reg) => {
         const event = await ctx.db.get(reg.eventId);
         return {
-          ...reg,
+          ...toAttendeeView(reg),
           event,
         };
       })
