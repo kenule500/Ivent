@@ -1486,6 +1486,15 @@
       "event": "gate_approved",
       "prevHash": "58f557fd07394d22af40b47b06fed398e5c79a66d5b9a4669a6eecf8f10ca1a3",
       "hash": "054b6ecdb18cadb25b831501b640580a5c3bd27afe9788c37ad8c031a57b465d"
+    },
+    {
+      "timestamp": "2026-12-09T23:47:51.674Z",
+      "actor": "Developer",
+      "feature": "custom-registration-questions",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "054b6ecdb18cadb25b831501b640580a5c3bd27afe9788c37ad8c031a57b465d",
+      "hash": "1f799f46e6316323a512260e5dcea047f7a81279865d852d3cee741ec6fb8914"
     }
   ]
 }
