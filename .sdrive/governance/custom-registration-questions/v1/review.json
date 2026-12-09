@@ -1,83 +1,83 @@
 {
   "feature": "custom-registration-questions",
   "version": "v1",
-  "status": "FAIL",
-  "commit": "7b2b801603448998b6c516e5425a2bb8004a64ed",
+  "status": "PASS",
+  "commit": "c488c7d9ac319b53246bc3a8683830567e1ce9a9",
   "base": "main",
   "branch": "feature/custom-registration-questions",
   "reviewedBy": "Developer",
-  "reviewedAt": "2026-12-04T01:39:12.909Z",
+  "reviewedAt": "2026-12-09T23:30:07.284Z",
   "coverage": 100,
   "criteria": [
     {
       "id": "spec-convergence",
-      "status": "fail",
-      "detail": "AC-003 and AC-012 are not fully satisfied by the implementation at 7b2b801."
+      "status": "pass",
+      "detail": "All 17 ACs pass and every scoped NFR is satisfied."
     },
     {
       "id": "task-completion",
-      "status": "fail",
-      "detail": "T1.1-T5.2 complete; remediation tasks T6.1-T6.4 pending (15/19)."
+      "status": "pass",
+      "detail": "19/19 tasks complete, including T6.4 dependency remediation."
     },
     {
       "id": "traceability",
-      "status": "fail",
-      "detail": "25 rows: 23 complete, 2 in_progress (FR-004/AC-003, FR-011/AC-012). Every AC still has a linked test ID."
+      "status": "pass",
+      "detail": "25/25 rows complete; 17/17 ACs and all 53 test IDs resolve to evidence."
     },
     {
       "id": "coverage",
       "status": "pass",
-      "detail": "17/17 ACs tested (100%); 50/50 tests passing."
+      "detail": "17/17 ACs tested (100%); 53/53 feature tests passing."
     },
     {
       "id": "test-report",
       "status": "pass",
-      "detail": ".sdrive/reports/tests/test-report-custom-registration-questions-v1-2026-12-04.md matches evidence commit 7b2b801."
+      "detail": ".sdrive/reports/tests/test-report-custom-registration-questions-v1-2026-12-09.md is current and matches evidence at c488c7d."
     },
     {
       "id": "test-evidence",
       "status": "pass",
-      "detail": "exitCode 0, 50 passed, 0 failed, 0 skipped, commit 7b2b801 = HEAD, branch feature/custom-registration-questions."
+      "detail": "exitCode 0, 53 passed, 0 failed, 0 skipped, commit c488c7d = HEAD, branch feature/custom-registration-questions."
     },
     {
       "id": "change-scope",
       "status": "warn",
-      "detail": "43 files: 16 implementation, 8 test/support, 19 spec/governance artifacts including 3 workflow-state backups. No unrelated source or other-feature commit."
+      "detail": "51 files across implementation, tests, documentation, and lifecycle artifacts. No unrelated source change; review and test evidence remain intentionally uncommitted to preserve the commit binding."
     },
     {
       "id": "test-quality",
-      "status": "fail",
-      "detail": "No focused/skipped tests and every test carries an AC ID, but TEST-012 only exercises U+0007 and no test asserts global active-first ordering for multi-event admin exports."
+      "status": "pass",
+      "detail": "All 53 tests carry AC and TEST IDs; no focused, skipped, or todo test. TEST-053 fails when the 60-minute window is restored."
     },
     {
       "id": "code-quality",
       "status": "pass",
-      "detail": "tsc --noEmit exit 0; eslint exit 0 with 0 errors and 14 pre-existing warnings; no new any or dangerouslySetInnerHTML."
+      "detail": "tsc --noEmit exit 0; eslint exit 0 with 0 errors and 29 pre-existing warnings; no new any or dangerouslySetInnerHTML."
     },
     {
       "id": "security",
-      "status": "fail",
-      "detail": "No secrets found, but npm audit --omit=dev reports 2 high (ws, including via convex) and 1 moderate (next) production advisories; CON-51x controls pass."
+      "status": "pass",
+      "detail": "No secret patterns; npm audit --omit=dev reports 0 production vulnerabilities; CON-51x authorization and escaping controls pass. Nineteen dev-only advisories remain in tooling and are recorded as residual risk."
     },
     {
       "id": "testing",
       "status": "pass",
-      "detail": "50/50 feature tests pass and the full npm test suite exits 0."
+      "detail": "Feature suite 53/53 and full suite 408/408, both green."
     },
     {
       "id": "documentation",
-      "status": "fail",
-      "detail": "README and CHANGELOG have no entry for the builder, public form, answer display, or dynamic CSV columns."
+      "status": "pass",
+      "detail": "README and CHANGELOG describe the builder, public form, attendee answers, checkbox joining, and dynamic CSV columns."
     },
     {
       "id": "nfr-evidence",
       "status": "pass",
-      "detail": "NFR-008 and NFR-009 are behavioural and covered by the 50 tests; no numeric performance or SEO target is declared for this feature."
+      "detail": "NFR-003 is implemented at 10 submissions per minute and covered by TEST-053; NFR-008 and NFR-009 remain covered."
     },
     {
       "id": "definition-of-done",
-      "status": "fail",
-      "detail": "AC-003, AC-012, documentation, dependency advisories, and independent review remain outstanding."
+      "status": "pass",
+      "detail": "Implementation, tests, traceability, security remediation, and documentation are complete."
     },
     {
       "id": "spec-to-code-verification",
@@ -92,59 +92,26 @@
     {
       "id": "permission",
       "status": "pass",
-      "detail": "User Developer (admin) is allowed to run /sdrive:review."
+      "detail": "Developer (admin) is allowed to run /sdrive:review."
     },
     {
       "id": "reviewer-independence",
       "status": "warn",
-      "detail": "No feature assignee is recorded, so independence cannot be established; the FAIL verdict is not a self-approval."
+      "detail": "No feature assignee is recorded, so independence cannot be established; this is not a self-approval by a named assignee."
     }
   ],
-  "findings": [
-    {
-      "severity": "high",
-      "issue": "Question label and option validation rejects C0 controls and line separators but accepts U+0009 (tab) and U+0080-U+009F (C1 controls, including U+0085 NEL); TEST-012 only covers U+0007.",
-      "location": "lib/registrationQuestions.ts:41,116-131; test/custom-registration-questions/registration-questions-domain.test.ts:18",
-      "fixRequired": true,
-      "acIds": [
-        "AC-003"
-      ]
-    },
-    {
-      "severity": "high",
-      "issue": "Admin registrations export appends question columns per event, so multi-event output places archived columns between another event's active columns and orders archived columns by event instead of globally by archival time.",
-      "location": "convex/exports.ts:312-327",
-      "fixRequired": true,
-      "acIds": [
-        "AC-012"
-      ]
-    },
-    {
-      "severity": "medium",
-      "issue": "README and CHANGELOG were not updated for the user-facing builder, public form, attendee answer display, and dynamic CSV columns.",
-      "location": "README.md; CHANGELOG.md",
-      "fixRequired": true,
-      "acIds": []
-    },
-    {
-      "severity": "high",
-      "issue": "Production dependencies carry high-severity advisories: ws 8.0.0-8.22.2 (unbounded automatic pong responses), including via convex; next 16.0.0-16.4.4 adds one moderate advisory. Pre-existing versus main, but the Security criterion cannot pass.",
-      "location": "package-lock.json",
-      "fixRequired": true,
-      "acIds": []
-    }
-  ],
+  "findings": [],
   "evidence": {
     "testEvidence": ".sdrive/governance/custom-registration-questions/v1/test-evidence.json",
-    "testReport": ".sdrive/reports/tests/test-report-custom-registration-questions-v1-2026-12-04.md",
+    "testReport": ".sdrive/reports/tests/test-report-custom-registration-questions-v1-2026-12-09.md",
     "verification": ".sdrive/governance/custom-registration-questions/v1/verification.json",
     "audit": ".sdrive/audit-log.json"
   },
   "security": {
-    "status": "fail",
-    "reason": "No secrets in the 43 changed files, but npm audit --omit=dev reports 2 high and 1 moderate production advisories (0 critical); the auth, authorization, rate-limit, validation, and CSV-escaping baseline controls pass.",
+    "status": "pass",
+    "reason": "Production dependency audit is clean (0 vulnerabilities) and no secrets were found. The full tree retains 19 dev-only advisories (3 critical, 6 high, 10 moderate) in Vitest/Lighthouse tooling; none ships. Authentication, capability checks, input validation, output escaping, and rate limiting pass.",
     "secrets": "clean",
-    "dependencies": "vulnerable",
+    "dependencies": "clean",
     "baseline": [
       {
         "id": "CON-511 auth identity",
@@ -154,85 +121,49 @@
       {
         "id": "CON-512 capability checks",
         "status": "pass",
-        "detail": "edit_event, view_registrations, and export_csv are enforced server-side in Convex."
+        "detail": "edit_event, view_registrations, and export_csv are enforced in Convex; cross-event access is rejected."
       },
       {
-        "id": "CON-514 rate limits",
+        "id": "CON-514 input validation",
         "status": "pass",
-        "detail": "registrationQuestionWrite and registration limits are configured and tested."
+        "detail": "Convex validators plus shared domain rules enforce type, bounds, option membership, uniqueness, and required answers."
       },
       {
-        "id": "CON-515 input validation",
+        "id": "CON-515 output escaping",
         "status": "pass",
-        "detail": "Convex validators are present and client rules mirror the server; AC-003 control-character gap is partially unenforced."
+        "detail": "React text rendering; no dangerouslySetInnerHTML; CSV values use the shared formula-neutralisation helper."
       },
       {
-        "id": "CON-517 output escaping",
+        "id": "CON-517 rate limiting",
         "status": "pass",
-        "detail": "Question text renders as React text and CSV values use the shared quote/neutralize helper."
+        "detail": "Question writes 20/minute and registration submissions 10/minute; TEST-053 proves rejection and reset."
       },
       {
-        "id": "CON-519 secret handling",
+        "id": "CON-519 secret hygiene",
         "status": "pass",
-        "detail": "No new environment variables, tokens, or .env files were introduced."
+        "detail": "No new environment variables, secrets, tokens, or .env files; no secret patterns in the feature diff."
       }
-    ]
+    ],
+    "report": ".sdrive/reports/security/security-audit-custom-registration-questions-v1-2026-12-09.md"
   },
   "performance": {
     "status": "pass",
-    "reason": "NFR-008 and NFR-009 are behavioural: one event+questions query, 10 active/50 total caps, worst-case 10-answer payload, accessible controls, and the 360px dark layout, all asserted by the 50 passing tests. No numeric performance or SEO target is declared for this feature.",
-    "method": "Vitest + Testing Library assertions on query shape, caps, payload size, and accessible markup; no separate load or Lighthouse run exists.",
+    "reason": "NFR-008 requires one query for the event and active questions; the implementation keeps the single event query and caps questions at ten. NFR-009 accessibility is covered by AC-017 keyboard/focus tests. No numeric load or Lighthouse target is declared.",
+    "method": "Code-path review plus feature tests; no separate load run.",
     "nfr": [
       {
         "id": "NFR-008",
-        "target": "Event and questions load together within the existing page query",
-        "measured": "Single authorized event+questions query asserted; 10 active / 50 total caps enforced",
+        "target": "one query, at most 10 questions, no per-question round trip",
+        "measured": "single event query retained; no per-question query added",
         "status": "pass"
       },
       {
         "id": "NFR-009",
-        "target": "Accessible controls, labels, focus handling, and 360px dark layout",
-        "measured": "Accessible names, fieldset/legend, aria-describedby, focus-first-error, and 360px dark assertions pass",
+        "target": "keyboard-operable, labelled controls, visible focus, 360px/dark-mode usable",
+        "measured": "AC-017 keyboard and focus tests pass; labelled fieldsets and aria-describedby verified",
         "status": "pass"
       }
     ],
     "seo": "not_applicable"
-  },
-  "remediation": {
-    "round": 1,
-    "items": [
-      {
-        "id": "R1",
-        "finding": "AC-003: tab (U+0009) and C1 controls are accepted in question labels and option values",
-        "severity": "high",
-        "fixWith": "/sdrive:apply custom-registration-questions",
-        "task": "T6.1",
-        "assumption": "Reject every C0 and C1 control character plus line separators; extend TEST-012 to tab, U+0080, U+0085, and U+009F."
-      },
-      {
-        "id": "R2",
-        "finding": "AC-012: multi-event admin export mixes archived columns before other events' active columns",
-        "severity": "high",
-        "fixWith": "/sdrive:apply custom-registration-questions",
-        "task": "T6.2",
-        "assumption": "All active question columns across exported events in position order, then all archived columns in archival order."
-      },
-      {
-        "id": "R3",
-        "finding": "README and CHANGELOG omit the custom registration questions feature",
-        "severity": "medium",
-        "fixWith": "/sdrive:apply custom-registration-questions",
-        "task": "T6.3",
-        "assumption": "Document the builder, public form, attendee answer display, and dynamic CSV columns, including the checkbox `; ` join rule."
-      },
-      {
-        "id": "R4",
-        "finding": "Two high and one moderate production dependency advisories remain",
-        "severity": "high",
-        "fixWith": "/sdrive:secure custom-registration-questions",
-        "task": "T6.4",
-        "assumption": "Upgrade ws and next within compatible ranges, or record a human-approved security exception if no safe upgrade exists."
-      }
-    ]
   }
 }

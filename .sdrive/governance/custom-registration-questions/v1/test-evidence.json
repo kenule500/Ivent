@@ -6,17 +6,17 @@
   "exitCode": 0,
   "timedOut": false,
   "signal": null,
-  "commit": "7b2b801603448998b6c516e5425a2bb8004a64ed",
+  "commit": "c488c7d9ac319b53246bc3a8683830567e1ce9a9",
   "branch": "feature/custom-registration-questions",
-  "startedAt": "2026-12-04T01:18:10.886Z",
-  "finishedAt": "2026-12-04T01:19:16.935Z",
-  "durationMs": 66045,
-  "outputHash": "sha256:c98221981895f8e2b4e3dd20d043653a540e47d79efade3482fc6fb0cca130bb",
+  "startedAt": "2026-12-09T22:10:54.949Z",
+  "finishedAt": "2026-12-09T22:11:14.656Z",
+  "durationMs": 19703,
+  "outputHash": "sha256:f68f065f155bb6405336cac000b9f27dd2b315af4c3924a7de054d383e041b61",
   "summary": {
-    "passed": 50,
+    "passed": 53,
     "failed": 0,
     "skipped": 0,
-    "total": 50
+    "total": 53
   },
   "testIds": [
     "TEST-001",
@@ -68,7 +68,10 @@
     "TEST-047",
     "TEST-048",
     "TEST-049",
-    "TEST-050"
+    "TEST-050",
+    "TEST-051",
+    "TEST-052",
+    "TEST-053"
   ],
   "acIds": [
     "AC-001",
@@ -89,6 +92,6 @@
     "AC-016",
     "AC-017"
   ],
-  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/custom-registration-questions-vitest.json\nTests: 0 failed, 50 passed, 50 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017\nTest IDs exercised: TEST-001 TEST-002 TEST-003 TEST-004 TEST-005 TEST-006 TEST-007 TEST-008 TEST-009 TEST-010 TEST-011 TEST-012 TEST-013 TEST-014 TEST-015 TEST-016 TEST-017 TEST-018 TEST-019 TEST-020 TEST-021 TEST-022 TEST-023 TEST-024 TEST-025 TEST-026 TEST-027 TEST-028 TEST-029 TEST-030 TEST-031 TEST-032 TEST-033 TEST-034 TEST-035 TEST-036 TEST-037 TEST-038 TEST-039 TEST-040 TEST-041 TEST-042 TEST-043 TEST-044 TEST-045 TEST-046 TEST-047 TEST-048 TEST-049 TEST-050\n\n",
-  "recordedAt": "2026-12-04T01:19:17.725Z"
+  "outputTail": "JSON report written to C:/Users/starb/OneDrive/Documents/Software devs/School project/Ivent/.sdrive/reports/tests/raw/custom-registration-questions-vitest.json\nTests: 0 failed, 53 passed, 53 total\nACs exercised: AC-001 AC-002 AC-003 AC-004 AC-005 AC-006 AC-007 AC-008 AC-009 AC-010 AC-011 AC-012 AC-013 AC-014 AC-015 AC-016 AC-017\nTest IDs exercised: TEST-001 TEST-002 TEST-003 TEST-004 TEST-005 TEST-006 TEST-007 TEST-008 TEST-009 TEST-010 TEST-011 TEST-012 TEST-013 TEST-014 TEST-015 TEST-016 TEST-017 TEST-018 TEST-019 TEST-020 TEST-021 TEST-022 TEST-023 TEST-024 TEST-025 TEST-026 TEST-027 TEST-028 TEST-029 TEST-030 TEST-031 TEST-032 TEST-033 TEST-034 TEST-035 TEST-036 TEST-037 TEST-038 TEST-039 TEST-040 TEST-041 TEST-042 TEST-043 TEST-044 TEST-045 TEST-046 TEST-047 TEST-048 TEST-049 TEST-050 TEST-051 TEST-052 TEST-053\n\n",
+  "recordedAt": "2026-12-09T22:11:15.048Z"
 }
