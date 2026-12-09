@@ -37,5 +37,5 @@ Five phases. Each task is verifiable on its own; the acceptance suite closes the
 - [x] **T6.1** Reject every control character in question labels and option values, including tab and the C1 range, and add tests for each rejected class. (FR-004, NFR-004, NFR-009) — AC-003
 - [x] **T6.2** Order admin registration export question columns globally: every active question in position order, then every archived question in archival order across events. (FR-011, NFR-005) — AC-012
 - [x] **T6.3** Document custom registration questions in README and CHANGELOG for the user-facing builder, public form, answer display, and CSV columns. (FR-001, FR-011, NFR-009)
-- [ ] **T6.4** Clear the high-severity production dependency advisories (`ws` via `convex`, and the Next.js set) or record a human-approved security exception. (NFR-001, NFR-007)
+- [x] **T6.4** Clear the high-severity production dependency advisories (`ws` via `convex`, and the Next.js set) or record a human-approved security exception. (NFR-001, NFR-007)
 
