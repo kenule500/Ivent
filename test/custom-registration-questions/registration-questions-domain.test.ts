@@ -135,6 +135,48 @@ describe("custom registration question rules", () => {
     }
   });
 
+  test("AC-003 TEST-051: tab and C1 control characters are rejected in labels and options", () => {
+    const invalidLabels = [
+      ["tab", "Com\u0009pany"],
+      ["DEL", "Com\u007fpany"],
+      ["C1 start", "Com\u0080pany"],
+      ["NEL", "Com\u0085pany"],
+      ["C1 end", "Com\u009fpany"],
+    ] as const;
+
+    for (const [name, label] of invalidLabels) {
+      const result = validateQuestionDraft(makeQuestionDraft({ label }), []);
+      expect(result.ok, name).toBe(false);
+      if (!result.ok) expect(result.errors.label).toMatch(/control characters/i);
+    }
+
+    const invalidOptions = [
+      ["tab", "Veg\u0009an"],
+      ["C1", "Veg\u009fan"],
+    ] as const;
+
+    for (const [name, option] of invalidOptions) {
+      const result = validateQuestionDraft(
+        makeQuestionDraft({
+          type: "single_select",
+          options: ["Vegan", "Chicken", option],
+        }),
+        []
+      );
+      expect(result.ok, name).toBe(false);
+      if (!result.ok) expect(result.errors.options).toMatch(/control characters/i);
+    }
+
+    const valid = validateQuestionDraft(
+      makeQuestionDraft({
+        label: "Café ☕",
+        type: "single_select",
+        options: ["Vegan", "Chicken"],
+      }),
+      []
+    );
+    expect(valid.ok).toBe(true);
+  });
   test("AC-005 TEST-014: public questions are active-only and displayed in organizer order", () => {
     const questions = [
       makeQuestion({ questionId: "q-last", label: "Last", position: 2 }),

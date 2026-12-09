@@ -86,9 +86,10 @@
         "TEST-005",
         "TEST-012",
         "TEST-013",
-        "TEST-040"
+        "TEST-040",
+        "TEST-051"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "planSection": "Architecture: shared question domain and embedded data model"
     },
     {
@@ -247,9 +248,10 @@
         "TEST-031",
         "TEST-032",
         "TEST-046",
-        "TEST-047"
+        "TEST-047",
+        "TEST-052"
       ],
-      "status": "in_progress",
+      "status": "complete",
       "planSection": "Architecture: shared question domain and embedded data model"
     },
     {

@@ -131,6 +131,83 @@ describe("custom question CSV exports", () => {
     expect(result.csv).toContain('"Beta Inc"');
   });
 
+  test("AC-012 TEST-052: active columns across events precede globally archived columns", async () => {
+    const { t, organizer, organizerId, eventId: alphaEventId } = await setupEvent({
+      organizerRole: "admin",
+      event: { title: "Alpha" },
+      questions: [
+        makeQuestion({ questionId: "alpha-role", label: "Role", position: 0 }),
+        makeQuestion({ questionId: "alpha-company", label: "Company", position: 1 }),
+        makeQuestion({
+          questionId: "alpha-old",
+          label: "Old Alpha",
+          position: 2,
+          archivedAt: 50,
+        }),
+      ],
+    });
+    const alphaAttendee = await setupAttendee(t, {
+      name: "Alpha Attendee",
+      email: "alpha@example.com",
+      tokenIdentifier: "token|alpha-global-export",
+    });
+    const betaAttendee = await setupAttendee(t, {
+      name: "Beta Attendee",
+      email: "beta@example.com",
+      tokenIdentifier: "token|beta-global-export",
+    });
+
+    const betaEventId = await t.run(async (ctx) => {
+      return seedEvent(ctx, organizerId, {
+        title: "Beta",
+        registrationQuestions: [
+          makeQuestion({ questionId: "beta-role", label: "Role", position: 0 }),
+          makeQuestion({ questionId: "beta-company", label: "Company", position: 1 }),
+          makeQuestion({
+            questionId: "beta-old",
+            label: "Old Beta",
+            position: 2,
+            archivedAt: 100,
+          }),
+        ],
+      });
+    });
+
+    await t.run(async (ctx) => {
+      await seedRegistration(ctx, alphaEventId, alphaAttendee.userId, {
+        answers: [
+          { questionId: "alpha-role", values: ["Alpha Role"] },
+          { questionId: "alpha-company", values: ["Alpha Co"] },
+          { questionId: "alpha-old", values: ["Alpha old"] },
+        ],
+        registeredAt: 100,
+      });
+      await seedRegistration(ctx, betaEventId, betaAttendee.userId, {
+        answers: [
+          { questionId: "beta-role", values: ["Beta Role"] },
+          { questionId: "beta-company", values: ["Beta Co"] },
+          { questionId: "beta-old", values: ["Beta old"] },
+        ],
+        registeredAt: 200,
+      });
+    });
+
+    const result = await t.withIdentity(organizer).mutation(api.exports.generate, {
+      module: "registrations",
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.message);
+
+    const [header, betaRow, alphaRow] = result.csv.split("\r\n");
+    expect(
+      header.endsWith(
+        '"Role","Role (Alpha)","Company","Company (Alpha)","Old Alpha","Old Beta"'
+      )
+    ).toBe(true);
+    expect(betaRow.endsWith('"Beta Role","","Beta Co","","","Beta old"')).toBe(true);
+    expect(alphaRow.endsWith('"","Alpha Role","","Alpha Co","Alpha old",""')).toBe(true);
+  });
+
   test("AC-013 TEST-032: question labels and answer values are quoted and formula-neutralized", async () => {
     const { t, organizer, eventId } = await setupEvent({
       organizerRole: "admin",
