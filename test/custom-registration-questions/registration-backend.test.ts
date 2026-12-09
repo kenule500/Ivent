@@ -1,7 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { api } from "../../convex/_generated/api";
-import { seedRegistration } from "../helpers/seed";
+import { seedEvent, seedRegistration } from "../helpers/seed";
 import { makeQuestion, setupAttendee, setupEvent } from "./helpers";
 
 describe("registration backend custom answers", () => {
@@ -514,5 +514,52 @@ describe("registration backend custom answers", () => {
   });
   expect(cancelledCount).toBe(0);
   expect(endedCount).toBe(0);
+  });
+
+  test("AC-014 TEST-053: registration is capped at 10 per minute and resets after 60 seconds", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T12:00:00.000Z"));
+
+    try {
+      const { t, organizerId, eventId } = await setupEvent();
+      const attendee = await setupAttendee(t);
+      const eventIds = [eventId];
+
+      await t.run(async (ctx) => {
+        for (let index = 0; index < 10; index += 1) {
+          eventIds.push(
+            await seedEvent(ctx, organizerId, {
+              title: `Rate limit event ${index}`,
+              slug: `rate-limit-event-${index}`,
+            })
+          );
+        }
+      });
+
+      for (const id of eventIds.slice(0, 10)) {
+        await t.withIdentity(attendee.identity).mutation(
+          api.registrations.registerForEvent,
+          { eventId: id }
+        );
+      }
+
+      await expect(
+        t.withIdentity(attendee.identity).mutation(
+          api.registrations.registerForEvent,
+          { eventId: eventIds[10] }
+        )
+      ).rejects.toThrow(/Rate limit exceeded/);
+
+      vi.setSystemTime(new Date("2026-12-09T12:01:01.000Z"));
+
+      await expect(
+        t.withIdentity(attendee.identity).mutation(
+          api.registrations.registerForEvent,
+          { eventId: eventIds[10] }
+        )
+      ).resolves.toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
