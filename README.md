@@ -70,6 +70,19 @@ Copy the variables below into `.env.local`. All of them are server-side except t
 - `/my-events` — events you organize, with per-event dashboard and QR check-in
 - `/my-tickets` — your registrations and QR codes
 
+### Registration questions
+
+Organizers with `edit_event` can add up to 10 active registration questions (50 total
+over the event's lifetime): short text, long text, single select, or checkbox. Choice
+questions take 2–20 options, and every question can carry optional help text. Questions
+can be reordered and archived; once answers exist, the question type is locked.
+
+The public registration form renders the active questions, and answers appear on the
+organizer's attendee cards and in both registration CSV exports. Dynamic question columns
+are appended after the built-in columns: active questions in position order, then archived
+questions in archival order. Duplicate labels are disambiguated with the event title.
+Checkbox answers are joined with `; ` for display and CSV output.
+
 ### Admin console (`/admin`)
 
 Sign in at `/admin`; invited admins sign up at `/admin/signup`.

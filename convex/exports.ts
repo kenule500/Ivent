@@ -17,7 +17,11 @@ import {
   serializeCsv,
   type CsvColumn,
 } from "../lib/csv";
-import { buildRegistrationQuestionCsvColumns } from "../lib/registrationQuestions";
+import {
+  buildRegistrationQuestionCsvColumns,
+  orderQuestionsForDisplay,
+  type RegistrationQuestion,
+} from "../lib/registrationQuestions";
 
 /**
  * CSV exports (FR-018 to FR-020, NFR-013).
@@ -309,21 +313,57 @@ export const generate = mutation({
       const usedHeaders = new Set(
         registrationColumns(titles).map((column) => column.header.toLowerCase())
       );
-      for (const eventId of eventIds) {
+      const questionColumnEntries: Array<{
+        column: CsvColumn<Doc<"registrations">>;
+        eventTitle: string;
+        question: RegistrationQuestion;
+        eventIndex: number;
+      }> = [];
+
+      for (const [eventIndex, eventId] of eventIds.entries()) {
         const event = questionsByEvent.get(eventId);
         if (!event) continue;
-        for (const column of buildRegistrationQuestionCsvColumns<Doc<"registrations">>(
+
+        const columns = buildRegistrationQuestionCsvColumns<Doc<"registrations">>(
           event.registrationQuestions
-        )) {
-          let header = column.header;
-          let suffix = 2;
-          while (usedHeaders.has(header.toLowerCase())) {
-            header = `${column.header} (${event.title}${suffix > 2 ? ` ${suffix}` : ""})`;
-            suffix += 1;
-          }
-          usedHeaders.add(header.toLowerCase());
-          registrationQuestionColumns.push({ ...column, header });
+        );
+        const questions = orderQuestionsForDisplay(event.registrationQuestions);
+
+        columns.forEach((column, index) => {
+          const question = questions[index];
+          if (!question) return;
+          questionColumnEntries.push({
+            column,
+            eventTitle: event.title,
+            question,
+            eventIndex,
+          });
+        });
+      }
+
+      questionColumnEntries.sort((a, b) => {
+        const aActive = a.question.archivedAt === undefined;
+        const bActive = b.question.archivedAt === undefined;
+        if (aActive !== bActive) return aActive ? -1 : 1;
+        if (aActive) {
+          return a.question.position - b.question.position || a.eventIndex - b.eventIndex;
         }
+        return (
+          (a.question.archivedAt ?? 0) - (b.question.archivedAt ?? 0) ||
+          a.question.position - b.question.position ||
+          a.eventIndex - b.eventIndex
+        );
+      });
+
+      for (const entry of questionColumnEntries) {
+        let header = entry.column.header;
+        let suffix = 2;
+        while (usedHeaders.has(header.toLowerCase())) {
+          header = `${entry.column.header} (${entry.eventTitle}${suffix > 2 ? ` ${suffix}` : ""})`;
+          suffix += 1;
+        }
+        usedHeaders.add(header.toLowerCase());
+        registrationQuestionColumns.push({ ...entry.column, header });
       }
 
       columns = [

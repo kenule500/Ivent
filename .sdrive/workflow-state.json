@@ -839,8 +839,8 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "backlog",
-          "currentStep": "specification",
+          "phase": "ongoing",
+          "currentStep": "implementation",
           "gates": {
             "specification": "approved",
             "planning": "approved",
@@ -878,6 +878,19 @@
               "actor": "Developer",
               "previousValue": "pending",
               "timestamp": "2026-12-03T21:10:17.318Z"
+            },
+            {
+              "event": "lifecycle_transitioned",
+              "by": "sdrive:apply",
+              "actor": "Developer",
+              "previousValue": "backlog",
+              "newValue": "ongoing",
+              "timestamp": "2026-12-09T16:47:43.265Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "sdrive:apply",
+              "timestamp": "2026-12-09T16:47:43.265Z"
             }
           ]
         }

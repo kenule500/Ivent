@@ -83,7 +83,7 @@ export type AnswerValidationResult =
   | { ok: false; errors: Record<string, string> };
 
 const SINGLE_LINE_BREAK = /[\r\n\u000b\u000c\u2028\u2029]/;
-const SINGLE_LINE_CONTROL = /[\u0000-\u0008\u000e-\u001f\u007f]/;
+const SINGLE_LINE_CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 
 export function isRegistrationQuestionType(
   value: string

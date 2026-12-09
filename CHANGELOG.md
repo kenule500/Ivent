@@ -36,6 +36,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Admin invites** — create, resend, revoke, and delete admin invitations, with a
   7-day expiry and a daily cron that marks expired invites.
 - **Admin settings** — the signed-in admin's profile and notification preferences.
+- **Custom registration questions** — organizers with `edit_event` can add up to 10 active
+  questions (50 total per event) across short text, long text, single select, and checkbox,
+  with help text, reordering, and archive/restore. The public form collects answers, the
+  attendee card shows them, and both registration CSV exports append active question
+  columns in position order followed by archived columns in archival order. Checkbox
+  answers are joined with `; ` for display and export.
 
 ### Changed
 
