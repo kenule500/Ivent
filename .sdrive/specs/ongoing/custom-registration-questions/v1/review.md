@@ -2,11 +2,11 @@
 status: PASS
 feature: custom-registration-questions
 version: v1
-commit: c488c7d9ac319b53246bc3a8683830567e1ce9a9
+commit: bffc937d870937a7aff7b49a455123269126b2f2
 branch: feature/custom-registration-questions
 base: main
 reviewedBy: Developer
-reviewedAt: 2026-12-09T23:29:25.228Z
+reviewedAt: 2026-12-09T23:45:50.769Z
 coverage: 100
 evidence: .sdrive/governance/custom-registration-questions/v1/test-evidence.json
 ---
@@ -19,7 +19,7 @@ evidence: .sdrive/governance/custom-registration-questions/v1/test-evidence.json
 - **Date:** 2026-12-09
 - **Reviewer:** Developer (independence not established: no feature assignee is recorded)
 - **Version:** v1
-- **Commit:** c488c7d9ac319b53246bc3a8683830567e1ce9a9
+- **Commit:** bffc937d870937a7aff7b49a455123269126b2f2
 - **Branch / base:** `feature/custom-registration-questions` / `main`
 
 All prior blocking findings are closed. The production dependency graph is clean after
