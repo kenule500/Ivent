@@ -42,6 +42,6 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     period: 1 * MINUTE,
     capacity: 20,
   },
-  // Public registration submissions per signed-in user (BP-007, NFR-003).
-  registerForEvent: { kind: "fixed window", rate: 10, period: 60 * MINUTE },
+  // Public registration submissions per signed-in user (BP-007, NFR-003: 10/minute).
+  registerForEvent: { kind: "fixed window", rate: 10, period: 1 * MINUTE },
 });
