@@ -1,0 +1,429 @@
+{
+  "feature": "organizer-public-profile-and-verified-badge",
+  "title": "Organizer public profile and verified badge",
+  "version": 1,
+  "overview": {
+    "problemStatement": "Organizers currently exist only as a name attached to an event. Attendees cannot browse an organizer's other events, and there is no trustworthy way to distinguish a real, accountable organizer from an anonymous account. A self-asserted badge would be worse than no badge.",
+    "proposedSolution": "Give each organizer an optional public profile with a stable URL, bio, logo, website, location, and a list of their upcoming and past events. Add an operator-reviewed verification workflow: an organizer submits business details, an admin approves or rejects the request, and only an approved, published profile displays a verified badge.",
+    "targetAudience": "Organizers who want a credible public presence; attendees deciding whether an event and its organizer are trustworthy; admins who review verification requests.",
+    "assumptions": [
+      "The confirmed feature name is organizer-public-profile-and-verified-badge; it targets Product Plan item BP-012 and merges into main from feature/BP-012.",
+      "BP-011 remains backlog. It is a product-sequencing dependency, not a runtime dependency.",
+      "Verification is a manual operator process; no KYC vendor, automated domain check, document upload, or government-ID validation is introduced.",
+      "A profile is public only when the organizer explicitly publishes it.",
+      "Publishing requires at least one event owned by the organizer.",
+      "Public profile URLs are /organizers/<slug>.",
+      "Profile fields have explicit type, length, format, and HTTPS constraints.",
+      "An organizer has at most one pending verification request.",
+      "The public page shows at most 24 upcoming events and 12 past events in one query."
+    ],
+    "outOfScope": [
+      "Automated identity, domain, or business-registration verification.",
+      "KYC vendors, document or image uploads, paid verification.",
+      "Organizer followers, reviews, ratings, messaging, or a public attendee list.",
+      "Custom domains for organizer pages (BP-006).",
+      "Post-event reports or attendance analytics (BP-011).",
+      "Multi-language profile copy (BP-014)."
+    ]
+  },
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Build and publish an organizer profile",
+      "role": "organizer",
+      "want": "a public profile with my identity and events",
+      "benefit": "attendees can learn who I am and find my other events",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-001",
+          "text": "Given a signed-in organizer, when they create or update their profile with valid fields, then the profile is persisted to their own account, the editor shows the saved values, and an audit entry records the change without storing the bio body, contact email, or verification evidence."
+        },
+        {
+          "id": "AC-002",
+          "text": "Given a caller who is not the profile owner and not an admin, when they attempt to read or mutate the private profile, then the request is rejected with the standard access-denied error and no data is changed or returned."
+        },
+        {
+          "id": "AC-003",
+          "text": "Given a proposed profile, when the display name, slug, bio, logo URL, website URL, location, or contact email violates its type, length, format, or HTTPS rule, then the save is rejected with a field-level message and no partial profile is written."
+        },
+        {
+          "id": "AC-004",
+          "text": "Given a proposed slug, when it is malformed, reserved, already used by another profile, or the owner is changing the slug after first publish, then the save is rejected and the existing slug is unchanged."
+        },
+        {
+          "id": "AC-005",
+          "text": "Given an owner with at least one event, when they publish or unpublish their profile, then the public visibility changes immediately and an audit entry records the action; publishing with no owned event is rejected."
+        }
+      ]
+    },
+    {
+      "id": "US-002",
+      "title": "See a trustworthy public organizer page",
+      "role": "attendee",
+      "want": "to view an organizer's profile and verified status",
+      "benefit": "attendees can decide whether to trust and follow their events",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-006",
+          "text": "Given a published profile, when an attendee opens /organizers/<slug>, then they see the display name, bio, logo, website, location, public contact email when set, verification badge when eligible, up to 24 upcoming events, and up to 12 past events, with no draft or deleted events."
+        },
+        {
+          "id": "AC-007",
+          "text": "Given an unpublished or unknown slug, when an attendee opens the public URL, then the page returns not-found and exposes no private profile fields."
+        },
+        {
+          "id": "AC-008",
+          "text": "Given an event whose organizer has a published profile, when an attendee views the event page, then the organizer name links to that profile and the verified badge appears only when the profile is verified."
+        },
+        {
+          "id": "AC-009",
+          "text": "Given a profile with verificationStatus=verified but isPublished=false, or a profile with any non-verified status, when any public surface renders the organizer, then no verified badge is shown."
+        },
+        {
+          "id": "AC-010",
+          "text": "Given any public profile or event response, when it is inspected, then it contains only the public projection: no legal name, business email, evidence note, decision reason, admin identity, or internal verification identifiers."
+        }
+      ]
+    },
+    {
+      "id": "US-003",
+      "title": "Request and review verification",
+      "role": "organizer and admin",
+      "want": "to request verification and have an operator review it",
+      "benefit": "the badge means a person actually reviewed the organizer",
+      "acceptanceCriteria": [
+        {
+          "id": "AC-011",
+          "text": "Given an organizer without a pending request, when they submit valid legal name, business email, optional business URL, and an evidence note, then a pending request is created, the profile status becomes pending, and an audit entry records the submission without the private values."
+        },
+        {
+          "id": "AC-012",
+          "text": "Given an organizer with a pending request, when they submit again, then the second request is rejected and the first remains pending; the organizer may withdraw the pending request instead."
+        },
+        {
+          "id": "AC-013",
+          "text": "Given an admin opens the verification queue, when pending requests exist, then only an admin or super-admin can list them, and the queue shows the profile, legal name, business email, business URL, evidence note, and submission time."
+        },
+        {
+          "id": "AC-014",
+          "text": "Given a pending request, when an admin approves it, then the request becomes approved, the profile becomes verified with a verification timestamp, the badge becomes eligible, and an audit entry records the decision."
+        },
+        {
+          "id": "AC-015",
+          "text": "Given a pending request, when an admin rejects it with a reason, then the request becomes rejected, the profile becomes rejected, no badge is shown, and the organizer sees the reason; the organizer may reapply."
+        },
+        {
+          "id": "AC-016",
+          "text": "Given a verified profile, when an admin revokes verification with a reason, then the profile becomes revoked, the badge disappears from all public surfaces immediately, and an audit entry records the revocation."
+        },
+        {
+          "id": "AC-017",
+          "text": "Given an organizer exceeds the profile-write or verification-submit limit, when they retry inside the window, then the request is rejected with the generic retry message and nothing is written."
+        },
+        {
+          "id": "AC-018",
+          "text": "Given a keyboard-only or screen-reader user, when they use the profile editor, verification form, admin queue, public profile, or badge, then every control has a programmatic label, focus is visible, errors are announced and linked, the badge has a text alternative, and the layout remains usable at 360px in dark mode."
+        }
+      ]
+    }
+  ],
+  "functionalRequirements": [
+    {
+      "id": "FR-001",
+      "text": "The schema MUST add optional organizerProfiles and organizerVerificationRequests tables. Existing users and events MUST remain valid without a migration or backfill.",
+      "linkedAcceptanceCriteria": []
+    },
+    {
+      "id": "FR-002",
+      "text": "An authenticated organizer MUST be able to read and upsert only their own profile. Admins MAY read any profile for review but MUST NOT edit an organizer's public copy on their behalf.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-002"
+      ]
+    },
+    {
+      "id": "FR-003",
+      "text": "Profile slugs MUST be lowercase kebab-case, 3-60 characters, unique across profiles, checked case-insensitively, and MUST be immutable after the first publish.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "FR-004",
+      "text": "Publishing MUST require at least one event owned by the organizer; unpublishing MUST hide the public page without deleting the profile or its verification history.",
+      "linkedAcceptanceCriteria": [
+        "AC-005"
+      ]
+    },
+    {
+      "id": "FR-005",
+      "text": "The public profile query MUST return the safe public projection plus at most 24 upcoming and 12 past events owned by that organizer, in one query with no per-event round trip.",
+      "linkedAcceptanceCriteria": [
+        "AC-006",
+        "AC-007"
+      ]
+    },
+    {
+      "id": "FR-006",
+      "text": "The public event page MUST link the organizer name to the published profile and MUST render the verified badge only under the rules in FR-009.",
+      "linkedAcceptanceCriteria": [
+        "AC-008",
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-007",
+      "text": "An organizer MUST be able to submit one pending verification request, withdraw it, and reapply after a rejection or revocation; a second pending submission MUST be rejected.",
+      "linkedAcceptanceCriteria": [
+        "AC-011",
+        "AC-012"
+      ]
+    },
+    {
+      "id": "FR-008",
+      "text": "An admin or super-admin MUST be able to list pending requests and approve, reject, or revoke verification. Rejection and revocation MUST require a reason.",
+      "linkedAcceptanceCriteria": [
+        "AC-013",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ]
+    },
+    {
+      "id": "FR-009",
+      "text": "The verified badge MUST render only for a published profile whose verification status is verified; pending, rejected, revoked, unverified, and unpublished profiles MUST NOT show it.",
+      "linkedAcceptanceCriteria": [
+        "AC-009"
+      ]
+    },
+    {
+      "id": "FR-010",
+      "text": "All Convex arguments MUST use convex/values; server-side validation MUST enforce type, length, format, HTTPS, slug syntax, reserved slugs, and ownership. Client validation MUST mirror the same rules.",
+      "linkedAcceptanceCriteria": [
+        "AC-003"
+      ]
+    },
+    {
+      "id": "FR-011",
+      "text": "Profile, publish, verification submission, withdrawal, approval, rejection, and revocation events MUST write audit entries that identify the actor and action but do not contain bio text, contact email, legal name, business email, evidence note, or decision reason.",
+      "linkedAcceptanceCriteria": [
+        "AC-001",
+        "AC-011",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ]
+    },
+    {
+      "id": "FR-012",
+      "text": "Profile writes MUST be limited to 10 per minute per user and verification submissions to 3 per hour per user through @convex-dev/rate-limiter; an exceeded limit MUST return a generic retry message and persist nothing.",
+      "linkedAcceptanceCriteria": [
+        "AC-017"
+      ]
+    },
+    {
+      "id": "FR-013",
+      "text": "Public queries and event-page projections MUST omit all private verification fields and MUST NOT expose admin identities, review notes, or internal request identifiers.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    }
+  ],
+  "nonFunctionalRequirements": [
+    {
+      "id": "NFR-001",
+      "text": "All profile and verification functions MUST use secureQuery/secureMutation, or requireAdmin for admin-only reads and decisions, so a Clerk identity is required and no client-supplied user id is trusted.",
+      "linkedAcceptanceCriteria": [
+        "AC-002"
+      ]
+    },
+    {
+      "id": "NFR-002",
+      "text": "Authorization MUST be enforced in Convex: owners may change only their own profile; only admins and super-admins may list requests or decide verification.",
+      "linkedAcceptanceCriteria": [
+        "AC-002",
+        "AC-013"
+      ]
+    },
+    {
+      "id": "NFR-003",
+      "text": "Rate limiting MUST use the existing @convex-dev/rate-limiter component with fixed windows of one minute for profile writes and one hour for verification submissions.",
+      "linkedAcceptanceCriteria": [
+        "AC-017"
+      ]
+    },
+    {
+      "id": "NFR-004",
+      "text": "Server validation MUST reject blank, overlong, malformed, non-HTTPS, control-character, reserved-slug, duplicate-slug, and cross-owner inputs before any write.",
+      "linkedAcceptanceCriteria": [
+        "AC-003",
+        "AC-004"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "text": "Display names, bios, locations, websites, event titles, and badge labels MUST render as text through React's default escaping. No dangerouslySetInnerHTML or HTML interpretation may be introduced.",
+      "linkedAcceptanceCriteria": [
+        "AC-018"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "text": "The feature MUST NOT add environment variables, secrets, tokens, or .env files; existing Clerk and Convex configuration remains the only server configuration.",
+      "linkedAcceptanceCriteria": []
+    },
+    {
+      "id": "NFR-007",
+      "text": "The feature MUST be served over the existing production HTTPS deployment; no new transport or HSTS configuration is introduced.",
+      "linkedAcceptanceCriteria": []
+    },
+    {
+      "id": "NFR-008",
+      "text": "The public profile page MUST load the profile and its event lists in one query, with fixed limits and no unbounded query or per-event fetch.",
+      "linkedAcceptanceCriteria": [
+        "AC-006"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "text": "The editor, verification form, admin queue, public page, and badge MUST be keyboard-operable and accessible: programmatic labels, fieldset/legend for grouped controls, announced and linked errors, visible focus, a text alternative for the badge, and a usable 360px dark-mode layout.",
+      "linkedAcceptanceCriteria": [
+        "AC-018"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "text": "Verification decisions and profile changes MUST be recorded in the existing append-only audit log, and the audit entry MUST NOT contain the private values listed in FR-011.",
+      "linkedAcceptanceCriteria": [
+        "AC-011",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ]
+    },
+    {
+      "id": "NFR-011",
+      "text": "Private verification data MUST be readable only by the requesting organizer and admins; public projections MUST be explicit allow-lists, not spreads of the stored document.",
+      "linkedAcceptanceCriteria": [
+        "AC-010"
+      ]
+    }
+  ],
+  "edgeCases": [
+    {
+      "id": "EC-001",
+      "description": "Two organizers try to claim the same slug at the same time.",
+      "expectedBehavior": "The second write is rejected without corrupting the first profile."
+    },
+    {
+      "id": "EC-002",
+      "description": "An organizer changes their display name after verification.",
+      "expectedBehavior": "The verified status remains, but the public page shows the new name and the audit records the change."
+    },
+    {
+      "id": "EC-003",
+      "description": "An organizer unpublishes while a verification request is pending.",
+      "expectedBehavior": "The request remains reviewable, but no badge or public page is shown until republished."
+    },
+    {
+      "id": "EC-004",
+      "description": "An admin approves a request after the organizer withdrew it.",
+      "expectedBehavior": "The stale decision is rejected and no status changes."
+    },
+    {
+      "id": "EC-005",
+      "description": "An organizer with no events tries to publish.",
+      "expectedBehavior": "The action is rejected with a message explaining the event requirement."
+    },
+    {
+      "id": "EC-006",
+      "description": "An organizer's only event is deleted after publishing.",
+      "expectedBehavior": "The profile remains stored but the public page shows an honest empty state and no verification is implied."
+    },
+    {
+      "id": "EC-007",
+      "description": "A profile is verified and then the organizer changes their website to an invalid URL.",
+      "expectedBehavior": "The save is rejected and the verified status is unchanged."
+    },
+    {
+      "id": "EC-008",
+      "description": "A public request asks for a profile whose slug was changed before first publish.",
+      "expectedBehavior": "Only the current slug resolves and the old slug returns not-found."
+    },
+    {
+      "id": "EC-009",
+      "description": "A rate-limited verification submission arrives while a request is already pending.",
+      "expectedBehavior": "The generic limit response is returned and the pending request is untouched."
+    },
+    {
+      "id": "EC-010",
+      "description": "An admin rejects a request with a reason containing HTML.",
+      "expectedBehavior": "The organizer sees the reason as text."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "Convex",
+      "type": "library",
+      "notes": "Schema, queries, mutations, indexes, and audit writes."
+    },
+    {
+      "name": "Clerk",
+      "type": "service",
+      "notes": "Existing identity for organizers and admins."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "notes": "Profile-write and verification-submit limits."
+    },
+    {
+      "name": "convex/helpers.ts",
+      "type": "internal",
+      "notes": "Existing secureQuery, secureMutation, and requireAdmin patterns."
+    },
+    {
+      "name": "convex/audit.ts",
+      "type": "internal",
+      "notes": "Existing append-only audit log and admin audit view."
+    },
+    {
+      "name": "Existing event page and design system",
+      "type": "internal",
+      "notes": "Organizer name link, badge, cards, form controls."
+    }
+  ],
+  "risks": [
+    {
+      "id": "RISK-001",
+      "description": "A self-asserted badge would damage trust.",
+      "mitigation": "Making every badge conditional on an admin-approved request and covering unpublished, pending, rejected, and revoked states."
+    },
+    {
+      "id": "RISK-002",
+      "description": "Verification evidence is sensitive business data.",
+      "mitigation": "Private tables, explicit public projections, admin-only queries, and audit entries that omit the values."
+    },
+    {
+      "id": "RISK-003",
+      "description": "Slug collisions or post-publish slug edits break public links.",
+      "mitigation": "Uniqueness checks, reserved names, and immutability after first publish."
+    },
+    {
+      "id": "RISK-004",
+      "description": "Public profile queries could become unbounded or N+1.",
+      "mitigation": "Fixed event limits and a single profile query."
+    },
+    {
+      "id": "RISK-005",
+      "description": "Organizer copy could inject markup.",
+      "mitigation": "React text rendering and no HTML interpretation."
+    },
+    {
+      "id": "RISK-006",
+      "description": "Manual review can stall or be inconsistent.",
+      "mitigation": "A queue, required decision reasons, audit history, and an explicit operator process documented in the plan."
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "feature": "organizer-public-profile-and-verified-badge",
+  "version": 1,
+  "rows": [
+    {
+      "requirementId": "FR-001",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-011",
+        "AC-013"
+      ],
+      "taskIds": [
+        "T1.1"
+      ],
+      "testIds": [
+        "TEST-101"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: data model and shared domain"
+    },
+    {
+      "requirementId": "FR-002",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-002"
+      ],
+      "taskIds": [
+        "T2.1",
+        "T5.1"
+      ],
+      "testIds": [
+        "TEST-102",
+        "TEST-111"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: organizer profile backend"
+    },
+    {
+      "requirementId": "FR-003",
+      "acceptanceCriteriaIds": [
+        "AC-003",
+        "AC-004"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T2.1",
+        "T5.1"
+      ],
+      "testIds": [
+        "TEST-103",
+        "TEST-104"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: shared profile domain"
+    },
+    {
+      "requirementId": "FR-004",
+      "acceptanceCriteriaIds": [
+        "AC-005"
+      ],
+      "taskIds": [
+        "T2.2",
+        "T5.1"
+      ],
+      "testIds": [
+        "TEST-105"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: organizer profile backend"
+    },
+    {
+      "requirementId": "FR-005",
+      "acceptanceCriteriaIds": [
+        "AC-006",
+        "AC-007"
+      ],
+      "taskIds": [
+        "T2.3",
+        "T4.2"
+      ],
+      "testIds": [
+        "TEST-106",
+        "TEST-107"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: public profile query"
+    },
+    {
+      "requirementId": "FR-006",
+      "acceptanceCriteriaIds": [
+        "AC-008",
+        "AC-009"
+      ],
+      "taskIds": [
+        "T3.4",
+        "T4.3"
+      ],
+      "testIds": [
+        "TEST-108"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: public event integration"
+    },
+    {
+      "requirementId": "FR-007",
+      "acceptanceCriteriaIds": [
+        "AC-011",
+        "AC-012"
+      ],
+      "taskIds": [
+        "T3.1",
+        "T5.2"
+      ],
+      "testIds": [
+        "TEST-109",
+        "TEST-110"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: verification backend"
+    },
+    {
+      "requirementId": "FR-008",
+      "acceptanceCriteriaIds": [
+        "AC-013",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ],
+      "taskIds": [
+        "T3.2",
+        "T3.3",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-111",
+        "TEST-112",
+        "TEST-113",
+        "TEST-114"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: admin verification queue"
+    },
+    {
+      "requirementId": "FR-009",
+      "acceptanceCriteriaIds": [
+        "AC-009"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T2.3",
+        "T3.3",
+        "T4.1",
+        "T4.2",
+        "T4.3"
+      ],
+      "testIds": [
+        "TEST-108",
+        "TEST-115"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: badge eligibility"
+    },
+    {
+      "requirementId": "FR-010",
+      "acceptanceCriteriaIds": [
+        "AC-003"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T2.1",
+        "T3.1",
+        "T5.1",
+        "T5.2"
+      ],
+      "testIds": [
+        "TEST-103",
+        "TEST-116"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: shared validation"
+    },
+    {
+      "requirementId": "FR-011",
+      "acceptanceCriteriaIds": [
+        "AC-001",
+        "AC-011",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ],
+      "taskIds": [
+        "T1.3",
+        "T2.1",
+        "T3.1",
+        "T3.3",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-117"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: audit integration"
+    },
+    {
+      "requirementId": "FR-012",
+      "acceptanceCriteriaIds": [
+        "AC-017"
+      ],
+      "taskIds": [
+        "T1.3",
+        "T2.1",
+        "T3.1"
+      ],
+      "testIds": [
+        "TEST-118"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: rate limiting"
+    },
+    {
+      "requirementId": "FR-013",
+      "acceptanceCriteriaIds": [
+        "AC-010"
+      ],
+      "taskIds": [
+        "T2.3",
+        "T3.2",
+        "T3.4",
+        "T4.2",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-107",
+        "TEST-119"
+      ],
+      "status": "not_started",
+      "planSection": "Architecture: private data projection"
+    },
+    {
+      "requirementId": "NFR-001",
+      "acceptanceCriteriaIds": [
+        "AC-002"
+      ],
+      "taskIds": [
+        "T2.1",
+        "T3.1",
+        "T5.1",
+        "T5.2"
+      ],
+      "testIds": [
+        "TEST-102"
+      ],
+      "status": "not_started",
+      "planSection": "Security: authentication"
+    },
+    {
+      "requirementId": "NFR-002",
+      "acceptanceCriteriaIds": [
+        "AC-002",
+        "AC-013"
+      ],
+      "taskIds": [
+        "T2.1",
+        "T3.2",
+        "T3.3",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-111"
+      ],
+      "status": "not_started",
+      "planSection": "Security: authorization"
+    },
+    {
+      "requirementId": "NFR-003",
+      "acceptanceCriteriaIds": [
+        "AC-017"
+      ],
+      "taskIds": [
+        "T1.3",
+        "T2.1",
+        "T3.1"
+      ],
+      "testIds": [
+        "TEST-118"
+      ],
+      "status": "not_started",
+      "planSection": "Security: rate limiting"
+    },
+    {
+      "requirementId": "NFR-004",
+      "acceptanceCriteriaIds": [
+        "AC-003"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T2.1",
+        "T3.1",
+        "T5.1",
+        "T5.2"
+      ],
+      "testIds": [
+        "TEST-103",
+        "TEST-116"
+      ],
+      "status": "not_started",
+      "planSection": "Security: input validation"
+    },
+    {
+      "requirementId": "NFR-005",
+      "acceptanceCriteriaIds": [
+        "AC-018"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T4.1",
+        "T5.1",
+        "T5.2",
+        "T6.3"
+      ],
+      "testIds": [
+        "TEST-115",
+        "TEST-119"
+      ],
+      "status": "not_started",
+      "planSection": "Security: output escaping"
+    },
+    {
+      "requirementId": "NFR-006",
+      "acceptanceCriteriaIds": [],
+      "taskIds": [
+        "T1.1",
+        "T2.1",
+        "T3.1",
+        "T6.4"
+      ],
+      "testIds": [
+        "TEST-120"
+      ],
+      "status": "not_started",
+      "planSection": "Security: secret hygiene"
+    },
+    {
+      "requirementId": "NFR-007",
+      "acceptanceCriteriaIds": [],
+      "taskIds": [
+        "T4.2"
+      ],
+      "testIds": [
+        "TEST-120"
+      ],
+      "status": "not_started",
+      "planSection": "Operations: HTTPS deployment"
+    },
+    {
+      "requirementId": "NFR-008",
+      "acceptanceCriteriaIds": [
+        "AC-006"
+      ],
+      "taskIds": [
+        "T2.3",
+        "T3.4",
+        "T4.2"
+      ],
+      "testIds": [
+        "TEST-106"
+      ],
+      "status": "not_started",
+      "planSection": "Performance: single public query"
+    },
+    {
+      "requirementId": "NFR-009",
+      "acceptanceCriteriaIds": [
+        "AC-018"
+      ],
+      "taskIds": [
+        "T4.1",
+        "T4.2",
+        "T5.1",
+        "T5.2",
+        "T5.3",
+        "T5.4"
+      ],
+      "testIds": [
+        "TEST-115",
+        "TEST-119"
+      ],
+      "status": "not_started",
+      "planSection": "Accessibility: forms, queue, and badge"
+    },
+    {
+      "requirementId": "NFR-010",
+      "acceptanceCriteriaIds": [
+        "AC-011",
+        "AC-014",
+        "AC-015",
+        "AC-016"
+      ],
+      "taskIds": [
+        "T1.3",
+        "T3.1",
+        "T3.3",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-117"
+      ],
+      "status": "not_started",
+      "planSection": "Security: audit trail"
+    },
+    {
+      "requirementId": "NFR-011",
+      "acceptanceCriteriaIds": [
+        "AC-010"
+      ],
+      "taskIds": [
+        "T1.2",
+        "T2.3",
+        "T3.2",
+        "T4.2",
+        "T5.3"
+      ],
+      "testIds": [
+        "TEST-107",
+        "TEST-119"
+      ],
+      "status": "not_started",
+      "planSection": "Security: private data projection"
+    }
+  ]
+}

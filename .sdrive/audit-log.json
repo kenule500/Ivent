@@ -1495,6 +1495,14 @@
       "event": "feature_archived",
       "prevHash": "054b6ecdb18cadb25b831501b640580a5c3bd27afe9788c37ad8c031a57b465d",
       "hash": "1f799f46e6316323a512260e5dcea047f7a81279865d852d3cee741ec6fb8914"
+    },
+    {
+      "timestamp": "2026-12-10T00:18:35.078Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "event": "feature_created",
+      "prevHash": "1f799f46e6316323a512260e5dcea047f7a81279865d852d3cee741ec6fb8914",
+      "hash": "c7fb95d2519a0a9c1507487276ff2c3e116e2d0b7d283b61bc6503468b67c35b"
     }
   ]
 }

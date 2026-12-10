@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "feature": "organizer-public-profile-and-verified-badge",
+  "phases": [
+    {
+      "phaseId": "P1",
+      "name": "Data model and shared domain",
+      "tasks": [
+        {
+          "id": "T1.1",
+          "title": "Add organizer profile and verification tables",
+          "description": "Add optional organizerProfiles and organizerVerificationRequests tables plus by_user, by_slug, by_verification, by_profile, by_user_status, and by_status_submitted indexes to convex/schema.ts.",
+          "linkedRequirements": [
+            "FR-001",
+            "FR-003",
+            "FR-005",
+            "FR-007"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-011",
+            "AC-013"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.2",
+          "title": "Create shared organizer profile domain module",
+          "description": "Create lib/organizerProfile.ts with bounds, reserved slugs, slug/email/HTTPS validation, public projections, and badge eligibility.",
+          "linkedRequirements": [
+            "FR-003",
+            "FR-009",
+            "FR-010",
+            "NFR-004",
+            "NFR-005",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003",
+            "AC-004",
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T1.3",
+          "title": "Add rate limits and audit actions",
+          "description": "Add organizerProfileWrite (10/minute) and verificationSubmit (3/hour) limiters, and audit actions for profile and verification events without private values.",
+          "linkedRequirements": [
+            "FR-011",
+            "FR-012",
+            "NFR-003",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-011",
+            "AC-014",
+            "AC-015",
+            "AC-016",
+            "AC-017"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P2",
+      "name": "Organizer profile backend",
+      "tasks": [
+        {
+          "id": "T2.1",
+          "title": "Implement owner profile read and upsert",
+          "description": "Add organizerProfiles.getMine and upsert with secureMutation, ownership, applyRateLimit, slug uniqueness/immutability, validation, and audit metadata.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-003",
+            "FR-010",
+            "FR-011",
+            "FR-012"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-004",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.2",
+          "title": "Implement publish and unpublish",
+          "description": "Add setPublished with an owned-event check, publishedAt, audit entry, and public path response.",
+          "linkedRequirements": [
+            "FR-004",
+            "FR-011",
+            "FR-012"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-005"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T2.3",
+          "title": "Implement single-query public profile",
+          "description": "Add getPublicBySlug returning an allow-listed organizer, up to 24 upcoming and 12 past non-cancelled events, and null for unpublished/unknown slugs.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-009",
+            "FR-013",
+            "NFR-008",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006",
+            "AC-007",
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P3",
+      "name": "Verification backend",
+      "tasks": [
+        {
+          "id": "T3.1",
+          "title": "Implement organizer verification submission",
+          "description": "Add getMine, submit, and withdraw with private validation, one-pending enforcement, status transitions, rate limit, and audit writes.",
+          "linkedRequirements": [
+            "FR-007",
+            "FR-010",
+            "FR-011",
+            "FR-012",
+            "NFR-001",
+            "NFR-002",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-011",
+            "AC-012",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.2",
+          "title": "Implement admin verification queue",
+          "description": "Add listForAdmin with requireAdmin, status filter, bounded results, and private evidence projection.",
+          "linkedRequirements": [
+            "FR-008",
+            "FR-013",
+            "NFR-002",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-013"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.3",
+          "title": "Implement approve, reject, and revoke",
+          "description": "Add admin decisions with pending guards, reason validation, atomic profile status updates, audit entries, and badge eligibility changes.",
+          "linkedRequirements": [
+            "FR-008",
+            "FR-009",
+            "FR-011",
+            "NFR-002",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-014",
+            "AC-015",
+            "AC-016"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T3.4",
+          "title": "Expose organizer summary on public events",
+          "description": "Extend the public event query with an allow-listed organizer display name, slug, and verified flag without private fields.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-009",
+            "FR-013",
+            "NFR-008"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-008",
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P4",
+      "name": "Public surfaces",
+      "tasks": [
+        {
+          "id": "T4.1",
+          "title": "Build accessible verified badge",
+          "description": "Create VerifiedBadge with visible text, SVG title, focus-safe markup, and eligibility guard; add badge styles for light and dark mode.",
+          "linkedRequirements": [
+            "FR-009",
+            "NFR-005",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-009",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.2",
+          "title": "Build public organizer profile page",
+          "description": "Create /organizers/[slug] with metadata, not-found handling, identity block, links, badge, upcoming/past event cards, and empty states.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-009",
+            "FR-013",
+            "NFR-008",
+            "NFR-009",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006",
+            "AC-007",
+            "AC-009",
+            "AC-010",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T4.3",
+          "title": "Link organizer profile from event page",
+          "description": "Update the public event page to link the organizer name and render the verified badge only when eligible.",
+          "linkedRequirements": [
+            "FR-006",
+            "FR-009",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-008",
+            "AC-009",
+            "AC-018"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P5",
+      "name": "Organizer and admin UI",
+      "tasks": [
+        {
+          "id": "T5.1",
+          "title": "Build organizer profile editor",
+          "description": "Create /organizer/profile with form hydration, shared validation, field errors, slug explanation, save, publish, unpublish, and public preview link.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-003",
+            "FR-004",
+            "FR-010",
+            "NFR-001",
+            "NFR-002",
+            "NFR-004",
+            "NFR-005",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-003",
+            "AC-004",
+            "AC-005",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.2",
+          "title": "Build verification request page",
+          "description": "Create /organizer/verification showing status, private form, pending state, rejection reason, withdraw, and reapply guidance.",
+          "linkedRequirements": [
+            "FR-007",
+            "FR-010",
+            "NFR-001",
+            "NFR-004",
+            "NFR-005",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-011",
+            "AC-012",
+            "AC-015",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.3",
+          "title": "Build admin verification queue page",
+          "description": "Create /admin/verifications with pending queue, evidence, approve/reject/revoke controls, required reasons, loading/error states, and audit-safe copy.",
+          "linkedRequirements": [
+            "FR-008",
+            "FR-011",
+            "FR-013",
+            "NFR-002",
+            "NFR-009",
+            "NFR-010",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-013",
+            "AC-014",
+            "AC-015",
+            "AC-016",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T5.4",
+          "title": "Add organizer navigation links",
+          "description": "Expose Profile and Verification in the organizer navigation without changing attendee navigation.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-007",
+            "NFR-009"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-011"
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "phaseId": "P6",
+      "name": "Verification and evidence",
+      "tasks": [
+        {
+          "id": "T6.1",
+          "title": "Add domain unit tests",
+          "description": "Cover slug normalization, reserved names, URL/email/bounds validation, explicit public projection, and badge eligibility.",
+          "linkedRequirements": [
+            "FR-003",
+            "FR-009",
+            "FR-010",
+            "NFR-004",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-003",
+            "AC-004",
+            "AC-009",
+            "AC-010"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.2",
+          "title": "Add backend integration tests",
+          "description": "Cover ownership, publish-without-event, slug collision/immutability, one-pending request, stale decision guards, approval/rejection/revocation, audit omissions, and rate limits.",
+          "linkedRequirements": [
+            "FR-002",
+            "FR-004",
+            "FR-007",
+            "FR-008",
+            "FR-011",
+            "FR-012",
+            "NFR-001",
+            "NFR-002",
+            "NFR-003",
+            "NFR-010"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-001",
+            "AC-002",
+            "AC-005",
+            "AC-011",
+            "AC-012",
+            "AC-014",
+            "AC-015",
+            "AC-016",
+            "AC-017"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.3",
+          "title": "Add UI and accessibility tests",
+          "description": "Cover public projection, not-found, badge states, event-page link, editor errors, admin authorization, accessible names, and 360px layout assumptions.",
+          "linkedRequirements": [
+            "FR-005",
+            "FR-006",
+            "FR-009",
+            "FR-013",
+            "NFR-005",
+            "NFR-009",
+            "NFR-011"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-006",
+            "AC-007",
+            "AC-008",
+            "AC-009",
+            "AC-010",
+            "AC-018"
+          ],
+          "completed": false
+        },
+        {
+          "id": "T6.4",
+          "title": "Run typecheck, lint, and full test suite",
+          "description": "Run npm run typecheck, npm run lint, and the full Vitest suite; fix regressions before requesting review.",
+          "linkedRequirements": [
+            "FR-010",
+            "FR-012",
+            "NFR-001",
+            "NFR-002",
+            "NFR-004"
+          ],
+          "linkedAcceptanceCriteria": [
+            "AC-017",
+            "AC-018"
+          ],
+          "completed": false
+        }
+      ]
+    }
+  ]
+}
