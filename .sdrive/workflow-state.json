@@ -925,7 +925,7 @@
           "phase": "backlog",
           "currentStep": "specification",
           "gates": {
-            "specification": "pending",
+            "specification": "approved",
             "planning": "pending",
             "implementation": "pending",
             "review": "pending"
@@ -940,6 +940,13 @@
               "event": "plan_and_tasks_drafted",
               "by": "sdrive:propose",
               "timestamp": "2026-12-10T00:29:10.026Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-10T00:34:38.944Z"
             }
           ]
         }
