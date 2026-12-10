@@ -32,6 +32,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getCategoryIcon, getCategoryLabel } from "@/lib/data";
+import { VerifiedBadge } from "@/components/organizers/VerifiedBadge";
 import dynamic from "next/dynamic";
 import { useConvexQuery } from "@/hooks/useConvexQuery";
 
@@ -299,7 +300,19 @@ export default function EventDetailPage() {
                     </AvatarFallback>
                   </Avatar>
                   <div>
-                    <p className="font-semibold">{event.organizerName}</p>
+                    {event.organizerProfile ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/organizers/${event.organizerProfile.slug}`}
+                          className="font-semibold underline-offset-4 hover:underline"
+                        >
+                          {event.organizerProfile.displayName}
+                        </Link>
+                        {event.organizerProfile.isVerified ? <VerifiedBadge /> : null}
+                      </div>
+                    ) : (
+                      <p className="font-semibold">{event.organizerName}</p>
+                    )}
                     <p className="text-sm text-muted-foreground">
                       Event Organizer
                     </p>

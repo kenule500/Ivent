@@ -460,8 +460,8 @@
   },
   "apiContracts": [
     {
-      "method": "POST",
-      "path": "convex.organizerProfiles.getMine",
+      "method": "GET",
+      "path": "convex/organizerProfiles:getMine",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -470,8 +470,8 @@
       ]
     },
     {
-      "method": "POST",
-      "path": "convex.organizerProfiles.getPublicBySlug",
+      "method": "GET",
+      "path": "convex/organizerProfiles:getPublicBySlug",
       "action": "create",
       "authenticationRequired": false,
       "linkedRequirements": [
@@ -483,7 +483,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerProfiles.upsert",
+      "path": "convex/organizerProfiles:upsert",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -495,7 +495,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerProfiles.setPublished",
+      "path": "convex/organizerProfiles:setPublished",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -504,8 +504,8 @@
       ]
     },
     {
-      "method": "POST",
-      "path": "convex.organizerVerification.getMine",
+      "method": "GET",
+      "path": "convex/organizerVerification:getMine",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -515,7 +515,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerVerification.submit",
+      "path": "convex/organizerVerification:submit",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -527,7 +527,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerVerification.withdraw",
+      "path": "convex/organizerVerification:withdraw",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -535,8 +535,8 @@
       ]
     },
     {
-      "method": "POST",
-      "path": "convex.organizerVerification.listForAdmin",
+      "method": "GET",
+      "path": "convex/organizerVerification:listForAdmin",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -547,7 +547,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerVerification.approve",
+      "path": "convex/organizerVerification:approve",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -558,7 +558,7 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerVerification.reject",
+      "path": "convex/organizerVerification:reject",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
@@ -569,58 +569,13 @@
     },
     {
       "method": "POST",
-      "path": "convex.organizerVerification.revoke",
+      "path": "convex/organizerVerification:revoke",
       "action": "create",
       "authenticationRequired": true,
       "linkedRequirements": [
         "FR-008",
         "FR-009",
         "FR-011"
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "app.organizers.[slug]",
-      "action": "create",
-      "authenticationRequired": false,
-      "linkedRequirements": [
-        "FR-005",
-        "FR-009",
-        "NFR-008",
-        "NFR-009"
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "app.organizer.profile",
-      "action": "create",
-      "authenticationRequired": true,
-      "linkedRequirements": [
-        "FR-002",
-        "FR-003",
-        "FR-004",
-        "NFR-001"
-      ]
-    },
-    {
-      "method": "POST",
-      "path": "app.organizer.verification",
-      "action": "create",
-      "authenticationRequired": true,
-      "linkedRequirements": [
-        "FR-007",
-        "NFR-001"
-      ]
-    },
-    {
-      "method": "GET",
-      "path": "app.admin.verifications",
-      "action": "create",
-      "authenticationRequired": true,
-      "linkedRequirements": [
-        "FR-008",
-        "FR-013",
-        "NFR-002"
       ]
     }
   ],

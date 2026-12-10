@@ -1,6 +1,6 @@
 ---
 title: Organizer public profile and verified badge
-status: backlog
+status: ongoing
 version: v1
 created: 2026-12-10
 updated: 2026-12-10

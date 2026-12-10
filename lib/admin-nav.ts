@@ -76,6 +76,13 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     description: "Accounts, roles, and bans",
   },
   {
+    href: "/admin/verifications",
+    label: "Organizer verification",
+    icon: ShieldCheck,
+    group: "Audience",
+    description: "Review organizer business details and badges",
+  },
+  {
     href: "/admin/feedback",
     label: "Feedback inbox",
     icon: MessageSquare,

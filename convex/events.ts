@@ -161,6 +161,11 @@ export const getEventBySlug = query({
 
     const settings = withDefaults(await readSettings(ctx));
 
+    const organizerProfile = await ctx.db
+      .query("organizerProfiles")
+      .withIndex("by_user", (q) => q.eq("userId", event.organizerId))
+      .unique();
+
     return {
       ...event,
       currency: resolveEventCurrency(event, settings.defaultCurrency),
@@ -169,6 +174,17 @@ export const getEventBySlug = query({
         event.registrationQuestions
       ),
       sponsors,
+      // Explicit public projection: no private verification fields (FR-013).
+      organizerProfile:
+        organizerProfile && organizerProfile.isPublished
+          ? {
+              slug: organizerProfile.slug,
+              displayName: organizerProfile.displayName,
+              isVerified:
+                organizerProfile.isPublished &&
+                organizerProfile.verificationStatus === "verified",
+            }
+          : null,
     };
   },
 });
