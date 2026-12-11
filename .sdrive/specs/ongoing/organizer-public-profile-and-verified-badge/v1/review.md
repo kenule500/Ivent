@@ -2,11 +2,11 @@
 status: PASS
 feature: organizer-public-profile-and-verified-badge
 version: v1
-commit: 68b8d811c972f4043a9ebb0d39bcd573ca0be08a
+commit: 503aefe
 branch: feature/BP-012
 base: main
 reviewedBy: Developer
-reviewedAt: 2026-12-11T15:25:18.296Z
+reviewedAt: 2026-12-11T15:49:08.981Z
 coverage: 100
 evidence: .sdrive/governance/organizer-public-profile-and-verified-badge/v1/test-evidence.json
 ---
@@ -18,11 +18,11 @@ evidence: .sdrive/governance/organizer-public-profile-and-verified-badge/v1/test
 - **Date:** 2026-12-10
 - **Reviewer:** Developer (independent: no — implemented and tested by the same agent)
 - **Version:** v1
-- **Commit:** 68b8d811c972f4043a9ebb0d39bcd573ca0be08a
+- **Commit:** 503aefe (reviewed source) — the evidence committed in 503aefe refreshes test-evidence.json only
 - **Branch / base:** feature/BP-012 / main
 
 ## 2. Evidence
-- Test evidence: `.sdrive/governance/organizer-public-profile-and-verified-badge/v1/test-evidence.json` — exit 0, 0 failed, recorded at c7e0a34. Counters read 0/0/0 because `npm test` uses Vitest’s default reporter; `.sdrive/reports/tests/raw/organizer-profile-vitest.json` (88/88) and a full-suite run (496/496) corroborate the pass.
+- Test evidence: `.sdrive/governance/organizer-public-profile-and-verified-badge/v1/test-evidence.json` — exit 0, 0 failed, recorded at 417c133; the one later commit (503aefe) refreshes this file and no source. Counters read 0/0/0 because `npm test` uses Vitest’s default reporter; `.sdrive/reports/tests/raw/organizer-profile-vitest.json` (88/88) corroborates the pass. A first attempt hit one flaky 20s timeout in an unrelated `admin-dashboard-update` test that passes in isolation and passed on the immediate re-run.
 - Test report: `.sdrive/reports/tests/test-report-organizer-public-profile-and-verified-badge-v1-2026-12-10.md`
 - Verification: `.sdrive/governance/organizer-public-profile-and-verified-badge/v1/verification.json` — WARN, 66 matched / 0 missing / 50 extra
 - Audit chain: `.sdrive/audit-log.json` — `sdrive audit:verify` reports 142 hashed events verified, chain unbroken
