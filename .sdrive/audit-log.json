@@ -1561,6 +1561,28 @@
       "event": "test_passed",
       "prevHash": "f4369e838b20e9642c6d9cd8f4d6818438755f81e3c2ee670c48b8d921a44977",
       "hash": "402c628305730ad674fe65ae5a7977384e22a0e7107c3dd11c928103c4b4e831"
+    },
+    {
+      "timestamp": "2026-12-11T15:41:51.740Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 1,
+      "event": "test_failed",
+      "prevHash": "402c628305730ad674fe65ae5a7977384e22a0e7107c3dd11c928103c4b4e831",
+      "hash": "c200d5112a3163fbcbe96de54a0224d114ffd43f14948f41ab813be1a158c1d3"
+    },
+    {
+      "timestamp": "2026-12-11T15:48:17.362Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 285513,
+      "event": "test_passed",
+      "prevHash": "c200d5112a3163fbcbe96de54a0224d114ffd43f14948f41ab813be1a158c1d3",
+      "hash": "da7bcaaac4b8de5d551ffade0a08c19fefccc59e84c22fc7db7c33985bb0c554"
     }
   ]
 }
