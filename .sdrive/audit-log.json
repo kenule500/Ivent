@@ -1595,6 +1595,15 @@
       "event": "gate_approved",
       "prevHash": "da7bcaaac4b8de5d551ffade0a08c19fefccc59e84c22fc7db7c33985bb0c554",
       "hash": "5dd0539a4db75731b1c0da290c7c07abbe52a76c906b63d0b95e36ae6d9e3629"
+    },
+    {
+      "timestamp": "2026-12-11T16:57:28.941Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "event": "feature_archived",
+      "prevHash": "5dd0539a4db75731b1c0da290c7c07abbe52a76c906b63d0b95e36ae6d9e3629",
+      "hash": "136adf47672334bb4dbdbc7d52148df447329b6bd607fe3b6567d4d519a999cd"
     }
   ]
 }
