@@ -8,7 +8,7 @@ import { Button, buttonVariants } from './ui/button';
 import { Authenticated, Unauthenticated } from 'convex/react';
 import { BarLoader } from 'react-spinners';
 import { useStoreUser } from '@/hooks/useStoreUser';
-import { CalendarDays, Crown, Plus, Ticket } from 'lucide-react';
+import { BadgeCheck, CalendarDays, Crown, Plus, Ticket, UserRound } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import { useOnboarding } from '@/hooks/use-onboarding';
 import SearchLocationBar from './search-location-bar';
@@ -78,6 +78,8 @@ const Header = () => {
                 <UserButton.MenuItems>
                   <UserButton.Link label='My Tickets' labelIcon={<Ticket size={16} />} href="/my-tickets" />
                   <UserButton.Link label='My Events' labelIcon={<CalendarDays size={16} />} href="/my-events" />
+              <UserButton.Link label='Organizer Profile' labelIcon={<UserRound size={16} />} href="/organizer/profile" />
+              <UserButton.Link label='Verification' labelIcon={<BadgeCheck size={16} />} href="/organizer/verification" />
                 </UserButton.MenuItems>
               </UserButton>
             </Authenticated>

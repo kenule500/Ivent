@@ -42,6 +42,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
     period: 1 * MINUTE,
     capacity: 20,
   },
+  // Organizer public-profile writes (BP-012, FR-012: 10/minute).
+  organizerProfileWrite: { kind: "fixed window", rate: 10, period: 1 * MINUTE },
+  // Verification applications (BP-012, FR-012: 3/hour).
+  verificationSubmit: { kind: "fixed window", rate: 3, period: 60 * MINUTE },
   // Public registration submissions per signed-in user (BP-007, NFR-003: 10/minute).
   registerForEvent: { kind: "fixed window", rate: 10, period: 1 * MINUTE },
 });

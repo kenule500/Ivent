@@ -34,7 +34,15 @@ export type AuditAction =
 | "event.updated"
 | "event.cancelled"
   | "event.reinstated"
-  | "event.questions_updated";
+  | "event.questions_updated"
+  | "organizer.profile_updated"
+  | "organizer.profile_published"
+  | "organizer.profile_unpublished"
+  | "organizer.verification_submitted"
+  | "organizer.verification_withdrawn"
+  | "organizer.verification_approved"
+  | "organizer.verification_rejected"
+  | "organizer.verification_revoked";
 
 /**
  * Valid target types.
@@ -47,7 +55,8 @@ export type AuditTargetType =
   | "settings"
   | "announcement"
   | "feedback"
-  | "export";
+  | "export"
+  | "organizer";
 
 /** Hard cap so a wide date range cannot stream the whole log to a client. */
 export const MAX_AUDIT_ROWS = 2000;

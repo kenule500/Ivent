@@ -1495,6 +1495,106 @@
       "event": "feature_archived",
       "prevHash": "054b6ecdb18cadb25b831501b640580a5c3bd27afe9788c37ad8c031a57b465d",
       "hash": "1f799f46e6316323a512260e5dcea047f7a81279865d852d3cee741ec6fb8914"
+    },
+    {
+      "timestamp": "2026-12-10T00:18:35.078Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "event": "feature_created",
+      "prevHash": "1f799f46e6316323a512260e5dcea047f7a81279865d852d3cee741ec6fb8914",
+      "hash": "c7fb95d2519a0a9c1507487276ff2c3e116e2d0b7d283b61bc6503468b67c35b"
+    },
+    {
+      "timestamp": "2026-12-10T00:34:39.658Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "gate": "specification",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "c7fb95d2519a0a9c1507487276ff2c3e116e2d0b7d283b61bc6503468b67c35b",
+      "hash": "6a408a7ed69838592dcff9eb79c3196c43894cc4f4216534dd9c3aaa999f4537"
+    },
+    {
+      "timestamp": "2026-12-10T00:41:24.566Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "gate": "planning",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "6a408a7ed69838592dcff9eb79c3196c43894cc4f4216534dd9c3aaa999f4537",
+      "hash": "1c407d67815d45947be189bd5a9d40ade387a3f69cd8977c830c19f5f903fcf5"
+    },
+    {
+      "timestamp": "2026-12-11T13:50:50.069Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 159745,
+      "event": "test_passed",
+      "prevHash": "1c407d67815d45947be189bd5a9d40ade387a3f69cd8977c830c19f5f903fcf5",
+      "hash": "c9ec9e8601b65def0caaab71522512a39846e50decf7854394d6a63b81ba534c"
+    },
+    {
+      "timestamp": "2026-12-11T14:38:07.427Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "c9ec9e8601b65def0caaab71522512a39846e50decf7854394d6a63b81ba534c",
+      "hash": "f4369e838b20e9642c6d9cd8f4d6818438755f81e3c2ee670c48b8d921a44977"
+    },
+    {
+      "timestamp": "2026-12-11T15:11:15.996Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 217607,
+      "event": "test_passed",
+      "prevHash": "f4369e838b20e9642c6d9cd8f4d6818438755f81e3c2ee670c48b8d921a44977",
+      "hash": "402c628305730ad674fe65ae5a7977384e22a0e7107c3dd11c928103c4b4e831"
+    },
+    {
+      "timestamp": "2026-12-11T15:41:51.740Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "exitCode": 1,
+      "failed": 1,
+      "event": "test_failed",
+      "prevHash": "402c628305730ad674fe65ae5a7977384e22a0e7107c3dd11c928103c4b4e831",
+      "hash": "c200d5112a3163fbcbe96de54a0224d114ffd43f14948f41ab813be1a158c1d3"
+    },
+    {
+      "timestamp": "2026-12-11T15:48:17.362Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "total": 0,
+      "durationMs": 285513,
+      "event": "test_passed",
+      "prevHash": "c200d5112a3163fbcbe96de54a0224d114ffd43f14948f41ab813be1a158c1d3",
+      "hash": "da7bcaaac4b8de5d551ffade0a08c19fefccc59e84c22fc7db7c33985bb0c554"
+    },
+    {
+      "timestamp": "2026-12-11T16:29:28.582Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "gate": "review",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "da7bcaaac4b8de5d551ffade0a08c19fefccc59e84c22fc7db7c33985bb0c554",
+      "hash": "5dd0539a4db75731b1c0da290c7c07abbe52a76c906b63d0b95e36ae6d9e3629"
     }
   ]
 }

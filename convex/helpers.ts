@@ -170,7 +170,9 @@ export function secureMutation<Args extends PropertyValidators, Return>(options:
     | "checkInRateLimit"
     | "createEventRateLimit"
     | "registrationQuestionWrite"
-    | "registerForEvent";
+    | "registerForEvent"
+    | "organizerProfileWrite"
+    | "verificationSubmit";
   handler: (
     ctx: MutationCtx & { user: Doc<"users"> },
     args: ObjectType<Args>

@@ -4,6 +4,17 @@ const fs = require("fs");
 const path = require("path");
 const { resolveGovernanceFile, resolveGovernanceDir } = require("./lib/governance-paths");
 const { isResolved, resolutionOf } = require("./lib/resolution");
+const {
+  CANDIDATE_ROOTS,
+  IGNORED_DIRS,
+  IGNORED_FILES,
+  CODE_EXTENSIONS,
+  normalizeName,
+  resolveDeclaredRoots,
+  walkRoot,
+  resolveExistingPath,
+  directoryFullyDeclared
+} = require("./lib/verify-roots");
 
 const projectRoot = process.cwd();
 
@@ -87,74 +98,6 @@ function extractPlanItems(plan) {
 
 // ---------- Phase 2: Code Scanner ----------
 
-const CANDIDATE_ROOTS = [
-  "src",
-  "app",
-  "lib",
-  "pages",
-  "server",
-  "internal",
-  "cmd",
-  "pkg",
-  "api",
-  "apps",
-  "packages",
-  "crates",
-  "components",
-  "messages",
-  "locales",
-  "i18n",
-  "content",
-  "convex",
-  "hooks",
-  // Plans name test files as components; excluding the test root made every
-  // planned test file report as missing even when it existed.
-  "test"
-];
-
-const IGNORED_DIRS = new Set([
-  "node_modules",
-  ".git",
-  // Convex regenerates this folder from convex/*.ts; it is derived output, not
-  // hand-written source, so plan items must never be matched against it.
-  "_generated",
-  "dist",
-  "build",
-  ".next",
-  ".expo",
-  ".turbo",
-  "coverage",
-  "out",
-  ".sdrive",
-  ".cache",
-  "vendor"
-]);
-
-const CODE_EXTENSIONS = [
-  ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs",
-  ".py", ".go", ".rs", ".dart", ".java", ".kt",
-  ".rb", ".php", ".cs", ".swift",
-  ".css", ".scss", ".json",
-  // Manifests and docs that a plan legitimately declares as `modify` components. They
-  // are not source, but "this feature changed Cargo.toml / README.md" is a real,
-  // checkable claim, and reporting it as missing because of its extension is wrong.
-  ".toml", ".md", ".yml", ".yaml"
-];
-
-// Config files that are never feature components, even though they are JSON.
-const IGNORED_FILES = new Set([
-  "package.json",
-  "package-lock.json",
-  "tsconfig.json",
-  "jsconfig.json",
-  "components.json",
-  "vercel.json",
-  "next.config.json",
-  "eslint.json",
-  ".eslintrc.json",
-  ".prettierrc.json"
-]);
-
 function readConstitutionSources() {
   const constitutionPath = path.join(projectRoot, ".sdrive", "constitution.md");
 
@@ -211,37 +154,68 @@ function walkDirectory(dir, files = []) {
   return files;
 }
 
-function scanCode() {
-  const roots = detectSourceRoots();
+// A plan names its implementation roots here. Absent, empty, or not an array
+// means the conventional scan alone, which is today's behaviour exactly.
+function detectPlanRoots(plan) {
+  const declared = plan && plan.architecture && plan.architecture.implementationRoots;
 
-  if (roots.length === 0) {
-    console.warn("⚠️  No source folders detected.");
-    return { files: [], roots: [] };
+  return Array.isArray(declared) ? declared : [];
+}
+
+function scanCode(plan) {
+  const roots = detectSourceRoots();
+  const resolved = resolveDeclaredRoots(projectRoot, detectPlanRoots(plan));
+  const declaredRoots = resolved.roots;
+  const rootErrors = resolved.errors;
+
+  if (roots.length === 0 && declaredRoots.length === 0) {
+    console.warn("⚠️ No source folders detected.");
+    return { files: [], entries: [], roots: [], declaredRoots: [], rootErrors };
   }
 
-  console.log(`🔍 Scanning roots: ${roots.join(", ")}\n`);
+  const labels = [];
 
-  const files = [];
+  if (roots.length > 0) labels.push(roots.join(", "));
+  if (declaredRoots.length > 0) labels.push(`${declaredRoots.map((root) => root.name).join(", ")} (full)`);
+
+  console.log(`🔍 Scanning roots: ${labels.join(" + ")}\n`);
+
+  const entries = [];
+  const seen = new Set();
+
+  // Candidates from the project root keep their project-relative names; a
+  // declared root names its files relative to itself. The same real file is
+  // recorded once, and the conventional name wins.
+  const addEntry = (file, base) => {
+    const abs = path.resolve(file);
+
+    if (seen.has(abs)) return;
+
+    seen.add(abs);
+    entries.push({
+      file: abs,
+      name: path.relative(base, file).replace(/\\/g, "/"),
+      base
+    });
+  };
+
   roots.forEach((root) => {
-    walkDirectory(path.join(projectRoot, root), files);
+    walkRoot(path.join(projectRoot, root)).forEach((file) => addEntry(file, projectRoot));
   });
 
-  // Root-level source files (proxy.ts, middleware.ts, next.config.ts) belong to
-  // no scanned root, so a plan that names them reported them as missing even
-  // though they sit right there. JSON is included because tool configuration
-  // that a plan legitimately owns (.lighthouserc.json) lives at the root; the
-  // known manifests are excluded by IGNORED_FILES above.
-  const ROOT_SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".json"];
-  for (const entry of fs.readdirSync(projectRoot, { withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    if (IGNORED_FILES.has(entry.name)) continue;
-    if (!ROOT_SOURCE_EXTENSIONS.some((ext) => entry.name.endsWith(ext))) continue;
-    files.push(path.join(projectRoot, entry.name));
-  }
+  declaredRoots.forEach((root) => {
+    walkRoot(root.abs).forEach((file) => addEntry(file, root.abs));
+  });
 
-  console.log(`📄 Found ${files.length} source files.\n`);
+  console.log(`📄 Found ${entries.length} source files.\n`);
 
-  return { files, roots };
+  return {
+    files: entries.map((entry) => entry.file),
+    entries,
+    roots,
+    declaredRoots: declaredRoots.map((root) => ({ name: root.name, abs: root.abs })),
+    rootErrors
+  };
 }
 
 
@@ -258,10 +232,10 @@ function readFileContent(filePath) {
 function detectComponents(files) {
   const components = [];
 
-  files.forEach((file) => {
-    const content = readFileContent(file);
-    const relative = path.relative(projectRoot, file).replace(/\\/g, "/");
-    const basename = path.basename(file, path.extname(file));
+  files.forEach((entry) => {
+    const content = readFileContent(entry.file);
+    const relative = entry.name;
+    const basename = path.basename(entry.file, path.extname(entry.file));
 
     // React / Vue / Svelte components
     const componentMatches = content.match(
@@ -272,6 +246,7 @@ function detectComponents(files) {
       components.push({
         name: componentMatches[1],
         file: relative,
+        base: entry.base,
         basename
       });
     }
@@ -282,6 +257,7 @@ function detectComponents(files) {
     components.push({
       name: relative,
       file: relative,
+      base: entry.base,
       basename,
       isPath: true
     });
@@ -293,9 +269,9 @@ function detectComponents(files) {
 function detectEndpoints(files) {
   const endpoints = [];
 
-  files.forEach((file) => {
-    const content = readFileContent(file);
-    const relative = path.relative(projectRoot, file).replace(/\\/g, "/");
+  files.forEach((entry) => {
+    const content = readFileContent(entry.file);
+    const relative = entry.name;
 
     // Express / Fastify / Koa
     const expressMatches = content.matchAll(
@@ -306,7 +282,8 @@ function detectEndpoints(files) {
       endpoints.push({
         method: match[1].toUpperCase(),
         path: match[2],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -319,48 +296,16 @@ function detectEndpoints(files) {
       endpoints.push({
         method: match[1].toUpperCase(),
         path: match[2],
-        file: relative
+        file: relative,
+        base: entry.base
       });
-    }
-
-    // Next.js API routes
-    if (/pages\/api\//.test(relative)) {
-      const route = relative.replace("pages/api", "").replace(/\.[jt]sx?$/, "");
-      endpoints.push({
-        method: "GET",
-        path: `/api${route}`,
-        file: relative
-      });
-    }
-
-    // Next.js App Router route handlers. Without this a plan HTTP contract under
-    // `app/**` could never match: the scanner only understood `pages/api`, so every
-    // app-route endpoint was reported missing. Route groups are dropped and the
-    // dynamic segments stay in brackets, matching the plan path.
-    if (/^app\/.*\/route\.[jt]sx?$/.test(relative)) {
-      const routePath = relative
-        .replace(/^app\//, "")
-        .replace(/\/route\.[jt]sx?$/, "")
-        .split("/")
-        .filter((segment) => segment && !/^\(.*\)$/.test(segment))
-        .join("/");
-
-      const methods = new Set(
-        Array.from(
-          content.matchAll(/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s*\(/g)
-        ).map((match) => match[1])
-      );
-
-      for (const method of methods) {
-        endpoints.push({ method, path: `/${routePath}`, file: relative });
-      }
     }
 
     // Convex functions. A plan names one as "convex/<module>:<function>", which is
     // exactly how the Convex client addresses it (`api.health.getOverview`).
     // Queries are read-only, so they take GET; mutations and actions take POST.
-    // Without this every Convex function in a plan was reported as a missing
-    // endpoint, because the scanner only understood HTTP route declarations.
+    // Without this every Convex function in a plan is reported as a missing
+    // endpoint, because the scanner only understands HTTP route declarations.
     if (relative.startsWith("convex/") && /\.ts$/.test(relative)) {
       const moduleName = relative.replace(/\.ts$/, "");
       const convexFnMatches = content.matchAll(
@@ -373,9 +318,21 @@ function detectEndpoints(files) {
           method:
             kind.endsWith("Query") || kind === "query" ? "GET" : "POST",
           path: `${moduleName}:${match[1]}`,
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
+    }
+
+    // Next.js API routes
+    if (/pages\/api\//.test(relative)) {
+      const route = relative.replace("pages/api", "").replace(/\.[jt]sx?$/, "");
+      endpoints.push({
+        method: "GET",
+        path: `/api${route}`,
+        file: relative,
+        base: entry.base
+      });
     }
   });
 
@@ -385,16 +342,17 @@ function detectEndpoints(files) {
 function detectEntities(files) {
   const entities = [];
 
-  files.forEach((file) => {
-    const content = readFileContent(file);
-    const relative = path.relative(projectRoot, file).replace(/\\/g, "/");
+  files.forEach((entry) => {
+    const content = readFileContent(entry.file);
+    const relative = entry.name;
 
     // SQL CREATE TABLE
     const sqlMatches = content.matchAll(/CREATE TABLE\s+(\w+)/gi);
     for (const match of sqlMatches) {
       entities.push({
         name: match[1],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -403,7 +361,8 @@ function detectEntities(files) {
     for (const match of prismaMatches) {
       entities.push({
         name: match[1],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -417,7 +376,8 @@ function detectEntities(files) {
     for (const match of rustTypeMatches) {
       entities.push({
         name: match[1],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -426,7 +386,8 @@ function detectEntities(files) {
     for (const match of typeormMatches) {
       entities.push({
         name: match[1],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -439,7 +400,8 @@ function detectEntities(files) {
     for (const match of tsTypeMatches) {
       entities.push({
         name: match[1],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     }
 
@@ -450,7 +412,8 @@ function detectEntities(files) {
       for (const match of convexTables) {
         entities.push({
           name: match[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
     }
@@ -462,9 +425,9 @@ function detectEntities(files) {
 function detectFields(files) {
   const fields = [];
 
-  files.forEach((file) => {
-    const content = readFileContent(file);
-    const relative = path.relative(projectRoot, file).replace(/\\/g, "/");
+  files.forEach((entry) => {
+    const content = readFileContent(entry.file);
+    const relative = entry.name;
 
     // Rust struct fields: `pub name: Type,` inside a `struct Name { ... }` body, which
     // is how a plan's entity fields are written in Rust. Generics such as `Option<T>`
@@ -497,7 +460,8 @@ function detectFields(files) {
         fields.push({
           entity: rustEntity,
           name: field[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
     }
@@ -517,7 +481,8 @@ function detectFields(files) {
         fields.push({
           entity,
           name: field[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
     }
@@ -535,7 +500,8 @@ function detectFields(files) {
         fields.push({
           entity,
           name: field[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
     }
@@ -556,7 +522,8 @@ function detectFields(files) {
         fields.push({
           entity,
           name: field[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
       }
     }
@@ -590,7 +557,8 @@ function detectFields(files) {
         fields.push({
           entity: convexTable,
           name: indexMatch[1],
-          file: relative
+          file: relative,
+          base: entry.base
         });
         return;
       }
@@ -606,7 +574,8 @@ function detectFields(files) {
       fields.push({
         entity: convexTable,
         name: fieldMatch[2],
-        file: relative
+        file: relative,
+        base: entry.base
       });
     });
   });
@@ -628,23 +597,41 @@ const VIRTUAL_DEPENDENCIES = new Set([
   "lucide-react"
 ]);
 
-// An npm package satisfies a plan dependency when one name contains the other.
-// Plans name the product ("Recharts", "Clerk", "Convex") while package.json lists
-// the package ("recharts", "@clerk/nextjs", "convex"), so an exact,
-// case-sensitive comparison reported satisfied dependencies as missing.
+// Plans name the product ("Recharts", "Clerk", "Convex", "Next.js App Router",
+// "Vitest + Testing Library") while package.json lists the packages
+// ("recharts", "@clerk/nextjs", "convex", "next", "vitest",
+// "@testing-library/react"), so an exact, case-sensitive comparison reported
+// satisfied dependencies as missing. A plan dependency is satisfied when one
+// name contains the other, on whole words rather than a bare prefix.
 function dependencyMatches(itemName, codeDependencies) {
-  const wanted = String(itemName).toLowerCase();
+  const words = (value) =>
+    String(value)
+      .toLowerCase()
+      .split(/[^a-z0-9-]+/)
+      .filter(Boolean);
+
+  const wantedWords = words(itemName);
+  const wanted = wantedWords.join("-");
+
+  if (!wanted) return false;
 
   return codeDependencies.some((dep) => {
-    const actual = String(dep).toLowerCase();
-    const tail = actual.includes("/") ? actual.split("/").pop() : actual;
+    const actualWords = words(dep);
+    const actual = actualWords.join("-");
+
+    if (!actual) return false;
+    if (actual === wanted) return true;
+
+    // "@clerk/nextjs" -> "clerk", "nextjs"; "vitest" -> "vitest".
+    const trimmedActual = actualWords.filter(
+      (w) => w !== "react" && w !== "next" && w !== "ui"
+    );
 
     return (
-      actual === wanted ||
-      tail === wanted ||
-      tail.startsWith(wanted) ||
-      wanted.startsWith(tail) ||
-      actual.includes(wanted)
+      actualWords.some((w) => wantedWords.includes(w)) ||
+      trimmedActual.join("-") === wanted ||
+      wanted.startsWith(actual) ||
+      actual.startsWith(wanted)
     );
   });
 }
@@ -660,7 +647,12 @@ function cargoDependencyNames(file) {
     const trimmed = line.trim();
 
     if (trimmed.startsWith("[")) {
-      collecting = /^\[(?:workspace\.)?(?:dev-|build-)?dependencies\]$/.test(trimmed);
+      // Target-specific tables carry real dependencies too: web-sys lives under
+      // [target.'cfg(target_arch = "wasm32")'.dependencies], and ignoring it
+      // reported a library the crate genuinely links as missing.
+      collecting =
+        /^\[(?:workspace\.)?(?:dev-|build-)?dependencies\]$/.test(trimmed) ||
+        /^\[target\..+\.(?:dev-|build-)?dependencies\]$/.test(trimmed);
       continue;
     }
 
@@ -680,20 +672,22 @@ function cargoDependencyNames(file) {
 // library dependency was reported as missing - and a `missing` count keeps
 // `verification.json` at "fail" no matter what the code does. The unconditional early
 // return also skipped every check when there was no `package.json` at all.
-function detectDependencies(sourceRoots = []) {
+function detectDependencies(sourceRoots = [], declaredRoots = []) {
   const names = new Set();
 
-  const pkgPath = path.join(projectRoot, "package.json");
+  const readPackageManifest = (manifestPath) => {
+    if (!fs.existsSync(manifestPath)) return;
 
-  if (fs.existsSync(pkgPath)) {
     try {
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
+      const pkg = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
       Object.keys(pkg.dependencies || {}).forEach((name) => names.add(name));
       Object.keys(pkg.devDependencies || {}).forEach((name) => names.add(name));
     } catch (error) {
       // A broken package.json is not a dependency answer; keep looking elsewhere.
     }
-  }
+  };
+
+  readPackageManifest(path.join(projectRoot, "package.json"));
 
   // Rust: the workspace manifest plus each member manifest one level down.
   const cargoFiles = [path.join(projectRoot, "Cargo.toml")];
@@ -707,6 +701,27 @@ function detectDependencies(sourceRoots = []) {
 
     for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
       if (entry.isDirectory()) cargoFiles.push(path.join(rootDir, entry.name, "Cargo.toml"));
+    }
+  }
+
+  // A declared root brings its own manifests: the sibling repository's Cargo.toml
+  // and package.json, plus each member manifest one level down, so a plan that
+  // names dioxus or serde is checked against the file that actually lists them.
+  for (const root of declaredRoots) {
+    const rootDir = root.abs;
+
+    cargoFiles.push(path.join(rootDir, "Cargo.toml"));
+    readPackageManifest(path.join(rootDir, "package.json"));
+
+    try {
+      for (const entry of fs.readdirSync(rootDir, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        if (IGNORED_DIRS.has(entry.name)) continue;
+
+        cargoFiles.push(path.join(rootDir, entry.name, "Cargo.toml"));
+      }
+    } catch (error) {
+      // An unreadable root is already reported by resolveDeclaredRoots.
     }
   }
 
@@ -738,11 +753,22 @@ function diffPlanAgainstCode(planItems, code) {
   // claim a file that another plan item already owns.
   const claimedFiles = new Set();
 
-  const codeComponents = detectComponents(code.files);
-  const codeEndpoints = detectEndpoints(code.files);
-  const codeEntities = detectEntities(code.files);
-  const codeFields = detectFields(code.files);
-  const codeDependencies = detectDependencies(code.roots);
+  // `code.entries` carries {file, name, base}. A caller that hands over plain
+  // absolute paths keeps working, named relative to the project root.
+  const codeEntries =
+    (code && code.entries) ||
+    (code.files || []).map((file) => ({
+      file,
+      name: path.relative(projectRoot, file).replace(/\\/g, "/"),
+      base: projectRoot
+    }));
+  const declaredRoots = (code && code.declaredRoots) || [];
+
+  const codeComponents = detectComponents(codeEntries);
+  const codeEndpoints = detectEndpoints(codeEntries);
+  const codeEntities = detectEntities(codeEntries);
+  const codeFields = detectFields(codeEntries);
+  const codeDependencies = detectDependencies(code.roots, declaredRoots);
 
   // Expand brace globs such as "messages/{fr,pt,es}.json" into concrete paths
   // so a plan that groups sibling files still matches the real files on disk.
@@ -754,53 +780,47 @@ function diffPlanAgainstCode(planItems, code) {
       .map((part) => `${match[1]}${part.trim()}${match[3]}`);
   };
 
-  // A plan may group sibling files with a glob ("components/ui/*"). Brace groups
-  // were supported; a bare "*" was not, so such an item could never match and
-  // stayed "missing" no matter what the code did.
-  const expandWildcards = (pattern) => {
-    if (!pattern.includes("*")) return [pattern];
-
-    const dir = path.posix.dirname(pattern);
-    const base = path.posix.basename(pattern);
-    const escaped = base
-      .split("*")
-      .map((part) => part.replace(/[.+^${}()|[\]\\]/g, "\\$&"))
-      .join(".*");
-    const matcher = new RegExp(`^${escaped}$`);
-
-    try {
-      return fs
-        .readdirSync(path.join(projectRoot, dir))
-        .filter((name) => matcher.test(name))
-        .map((name) => (dir === "." ? name : `${dir}/${name}`));
-    } catch {
-      return [];
-    }
-  };
-
   // A plan item matches a code component when the names are equal, when the
-  // plan names the file path directly, or when the plan uses a brace/wildcard
-  // glob that expands to the file path.
+  // plan names the file path directly, or when the plan uses a brace glob that
+  // expands to the file path.
   const componentMatches = (item, c) => {
     if (c.name === item.name || c.file === item.name) return true;
-
-    // A plan may reference a folder rather than a file ("components/admin",
-    // "convex/"). Any component inside it satisfies the item; without this the
-    // folder was reported as "renamed" to whichever file happened to share a
-    // name prefix.
-    if (!path.extname(item.name)) {
-      const prefix = `${String(item.name).replace(/\\/g, "/").replace(/\/+$/, "")}/`;
-      if (c.file.startsWith(prefix)) return true;
-    }
-
     if (item.name.includes("{")) {
       return expandBraces(item.name).some((p) => p === c.file || p === c.name);
     }
-    if (item.name.includes("*")) {
-      return expandWildcards(item.name).some((p) => p === c.file || p === c.name);
-    }
     return false;
   };
+
+  // A declared name counts as declared for the directory rule even when it is a
+  // brace glob, so `messages/{fr,pt}.json` covers both files.
+  const declaredNames = new Set();
+
+  planItems.forEach((candidate) => {
+    if (candidate.type !== "component") return;
+
+    const name = normalizeName(candidate.name);
+
+    if (!name) return;
+
+    declaredNames.add(name);
+
+    if (name.includes("{")) {
+      expandBraces(name).forEach((part) => declaredNames.add(normalizeName(part)));
+    }
+  });
+
+  // The project root is tried first, so an ordinary plan resolves exactly as it
+  // did; declared roots are tried in declaration order after it.
+  const existenceBases = [
+    { abs: projectRoot },
+    ...declaredRoots.map((root) => ({ abs: root.abs }))
+  ];
+
+  // A root that could not be read is a failure of the run: skip-and-continue is
+  // what produced a report of one hundred per cent missing without ever looking.
+  (code.rootErrors || []).forEach((error) => {
+    missing.push({ type: "root", name: error.declared, reason: error.reason });
+  });
 
   planItems.forEach((item) => {
     // A descoped plan item is not missing work - it was decided not to exist. Reporting
@@ -816,10 +836,37 @@ function diffPlanAgainstCode(planItems, code) {
       // Plans may reference a component either by exported symbol name
       // ("Hero") or by file path ("components/home/hero.tsx"). Match both.
       const found = codeComponents.find((c) => componentMatches(item, c));
+      // A name the scan could never produce may still name something real: build.rs,
+      // nav.json, README.md, or a folder such as content/. Resolve it before the
+      // rename fallback gets a chance to call it a rename.
+      const existing = found ? null : resolveExistingPath(existenceBases, item.name);
 
       if (found) {
         matched.push({ ...item, file: found.file });
         claimedFiles.add(found.file);
+      } else if (existing && existing.kind === "file") {
+        // Existence is evidence, not an escape hatch: a name that resolves to
+        // nothing still falls through to the rename fallback and then to missing.
+        matched.push({ ...item, file: existing.name });
+        claimedFiles.add(existing.name);
+      } else if (existing && existing.kind === "directory") {
+        // A folder component asserts its inventory, not its existence: every
+        // scanned file beneath it must be declared by another component.
+        const verdict = directoryFullyDeclared({
+          base: existing.base,
+          name: existing.name,
+          entries: codeEntries,
+          declaredNames
+        });
+
+        if (verdict.declared) {
+          matched.push({ ...item, directory: true });
+        } else {
+          missing.push({
+            ...item,
+            reason: `undeclared files in ${existing.name}/: ${verdict.offenders.slice(0, 3).join(", ")}`
+          });
+        }
       } else {
         // A rename claims that a similar file IS this plan item under another name.
         // The old test compared the first five characters of the whole path against
@@ -828,17 +875,10 @@ function diffPlanAgainstCode(planItems, code) {
         // claimed by several items. A rename now needs a similar *basename* and a file
         // no other item has claimed; otherwise the item is honestly missing.
         const stem = path.basename(item.name, path.extname(item.name)).toLowerCase();
-        const itemDir = path.posix.dirname(String(item.name).replace(/\\/g, "/"));
 
         const similar = codeComponents.find((c) => {
           if (c.isPath !== true) return false;
           if (claimedFiles.has(c.file)) return false;
-
-          // A rename means the same file under another name, so it has to live in
-          // the same folder. Without this, "convex/analytics.ts" was reported as
-          // renamed to "components/admin/analytics-charts.tsx" - two unrelated
-          // files that merely share a word.
-          if (path.posix.dirname(c.name) !== itemDir) return false;
 
           const candidateStem = path.basename(c.name, path.extname(c.name)).toLowerCase();
 
@@ -861,17 +901,8 @@ function diffPlanAgainstCode(planItems, code) {
     }
 
     if (item.type === "endpoint") {
-      // Plans may name a Convex function with client dot notation
-      // (convex.events.createEvent) or scanner notation
-      // (convex/events:createEvent); both address the same export.
-      const canonicalEndpoint = (value) => {
-        const dotted = String(value).match(/^convex\.([^.]+)\.([^.]+)$/);
-        return dotted ? `convex/${dotted[1]}:${dotted[2]}` : value;
-      };
       const found = codeEndpoints.find(
-        (e) =>
-          e.method === item.method &&
-          canonicalEndpoint(e.path) === canonicalEndpoint(item.path)
+        (e) => e.method === item.method && e.path === item.path
       );
 
       if (found) {
@@ -933,21 +964,36 @@ function diffPlanAgainstCode(planItems, code) {
   // it. Folders the plan merely modifies (e.g. app/[locale]/, messages/) are
   // shared infrastructure that legitimately contains sibling files the plan
   // never mentions.
-  const plannedFolders = new Set(
-    planItems
-      .filter(
-        (p) =>
-          p.type === "component" &&
-          p.name.includes("/") &&
-          (p.action || "").toLowerCase() === "create"
-      )
-      .map((p) => p.name.split("/").slice(0, -1).join("/"))
-      .filter(Boolean)
-  );
+  // Ownership is per base: a plan creating `src/main.rs` in ../SpecDrive-docs does not
+  // own `src/index.js` in the project root just because both folders are called `src`.
+  // The plan entry resolves to the candidate that owns it, so a folder claim is keyed by
+  // the resolved base and a candidate from another base is never compared against it.
+  const folderKey = (base, folder) => `${path.resolve(base)}|${folder}`;
+  const plannedFolders = new Set();
+
+  planItems
+    .filter(
+      (p) =>
+        p.type === "component" &&
+        p.name.includes("/") &&
+        (p.action || "").toLowerCase() === "create"
+    )
+    .forEach((p) => {
+      const owned = codeComponents.find(
+        (c) => c.isPath === true && componentMatches(p, c)
+      );
+
+      if (!owned || !owned.base) return;
+
+      plannedFolders.add(
+        folderKey(owned.base, p.name.split("/").slice(0, -1).join("/"))
+      );
+    });
 
   codeComponents.forEach((c) => {
     if (!c.isPath) return;
-    if (!plannedFolders.has(c.file.split("/").slice(0, -1).join("/"))) return;
+    if (!c.base) return;
+    if (!plannedFolders.has(folderKey(c.base, c.file.split("/").slice(0, -1).join("/")))) return;
 
     const inPlan = planItems.some(
       (p) => p.type === "component" && componentMatches(p, c)
@@ -962,7 +1008,10 @@ function diffPlanAgainstCode(planItems, code) {
     // Convex functions are addressed as "convex/<module>:<function>". A plan
     // enumerates the ones the feature owns; the rest of the module's functions
     // are neither planned nor surprising, so they are not "unplanned work".
+    // Without this every function in the repository is reported as extra as soon
+    // as `convex/` is one of the scanned roots.
     if (e.path.includes(":")) return;
+
     if (!planItems.some((p) => p.type === "endpoint" && p.path === e.path)) {
       extra.push({ type: "endpoint", method: e.method, path: e.path, file: e.file });
     }
@@ -970,7 +1019,6 @@ function diffPlanAgainstCode(planItems, code) {
 
   return { matched, missing, renamed, extra, withdrawn };
 }
-
 
 // ---------- Phase 4: Report Writer ----------
 
@@ -984,7 +1032,7 @@ function determineStatus(result) {
   return "pass";
 }
 
-function writeReport(featureName, result, version) {
+function writeReport(featureName, result, version, code) {
   const status = determineStatus(result);
 
   const report = {
@@ -997,6 +1045,12 @@ function writeReport(featureName, result, version) {
       renamed: result.renamed.length,
       extra: result.extra.length,
       withdrawn: result.withdrawn.length
+    },
+    // The report says which trees were read, so a `pass` cannot be claimed
+    // against a tree nobody looked at. `summary` keeps its five counters.
+    roots: {
+      conventional: (code && code.roots) || [],
+      declared: ((code && code.declaredRoots) || []).map((root) => root.name)
     },
     items: {
       matched: result.matched,
@@ -1017,7 +1071,6 @@ function writeReport(featureName, result, version) {
   return { status, reportPath };
 }
 
-
 // ---------- Entry ----------
 
 const featureName = process.argv[2];
@@ -1030,10 +1083,10 @@ if (!featureName) {
 
 const plan = loadPlan(featureName, version);
 const planItems = extractPlanItems(plan);
-const code = scanCode();
+const code = scanCode(plan);
 
 const result = diffPlanAgainstCode(planItems, code);
-const { status, reportPath } = writeReport(featureName, result, version);
+const { status, reportPath } = writeReport(featureName, result, version, code);
 
 console.log("\n📊 Verification Result\n");
 console.log(`✅ Matched:   ${result.matched.length}`);
@@ -1060,7 +1113,7 @@ if (result.withdrawn.length > 0) {
 if (result.missing.length > 0) {
   console.log("❌ Missing:");
   result.missing.forEach((i) => {
-    console.log(`  [${i.type}] ${labelItem(i)}`);
+    console.log(`  [${i.type}] ${labelItem(i)}${i.reason ? ` - ${i.reason}` : ""}`);
   });
 }
 
@@ -1081,8 +1134,13 @@ if (result.extra.length > 0) {
 process.exit(status === "fail" ? 1 : 0);
 
 module.exports = {
+  CANDIDATE_ROOTS,
+  IGNORED_DIRS,
+  IGNORED_FILES,
+  CODE_EXTENSIONS,
   loadPlan,
   extractPlanItems,
+  detectPlanRoots,
   scanCode,
   diffPlanAgainstCode,
   writeReport

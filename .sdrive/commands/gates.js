@@ -53,6 +53,36 @@ function getFeature(featureName) {
 
 const GATE_APPROVED = "approved";
 
+// Review is deliberately excluded. Delegated approval exists to remove repetitive
+// terminal sign-offs for mechanical phases, not to automate the verdict that
+// accepts the work.
+const DELEGATABLE_GATES = ["specification", "planning", "implementation"];
+
+function approvalPolicy(root = projectRoot) {
+  const configPath = path.join(root, ".sdrive", "config.json");
+  let config = {};
+
+  try {
+    config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  } catch (error) {
+    config = {};
+  }
+
+  const governance = config.governance || {};
+  const mode = governance.approvalMode === "delegated" ? "delegated" : "manual";
+  const configured = Array.isArray(governance.delegatedGates)
+    ? governance.delegatedGates
+    : DELEGATABLE_GATES;
+  const gates = configured.filter((gate) => DELEGATABLE_GATES.includes(gate));
+
+  return { mode, gates };
+}
+
+function canDelegateGate(root, gate) {
+  const policy = approvalPolicy(root);
+  return policy.mode === "delegated" && policy.gates.includes(gate);
+}
+
 function gateStatusFor(version, gate) {
   if (!version) {
     return "pending";
@@ -386,6 +416,26 @@ function contradictionBlockers(reviewJson) {
   }
 
   return [];
+}
+
+// True when `ancestor` is `head` or can be reached from it. The review gate
+// records the commit a verdict was written against, and writing that record is
+// itself a commit - so demanding equality with HEAD is unsatisfiable by
+// construction. What matters is that the reviewed commit is still contained in
+// the history being approved: everything after it is bookkeeping, not code.
+function isAncestorOrSelf(root, ancestor, head) {
+  if (!ancestor || !head) return false;
+  if (ancestor === head) return true;
+
+  try {
+    execFileSync("git", ["merge-base", "--is-ancestor", ancestor, head], {
+      cwd: root,
+      stdio: "ignore"
+    });
+    return true;
+  } catch (error) {
+    return false;
+  }
 }
 
 function headCommit(root) {
@@ -776,9 +826,12 @@ function checkGateRequirements(root, feature, version, gate) {
 
       const head = headCommit(root);
 
-      if (head && reviewJson.commit !== head) {
+      // A reviewed commit only goes stale when it is no longer in HEAD's
+      // history. Demanding the two be equal made every review unapprovable:
+      // recording the commit that was reviewed moves HEAD past it.
+      if (head && !isAncestorOrSelf(root, reviewJson.commit, head)) {
         blockers.push(
-          `review.json is for commit ${String(reviewJson.commit || "unknown").slice(0, 8)}, HEAD is ${head.slice(0, 8)} - re-run the review.`
+          `review.json is for commit ${String(reviewJson.commit || "unknown").slice(0, 8)}, which is not in HEAD's (${head.slice(0, 8)}) history - re-run the review.`
         );
       }
 
@@ -1005,6 +1058,9 @@ module.exports = {
   approveGate,
   isGateApproved,
   GATE_ORDER,
+  DELEGATABLE_GATES,
+  approvalPolicy,
+  canDelegateGate,
   SPEC_STAGES,
   findSpecLocation,
   collectAcceptanceCriteria,

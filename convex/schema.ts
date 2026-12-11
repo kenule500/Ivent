@@ -133,6 +133,7 @@ export default defineSchema({
         updatedAt: v.optional(v.number()),
     })
     .index("by_organizer", ["organizerId"])
+    .index("by_organizer_startDate", ["organizerId", "startDate"])
 .index("by_status_startDate", ["status", "startDate"])
 .index("by_pendingNotice", ["pendingNoticeTemplate"])
     .index("by_slug", ["slug"])
@@ -258,6 +259,63 @@ eventInvites: defineTable({
  .index("by_event", ["eventId"])
  .index("by_event_email", ["eventId", "email"]),
 
+    // Public organizer identity and operator-reviewed verification (BP-012).
+    // Optional for existing users: one profile per organizer, created on demand.
+    organizerProfiles: defineTable({
+        userId: v.id("users"),
+        slug: v.string(),
+        displayName: v.string(),
+        bio: v.string(),
+        logoUrl: v.optional(v.string()),
+        websiteUrl: v.optional(v.string()),
+        location: v.optional(
+            v.object({
+                city: v.string(),
+                country: v.string(),
+            })
+        ),
+        contactEmail: v.optional(v.string()),
+        isPublished: v.boolean(),
+        publishedAt: v.optional(v.number()),
+        verificationStatus: v.union(
+            v.literal("unverified"),
+            v.literal("pending"),
+            v.literal("verified"),
+            v.literal("rejected"),
+            v.literal("revoked")
+        ),
+        verifiedAt: v.optional(v.number()),
+        createdAt: v.number(),
+        updatedAt: v.number(),
+    })
+        .index("by_user", ["userId"])
+        .index("by_slug", ["slug"])
+        .index("by_verification", ["verificationStatus"]),
+
+    // Private verification evidence. Never returned by a public projection.
+    organizerVerificationRequests: defineTable({
+        profileId: v.id("organizerProfiles"),
+        userId: v.id("users"),
+        legalName: v.string(),
+        businessEmail: v.string(),
+        businessUrl: v.optional(v.string()),
+        evidenceNote: v.string(),
+        status: v.union(
+            v.literal("pending"),
+            v.literal("approved"),
+            v.literal("rejected"),
+            v.literal("withdrawn")
+        ),
+        submittedAt: v.number(),
+        reviewedAt: v.optional(v.number()),
+        reviewedBy: v.optional(v.id("users")),
+        decisionReason: v.optional(v.string()),
+    })
+        .index("by_profile", ["profileId"])
+        .index("by_user", ["userId"])
+        .index("by_user_status", ["userId", "status"])
+        .index("by_status_submitted", ["status", "submittedAt"]),
+
 auditLogs: defineTable({
         // Who performed the action
         actorId: v.id("users"),
@@ -291,7 +349,15 @@ auditLogs: defineTable({
 v.literal("event.updated"),
 v.literal("event.cancelled"),
     v.literal("event.reinstated"),
-    v.literal("event.questions_updated")
+    v.literal("event.questions_updated"),
+    v.literal("organizer.profile_updated"),
+    v.literal("organizer.profile_published"),
+    v.literal("organizer.profile_unpublished"),
+    v.literal("organizer.verification_submitted"),
+    v.literal("organizer.verification_withdrawn"),
+    v.literal("organizer.verification_approved"),
+    v.literal("organizer.verification_rejected"),
+    v.literal("organizer.verification_revoked")
         ),
         
         // What they acted on
@@ -303,7 +369,8 @@ v.literal("event.cancelled"),
             v.literal("settings"),
             v.literal("announcement"),
             v.literal("feedback"),
-            v.literal("export")
+            v.literal("export"),
+            v.literal("organizer")
         ),
         targetId: v.string(),
         targetLabel: v.string(), // e.g. event title, user email, invite code

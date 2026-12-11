@@ -910,6 +910,81 @@
           ]
         }
       ]
+    },
+    {
+      "name": "organizer-public-profile-and-verified-badge",
+      "branch": "feature/BP-012",
+      "base": "main",
+      "productItems": [
+        "BP-012"
+      ],
+      "currentVersion": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "phase": "ongoing",
+          "currentStep": "implementation",
+          "gates": {
+            "specification": "approved",
+            "planning": "approved",
+            "implementation": "approved",
+            "review": "approved"
+          },
+          "history": [
+            {
+              "event": "spec_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-10T00:29:10.026Z"
+            },
+            {
+              "event": "plan_and_tasks_drafted",
+              "by": "sdrive:propose",
+              "timestamp": "2026-12-10T00:29:10.026Z"
+            },
+            {
+              "event": "specification_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-10T00:34:38.944Z"
+            },
+            {
+              "event": "planning_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-10T00:41:23.601Z"
+            },
+            {
+              "event": "lifecycle_transitioned",
+              "by": "sdrive:apply",
+              "actor": "Developer",
+              "previousValue": "backlog",
+              "newValue": "ongoing",
+              "timestamp": "2026-12-10T00:49:06.073Z"
+            },
+            {
+              "event": "implementation_started",
+              "by": "sdrive:apply",
+              "timestamp": "2026-12-10T00:49:06.073Z"
+            },
+            {
+              "event": "implementation_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-11T14:38:05.632Z"
+            },
+            {
+              "event": "review_approved",
+              "by": "Developer",
+              "actor": "Developer",
+              "previousValue": "pending",
+              "timestamp": "2026-12-11T16:29:28.037Z"
+            }
+          ]
+        }
+      ]
     }
   ],
   "onboarding": {

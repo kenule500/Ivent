@@ -1,0 +1,700 @@
+{
+  "version": 1,
+  "feature": "organizer-public-profile-and-verified-badge",
+  "architecture": {
+    "approach": "Add two optional Convex tables and a shared pure domain module. Keep every public response an explicit allow-list, review verification in an admin-only queue, and reuse the existing rate limiter, audit log, and event access patterns. The public profile and event lists are resolved in one query.",
+    "components": [
+      {
+        "name": "convex/schema.ts",
+        "action": "modify",
+        "description": "Add optional organizerProfiles and organizerVerificationRequests tables with indexes for owner, slug, verification status, and review queue.",
+        "linkedRequirements": [
+          "FR-001",
+          "FR-003",
+          "FR-005",
+          "FR-007",
+          "NFR-008"
+        ]
+      },
+      {
+        "name": "lib/organizerProfile.ts",
+        "action": "create",
+        "description": "Shared constants and pure rules for slug syntax, reserved slugs, field bounds, HTTPS URLs, email, profile projection, and verification eligibility.",
+        "linkedRequirements": [
+          "FR-003",
+          "FR-009",
+          "FR-010",
+          "NFR-004",
+          "NFR-005",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "convex/organizerProfiles.ts",
+        "action": "create",
+        "description": "Owner read/upsert/publish mutations and the single public profile query with fixed event lists and allow-listed projections.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-005",
+          "FR-010",
+          "FR-012",
+          "FR-013",
+          "NFR-001",
+          "NFR-002",
+          "NFR-003",
+          "NFR-008",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "convex/organizerVerification.ts",
+        "action": "create",
+        "description": "Submit, withdraw, admin queue, approve, reject, and revoke flows with ownership, admin checks, validation, status transitions, and audit writes.",
+        "linkedRequirements": [
+          "FR-007",
+          "FR-008",
+          "FR-009",
+          "FR-010",
+          "FR-011",
+          "FR-012",
+          "FR-013",
+          "NFR-001",
+          "NFR-002",
+          "NFR-003",
+          "NFR-010",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "convex/rateLimiter.ts",
+        "action": "modify",
+        "description": "Add organizerProfileWrite (10/minute) and verificationSubmit (3/hour) fixed-window limiters.",
+        "linkedRequirements": [
+          "FR-012",
+          "NFR-003"
+        ]
+      },
+      {
+        "name": "convex/audit.ts",
+        "action": "modify",
+        "description": "Add organizer profile and verification audit actions without private field values.",
+        "linkedRequirements": [
+          "FR-011",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "convex/events.ts",
+        "action": "modify",
+        "description": "Add an allow-listed organizer summary (display name, slug, verified) to the public event response; never expose verification evidence.",
+        "linkedRequirements": [
+          "FR-006",
+          "FR-009",
+          "FR-013",
+          "NFR-008",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "components/organizers/VerifiedBadge.tsx",
+        "action": "create",
+        "description": "Accessible text badge with an SVG title and visible Verified label, rendered only when the caller passes the eligibility check.",
+        "linkedRequirements": [
+          "FR-009",
+          "NFR-005",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "app/(public)/organizers/[slug]/page.tsx",
+        "action": "create",
+        "description": "Public server page that resolves the profile, renders not-found for unpublished/unknown slugs, and lays out upcoming and past events.",
+        "linkedRequirements": [
+          "FR-005",
+          "FR-009",
+          "FR-013",
+          "NFR-008",
+          "NFR-009",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "components/organizers/OrganizerProfileView.tsx",
+        "action": "create",
+        "description": "Presentational public profile with identity, links, badge, honest empty states, and responsive dark-mode layout.",
+        "linkedRequirements": [
+          "FR-005",
+          "FR-009",
+          "NFR-005",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "app/(main)/organizer/profile/page.tsx",
+        "action": "create",
+        "description": "Authenticated organizer profile editor with validation, slug rules, preview, publish/unpublish, and verification entry points.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-010",
+          "NFR-001",
+          "NFR-002",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "components/organizers/OrganizerProfileForm.tsx",
+        "action": "create",
+        "description": "Client form mirroring server validation with field-level errors, disabled/loading states, and accessible grouping.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-003",
+          "FR-004",
+          "FR-010",
+          "NFR-004",
+          "NFR-005",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "app/(main)/organizer/verification/page.tsx",
+        "action": "create",
+        "description": "Organizer verification status, request form, pending state, rejection reason, withdraw action, and reapply path.",
+        "linkedRequirements": [
+          "FR-007",
+          "FR-010",
+          "FR-011",
+          "NFR-001",
+          "NFR-009",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "components/organizers/VerificationRequestForm.tsx",
+        "action": "create",
+        "description": "Private verification form for legal name, business email, business URL, and evidence note with accessible errors.",
+        "linkedRequirements": [
+          "FR-007",
+          "FR-010",
+          "NFR-004",
+          "NFR-005",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "app/admin/verifications/page.tsx",
+        "action": "create",
+        "description": "Admin-only verification queue with pending requests, private evidence, approve/reject/revoke actions, and decision reasons.",
+        "linkedRequirements": [
+          "FR-008",
+          "FR-011",
+          "FR-013",
+          "NFR-002",
+          "NFR-009",
+          "NFR-010",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "components/organizers/VerificationQueue.tsx",
+        "action": "create",
+        "description": "Admin review controls with confirmation, required reason fields, pending/error states, and accessible dialogs or inline panels.",
+        "linkedRequirements": [
+          "FR-008",
+          "FR-011",
+          "NFR-002",
+          "NFR-009",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "components/layout/OrganizerNav.tsx",
+        "action": "modify",
+        "description": "Expose Profile and Verification links from the organizer area without changing attendee navigation.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-007",
+          "NFR-009"
+        ]
+      },
+      {
+        "name": "test/organizer-profile/profile-domain.test.ts",
+        "action": "create",
+        "description": "Unit coverage for slug, URL, email, bounds, public projection, and badge eligibility rules.",
+        "linkedRequirements": [
+          "FR-003",
+          "FR-009",
+          "FR-010",
+          "NFR-004",
+          "NFR-011"
+        ]
+      },
+      {
+        "name": "test/organizer-profile/profile-backend.test.ts",
+        "action": "create",
+        "description": "Backend coverage for ownership, publish rules, slug collisions, verification transitions, audit omissions, and rate limits.",
+        "linkedRequirements": [
+          "FR-002",
+          "FR-004",
+          "FR-007",
+          "FR-008",
+          "FR-011",
+          "FR-012",
+          "NFR-001",
+          "NFR-002",
+          "NFR-003",
+          "NFR-010"
+        ]
+      },
+      {
+        "name": "test/organizer-profile/profile-ui.test.tsx",
+        "action": "create",
+        "description": "Component/page coverage for public projection, badge states, editor errors, queue authorization, and accessible names.",
+        "linkedRequirements": [
+          "FR-005",
+          "FR-006",
+          "FR-009",
+          "FR-013",
+          "NFR-005",
+          "NFR-009",
+          "NFR-011"
+        ]
+      }
+    ],
+    "referencedRequirementIds": [
+      "FR-001",
+      "FR-002",
+      "FR-003",
+      "FR-004",
+      "FR-005",
+      "FR-006",
+      "FR-007",
+      "FR-008",
+      "FR-009",
+      "FR-010",
+      "FR-011",
+      "FR-012",
+      "FR-013",
+      "NFR-001",
+      "NFR-002",
+      "NFR-003",
+      "NFR-004",
+      "NFR-005",
+      "NFR-006",
+      "NFR-007",
+      "NFR-008",
+      "NFR-009",
+      "NFR-010",
+      "NFR-011"
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "organizerProfiles",
+        "action": "create",
+        "fields": [
+          {
+            "name": "userId",
+            "type": "Id<\"users\">",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "displayName",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "bio",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "logoUrl",
+            "type": "string?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "websiteUrl",
+            "type": "string?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "location",
+            "type": "object?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "contactEmail",
+            "type": "string?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "isPublished",
+            "type": "boolean",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "publishedAt",
+            "type": "number?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "verificationStatus",
+            "type": "union",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "verifiedAt",
+            "type": "number?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "createdAt",
+            "type": "number",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "updatedAt",
+            "type": "number",
+            "nullable": false,
+            "action": "add"
+          }
+        ]
+      },
+      {
+        "name": "organizerVerificationRequests",
+        "action": "create",
+        "fields": [
+          {
+            "name": "profileId",
+            "type": "Id<\"organizerProfiles\">",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "userId",
+            "type": "Id<\"users\">",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "legalName",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "businessEmail",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "businessUrl",
+            "type": "string?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "evidenceNote",
+            "type": "string",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "status",
+            "type": "union",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "submittedAt",
+            "type": "number",
+            "nullable": false,
+            "action": "add"
+          },
+          {
+            "name": "reviewedAt",
+            "type": "number?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "reviewedBy",
+            "type": "Id<\"users\">?",
+            "nullable": true,
+            "action": "add"
+          },
+          {
+            "name": "decisionReason",
+            "type": "string?",
+            "nullable": true,
+            "action": "add"
+          }
+        ]
+      }
+    ],
+    "flowDescription": "No backfill. Both tables are new and optional; events and users are unchanged. Existing organizers have no profile until they create one. Convex has no unique index. Uniqueness of userId and slug is enforced by a read-then-write inside each serializable mutation; tests cover the duplicate-slug rejection path."
+  },
+  "apiContracts": [
+    {
+      "method": "GET",
+      "path": "convex/organizerProfiles:getMine",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-002",
+        "NFR-001"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex/organizerProfiles:getPublicBySlug",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-005",
+        "FR-009",
+        "FR-013",
+        "NFR-008"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerProfiles:upsert",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-002",
+        "FR-003",
+        "FR-010",
+        "FR-012"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerProfiles:setPublished",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-004",
+        "FR-012"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex/organizerVerification:getMine",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-002",
+        "NFR-001"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerVerification:submit",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007",
+        "FR-010",
+        "FR-012",
+        "NFR-011"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerVerification:withdraw",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-007"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex/organizerVerification:listForAdmin",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-013",
+        "NFR-002"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerVerification:approve",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-009",
+        "FR-011"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerVerification:reject",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-009",
+        "FR-011"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "convex/organizerVerification:revoke",
+      "action": "create",
+      "authenticationRequired": true,
+      "linkedRequirements": [
+        "FR-008",
+        "FR-009",
+        "FR-011"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "convex/events:getEventBySlug",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-006",
+        "FR-009",
+        "FR-013",
+        "NFR-008"
+      ]
+    }
+  ],
+  "securityConsiderations": [
+    {
+      "requirementId": "NFR-001",
+      "description": "All organizer-facing functions use secureQuery/secureMutation and derive the caller from Clerk; admin queue and decisions use requireAdmin."
+    },
+    {
+      "requirementId": "NFR-002",
+      "description": "Ownership checks prevent reading or editing another organizer profile; only admins may list or decide verification."
+    },
+    {
+      "requirementId": "NFR-003",
+      "description": "Fixed-window rate limits: 10 profile writes per minute and 3 verification submissions per hour per user."
+    },
+    {
+      "requirementId": "NFR-004",
+      "description": "Server-side validators and shared bounds reject malformed, overlong, non-HTTPS, reserved, duplicate, and cross-owner input before writes."
+    },
+    {
+      "requirementId": "NFR-005",
+      "description": "React text rendering only; no dangerouslySetInnerHTML and no HTML interpretation of organizer copy or reasons."
+    },
+    {
+      "requirementId": "NFR-010",
+      "description": "Audit entries record actor and action but omit bio, contact email, legal name, business email, evidence, and decision reason."
+    },
+    {
+      "requirementId": "NFR-011",
+      "description": "Public responses are explicit allow-lists; legal name, business email, evidence, decision reason, and reviewer identity never leave private queries."
+    }
+  ],
+  "performanceConsiderations": [
+    {
+      "requirementId": "NFR-008",
+      "strategy": "One profile lookup by slug plus at most two bounded event queries; 24 upcoming and 12 past cards, no per-event fetch."
+    },
+    {
+      "requirementId": "NFR-009",
+      "strategy": "Render a lightweight server page with accessible native controls and no client-side data waterfall."
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "Convex",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Schema, functions, indexes, transactions."
+    },
+    {
+      "name": "Clerk",
+      "type": "service",
+      "action": "no_change",
+      "notes": "Existing auth identity."
+    },
+    {
+      "name": "@convex-dev/rate-limiter",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Fixed-window limits."
+    },
+    {
+      "name": "convex/helpers.ts",
+      "type": "internal",
+      "action": "no_change",
+      "notes": "Auth wrappers and requireAdmin."
+    },
+    {
+      "name": "convex/audit.ts",
+      "type": "internal",
+      "action": "update",
+      "notes": "Append-only audit log."
+    },
+    {
+      "name": "Next.js App Router",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Public and authenticated pages."
+    },
+    {
+      "name": "Vitest + Testing Library",
+      "type": "library",
+      "action": "no_change",
+      "notes": "Domain, backend, and UI coverage."
+    }
+  ],
+  "risks": [
+    {
+      "description": "A badge could appear without a real review.",
+      "mitigation": "Single status transition in organizerVerification.approve and explicit eligibility checks in every renderer."
+    },
+    {
+      "description": "Private verification data could leak through a public query.",
+      "mitigation": "Explicit projections, response-shape tests, and no document spreads."
+    },
+    {
+      "description": "A slug collision could overwrite another organizer's URL.",
+      "mitigation": "Read-then-write uniqueness check in the same mutation and duplicate-slug tests."
+    },
+    {
+      "description": "Publishing could create empty or broken profiles.",
+      "mitigation": "Require an owned event and validate all URLs before publish."
+    },
+    {
+      "description": "Manual review can stall.",
+      "mitigation": "Admin queue ordered oldest-first, status filter, and a documented operator runbook in the handoff."
+    }
+  ]
+}
