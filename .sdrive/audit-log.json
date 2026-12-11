@@ -1538,6 +1538,18 @@
       "event": "test_passed",
       "prevHash": "1c407d67815d45947be189bd5a9d40ade387a3f69cd8977c830c19f5f903fcf5",
       "hash": "c9ec9e8601b65def0caaab71522512a39846e50decf7854394d6a63b81ba534c"
+    },
+    {
+      "timestamp": "2026-12-11T14:38:07.427Z",
+      "actor": "Developer",
+      "feature": "organizer-public-profile-and-verified-badge",
+      "version": "v1",
+      "gate": "implementation",
+      "previousValue": "pending",
+      "delegated": false,
+      "event": "gate_approved",
+      "prevHash": "c9ec9e8601b65def0caaab71522512a39846e50decf7854394d6a63b81ba534c",
+      "hash": "f4369e838b20e9642c6d9cd8f4d6818438755f81e3c2ee670c48b8d921a44977"
     }
   ]
 }
