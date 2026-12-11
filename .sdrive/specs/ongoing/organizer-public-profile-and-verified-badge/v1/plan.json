@@ -577,6 +577,18 @@
         "FR-009",
         "FR-011"
       ]
+    },
+    {
+      "method": "GET",
+      "path": "convex/events:getEventBySlug",
+      "action": "create",
+      "authenticationRequired": false,
+      "linkedRequirements": [
+        "FR-006",
+        "FR-009",
+        "FR-013",
+        "NFR-008"
+      ]
     }
   ],
   "securityConsiderations": [

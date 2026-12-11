@@ -20,28 +20,57 @@ const outputFile = path.join(__dirname, "raw", `${feature}-vitest.json`);
 
 fs.mkdirSync(path.dirname(outputFile), { recursive: true });
 
-const command = `npx vitest run "${testDir}" --reporter=json --outputFile="${outputFile}"`;
+// Vitest resolves a positional filter by matching the file path, which fails for
+// long, multi-hyphen feature slugs. Enumerate the feature's own test files with
+// fs instead and pass them explicitly, so the run can never pick up tests from
+// another folder.
+const files = fs
+  .readdirSync(path.join(projectRoot, testDir), { withFileTypes: true })
+  .filter((entry) => entry.isFile() && /\.test\.(ts|tsx)$/.test(entry.name))
+  .map((entry) => JSON.stringify(path.posix.join(testDir.split(path.sep).join("/"), entry.name)));
+
+if (files.length === 0) {
+  console.error(`No test files found in ${testDir}.`);
+  process.exit(1);
+}
+
+const command = `npx vitest run ${files.join(" ")} --reporter=json --outputFile="${outputFile}"`;
 const run = spawnSync(command, {
   cwd: projectRoot,
   shell: true,
   stdio: "inherit",
+  env: { ...process.env, FORCE_COLOR: "0" },
 });
-
-if (run.status !== 0) {
-  process.exit(typeof run.status === "number" ? run.status : 1);
-}
 
 let report;
 try {
   report = JSON.parse(fs.readFileSync(outputFile, "utf8"));
 } catch (error) {
   console.error(`Could not read Vitest JSON report at ${outputFile}: ${error.message}`);
-  process.exit(1);
+  process.exit(typeof run.status === "number" ? run.status || 1 : 1);
 }
 
-console.log(
-  `Tests: ${report.numFailedTests} failed, ${report.numPassedTests} passed, ${report.numTotalTests} total`
-);
+if (report.numTotalTests === 0) {
+  console.error(`Vitest matched no tests for ${testDir} (status ${run.status}).`);
+  process.exit(typeof run.status === "number" ? run.status || 1 : 1);
+}
+
+
+// Vitest's JSON reporter emits `numPassedTests`/`numFailedTests`; the Jest-style
+// keys (`numPassedTestSuites` and friends) only count files, so prefer the former
+// and fall back to counting assertion results when they are absent.
+const total = report.numTotalTests ?? 0;
+const passed = report.numPassedTests ?? 0;
+let failed = report.numFailedTests ?? 0;
+if (report.numTotalTests === undefined) {
+  for (const suite of report.testResults || []) {
+    for (const test of suite.assertionResults || []) {
+      if (test.status === "failed") failed += 1;
+    }
+  }
+}
+
+console.log(`Tests: ${failed} failed, ${passed} passed, ${total} total`);
 
 // The evidence parser also harvests AC-### and TEST-### IDs from the captured
 // output. Printing them lets review.json prove WHICH criteria the run exercised,

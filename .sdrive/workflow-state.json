@@ -922,7 +922,7 @@
       "versions": [
         {
           "id": "v1",
-          "phase": "implementation",
+          "phase": "ongoing",
           "currentStep": "implementation",
           "gates": {
             "specification": "approved",

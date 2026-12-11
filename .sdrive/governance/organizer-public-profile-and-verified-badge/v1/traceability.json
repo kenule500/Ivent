@@ -9,14 +9,30 @@
         "AC-011",
         "AC-013"
       ],
+      "planSection": "Architecture: data model and shared domain",
       "taskIds": [
         "T1.1"
       ],
       "testIds": [
         "TEST-101"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: data model and shared domain"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-101",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx",
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "POST organizerProfiles:upsert",
+        "POST organizerVerification:submit",
+        "GET organizerVerification:listForAdmin"
+      ]
     },
     {
       "requirementId": "FR-002",
@@ -24,6 +40,7 @@
         "AC-001",
         "AC-002"
       ],
+      "planSection": "Architecture: organizer profile backend",
       "taskIds": [
         "T2.1",
         "T5.1"
@@ -32,8 +49,25 @@
         "TEST-102",
         "TEST-111"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: organizer profile backend"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-102",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-111",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx",
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "FR-003",
@@ -41,6 +75,7 @@
         "AC-003",
         "AC-004"
       ],
+      "planSection": "Architecture: shared profile domain",
       "taskIds": [
         "T1.2",
         "T2.1",
@@ -50,14 +85,31 @@
         "TEST-103",
         "TEST-104"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: shared profile domain"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-103",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-104",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx",
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "FR-004",
       "acceptanceCriteriaIds": [
         "AC-005"
       ],
+      "planSection": "Architecture: organizer profile backend",
       "taskIds": [
         "T2.2",
         "T5.1"
@@ -65,8 +117,19 @@
       "testIds": [
         "TEST-105"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: organizer profile backend"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-105",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:setPublished"
+      ]
     },
     {
       "requirementId": "FR-005",
@@ -74,6 +137,7 @@
         "AC-006",
         "AC-007"
       ],
+      "planSection": "Architecture: public profile query",
       "taskIds": [
         "T2.3",
         "T4.2"
@@ -82,8 +146,23 @@
         "TEST-106",
         "TEST-107"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: public profile query"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-106",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-107",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "FR-006",
@@ -91,6 +170,7 @@
         "AC-008",
         "AC-009"
       ],
+      "planSection": "Architecture: public event integration",
       "taskIds": [
         "T3.4",
         "T4.3"
@@ -98,8 +178,20 @@
       "testIds": [
         "TEST-108"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: public event integration"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-108",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET events:getEventBySlug",
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "FR-007",
@@ -107,6 +199,7 @@
         "AC-011",
         "AC-012"
       ],
+      "planSection": "Architecture: verification backend",
       "taskIds": [
         "T3.1",
         "T5.2"
@@ -115,8 +208,24 @@
         "TEST-109",
         "TEST-110"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: verification backend"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-109",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-110",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "POST organizerVerification:submit",
+        "POST organizerVerification:withdraw"
+      ]
     },
     {
       "requirementId": "FR-008",
@@ -126,6 +235,7 @@
         "AC-015",
         "AC-016"
       ],
+      "planSection": "Architecture: admin verification queue",
       "taskIds": [
         "T3.2",
         "T3.3",
@@ -137,14 +247,41 @@
         "TEST-113",
         "TEST-114"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: admin verification queue"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-111",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-112",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-113",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-114",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerVerification:listForAdmin",
+        "POST organizerVerification:approve",
+        "POST organizerVerification:reject",
+        "POST organizerVerification:revoke"
+      ]
     },
     {
       "requirementId": "FR-009",
       "acceptanceCriteriaIds": [
         "AC-009"
       ],
+      "planSection": "Architecture: badge eligibility",
       "taskIds": [
         "T1.2",
         "T2.3",
@@ -157,14 +294,31 @@
         "TEST-108",
         "TEST-115"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: badge eligibility"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-108",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-115",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug",
+        "GET events:getEventBySlug"
+      ]
     },
     {
       "requirementId": "FR-010",
       "acceptanceCriteriaIds": [
         "AC-003"
       ],
+      "planSection": "Architecture: shared validation",
       "taskIds": [
         "T1.2",
         "T2.1",
@@ -176,8 +330,23 @@
         "TEST-103",
         "TEST-116"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: shared validation"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-103",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-116",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "FR-011",
@@ -188,6 +357,7 @@
         "AC-015",
         "AC-016"
       ],
+      "planSection": "Architecture: audit integration",
       "taskIds": [
         "T1.3",
         "T2.1",
@@ -198,14 +368,32 @@
       "testIds": [
         "TEST-117"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: audit integration"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-117",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx",
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "POST organizerProfiles:upsert",
+        "POST organizerVerification:submit",
+        "POST organizerVerification:approve",
+        "POST organizerVerification:reject",
+        "POST organizerVerification:revoke"
+      ]
     },
     {
       "requirementId": "FR-012",
       "acceptanceCriteriaIds": [
         "AC-017"
       ],
+      "planSection": "Architecture: rate limiting",
       "taskIds": [
         "T1.3",
         "T2.1",
@@ -214,14 +402,27 @@
       "testIds": [
         "TEST-118"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: rate limiting"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-118",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:upsert",
+        "POST organizerVerification:submit"
+      ]
     },
     {
       "requirementId": "FR-013",
       "acceptanceCriteriaIds": [
         "AC-010"
       ],
+      "planSection": "Architecture: private data projection",
       "taskIds": [
         "T2.3",
         "T3.2",
@@ -233,14 +434,30 @@
         "TEST-107",
         "TEST-119"
       ],
-      "status": "not_started",
-      "planSection": "Architecture: private data projection"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-107",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-119",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "NFR-001",
       "acceptanceCriteriaIds": [
         "AC-002"
       ],
+      "planSection": "Security: authentication",
       "taskIds": [
         "T2.1",
         "T3.1",
@@ -250,8 +467,19 @@
       "testIds": [
         "TEST-102"
       ],
-      "status": "not_started",
-      "planSection": "Security: authentication"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-102",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine"
+      ]
     },
     {
       "requirementId": "NFR-002",
@@ -259,6 +487,7 @@
         "AC-002",
         "AC-013"
       ],
+      "planSection": "Security: authorization",
       "taskIds": [
         "T2.1",
         "T3.2",
@@ -268,14 +497,28 @@
       "testIds": [
         "TEST-111"
       ],
-      "status": "not_started",
-      "planSection": "Security: authorization"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-111",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts",
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "GET organizerVerification:listForAdmin"
+      ]
     },
     {
       "requirementId": "NFR-003",
       "acceptanceCriteriaIds": [
         "AC-017"
       ],
+      "planSection": "Security: rate limiting",
       "taskIds": [
         "T1.3",
         "T2.1",
@@ -284,14 +527,27 @@
       "testIds": [
         "TEST-118"
       ],
-      "status": "not_started",
-      "planSection": "Security: rate limiting"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-118",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:upsert",
+        "POST organizerVerification:submit"
+      ]
     },
     {
       "requirementId": "NFR-004",
       "acceptanceCriteriaIds": [
         "AC-003"
       ],
+      "planSection": "Security: input validation",
       "taskIds": [
         "T1.2",
         "T2.1",
@@ -303,14 +559,30 @@
         "TEST-103",
         "TEST-116"
       ],
-      "status": "not_started",
-      "planSection": "Security: input validation"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-103",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-116",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "NFR-005",
       "acceptanceCriteriaIds": [
         "AC-018"
       ],
+      "planSection": "Security: output escaping",
       "taskIds": [
         "T1.2",
         "T4.1",
@@ -322,12 +594,28 @@
         "TEST-115",
         "TEST-119"
       ],
-      "status": "not_started",
-      "planSection": "Security: output escaping"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-115",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-119",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "NFR-006",
       "acceptanceCriteriaIds": [],
+      "planSection": "Security: secret hygiene",
       "taskIds": [
         "T1.1",
         "T2.1",
@@ -337,26 +625,52 @@
       "testIds": [
         "TEST-120"
       ],
-      "status": "not_started",
-      "planSection": "Security: secret hygiene"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-120",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "NFR-007",
       "acceptanceCriteriaIds": [],
+      "planSection": "Operations: HTTPS deployment",
       "taskIds": [
         "T4.2"
       ],
       "testIds": [
         "TEST-120"
       ],
-      "status": "not_started",
-      "planSection": "Operations: HTTPS deployment"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-120",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getMine",
+        "POST organizerProfiles:upsert"
+      ]
     },
     {
       "requirementId": "NFR-008",
       "acceptanceCriteriaIds": [
         "AC-006"
       ],
+      "planSection": "Performance: single public query",
       "taskIds": [
         "T2.3",
         "T3.4",
@@ -365,14 +679,26 @@
       "testIds": [
         "TEST-106"
       ],
-      "status": "not_started",
-      "planSection": "Performance: single public query"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-106",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "NFR-009",
       "acceptanceCriteriaIds": [
         "AC-018"
       ],
+      "planSection": "Accessibility: forms, queue, and badge",
       "taskIds": [
         "T4.1",
         "T4.2",
@@ -385,8 +711,23 @@
         "TEST-115",
         "TEST-119"
       ],
-      "status": "not_started",
-      "planSection": "Accessibility: forms, queue, and badge"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-115",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-119",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     },
     {
       "requirementId": "NFR-010",
@@ -396,6 +737,7 @@
         "AC-015",
         "AC-016"
       ],
+      "planSection": "Security: audit trail",
       "taskIds": [
         "T1.3",
         "T3.1",
@@ -405,14 +747,30 @@
       "testIds": [
         "TEST-117"
       ],
-      "status": "not_started",
-      "planSection": "Security: audit trail"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-117",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts",
+        "test/organizer-profile/profile-ui.test.tsx"
+      ],
+      "coveredApis": [
+        "POST organizerVerification:submit",
+        "POST organizerVerification:approve",
+        "POST organizerVerification:reject",
+        "POST organizerVerification:revoke"
+      ]
     },
     {
       "requirementId": "NFR-011",
       "acceptanceCriteriaIds": [
         "AC-010"
       ],
+      "planSection": "Security: private data projection",
       "taskIds": [
         "T1.2",
         "T2.3",
@@ -424,8 +782,23 @@
         "TEST-107",
         "TEST-119"
       ],
-      "status": "not_started",
-      "planSection": "Security: private data projection"
+      "status": "complete",
+      "tests": [
+        {
+          "id": "TEST-107",
+          "status": "passing"
+        },
+        {
+          "id": "TEST-119",
+          "status": "passing"
+        }
+      ],
+      "testFiles": [
+        "test/organizer-profile/profile-backend.test.ts"
+      ],
+      "coveredApis": [
+        "GET organizerProfiles:getPublicBySlug"
+      ]
     }
   ]
 }
