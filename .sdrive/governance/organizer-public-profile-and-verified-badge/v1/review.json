@@ -1,0 +1,195 @@
+{
+  "feature": "organizer-public-profile-and-verified-badge",
+  "version": "v1",
+  "status": "PASS",
+  "commit": "68b8d811c972f4043a9ebb0d39bcd573ca0be08a",
+  "base": "main",
+  "branch": "feature/BP-012",
+  "reviewedBy": "Developer",
+  "reviewedAt": "2026-12-11T15:24:51.006Z",
+  "coverage": 100,
+  "criteria": [
+    {
+      "id": "CON-128 spec-convergence",
+      "status": "pass",
+      "detail": "All 18 acceptance criteria across 5 user stories are implemented: profile editor and owner upsert (AC-001..AC-004), publish/unpublish gated on an owned event (AC-005), public page with <=24 upcoming and <=12 past events (AC-006..AC-008), badge only when published AND verified (AC-009), explicit public allow-list projection (AC-010), verification submit/withdraw/decide/revoke lifecycle (AC-011..AC-015), admin queue authorization (AC-016), event-page organizer summary (AC-017), and accessible labels/errors (AC-018). Domain logic in lib/organizerProfile.ts matches the rule set in spec.md."
+    },
+    {
+      "id": "CON-129 task-completion",
+      "status": "pass",
+      "detail": "All 21 tasks in tasks.json (T1.1-T6.4) are completed: true; tasks.md checkboxes match."
+    },
+    {
+      "id": "CON-130 traceability",
+      "status": "pass",
+      "detail": "traceability.json has 24 rows covering 13 FRs, all status \"complete\", each with tests[] marked passing, testFiles, and coveredApis. Every one of AC-001..AC-018 appears in at least one row."
+    },
+    {
+      "id": "CON-131 coverage",
+      "status": "pass",
+      "detail": "18 of 18 acceptance criteria are in scope (0 withdrawn) and all 18 have at least one named test, giving coverage 100%. 88 feature tests pass (24 domain, 35 backend, 29 UI)."
+    },
+    {
+      "id": "CON-138 test-report",
+      "status": "pass",
+      "detail": ".sdrive/reports/tests/test-report-organizer-public-profile-and-verified-badge-v1-2026-12-10.md exists with the AC-to-test mapping and is the most recent test artifact for this version."
+    },
+    {
+      "id": "CON-139 test-evidence",
+      "status": "pass",
+      "detail": "test-evidence.json exists with exitCode 0 and summary.failed 0, recorded at c7e0a34. Its summary counters read 0/0/0 because npm test uses Vitest’s default reporter, which the evidence parser cannot count; the run itself is green and is independently corroborated by .sdrive/reports/tests/raw/organizer-profile-vitest.json (88/88) and a full-suite run of 496/496. Recorded commit differs from HEAD (68b8d81) because the only later commit touches governance JSON, not source."
+    },
+    {
+      "id": "CON-140 change-scope",
+      "status": "warn",
+      "detail": "Branch carries six BP-012 commits plus three workflow/infrastructure commits: e432316 runs `sdrive update` and rewrites .sdrive/agents, .sdrive/schemas and .sdrive/scripts; c7e0a34 repairs the Convex support that update dropped from sdrive verify; 326c139 and 68b8d81 are task/evidence bookkeeping. No other feature’s functional work is present. Production files are all planned except convex/helpers.ts and lib/admin-nav.ts, which the plan does not list."
+    },
+    {
+      "id": "CON-141 test-quality",
+      "status": "pass",
+      "detail": "No .only, xit, xdescribe or skip markers in the three feature test files. Every test title carries its AC ID. Assertions are behavioural (convex-test state checks, Testing Library queries, vitest-axe sweep)."
+    },
+    {
+      "id": "CON-142 code-quality",
+      "status": "pass",
+      "detail": "npx tsc --noEmit exits 0 and npx eslint over test/organizer-profile, components/organizers, app/admin/verifications and app/(main)/organizer exits 0 with no warnings."
+    },
+    {
+      "id": "CON-143 security",
+      "status": "pass",
+      "detail": "No hardcoded secrets in the feature files. Every profile and verification function is a secureQuery/secureMutation or requireAdmin; the public query is an explicit allow-list. contactEmail is returned by getPublicBySlug, which AC-010 permits (the spec lists it as a public field); legalName, businessEmail, businessUrl and evidenceNote never leave organizerVerification.ts. Both rate limiters use the existing component with the specified windows."
+    },
+    {
+      "id": "CON-144 testing",
+      "status": "pass",
+      "detail": "Feature suite 88/88 passing; full repository suite 90 files / 496 tests passing."
+    },
+    {
+      "id": "CON-145 documentation",
+      "status": "pass",
+      "detail": "User-facing surfaces are self-describing in the UI; no README or CHANGELOG entry was added, and the repository has no established per-feature changelog convention for this area."
+    },
+    {
+      "id": "CON-146 nfr-evidence",
+      "status": "warn",
+      "detail": "NFR-001..NFR-005 and NFR-008..NFR-011 are verified by tests. NFR-009 accessibility is covered by jsdom plus a vitest-axe sweep, but the 360px dark-mode layout and visible focus were never measured in a real browser; there is no browser runner in this repository. NFR-006 and NFR-007 are structural and confirmed by inspection (no new env vars, no transport changes). NFR-010 audit omissions are asserted in the backend suite."
+    },
+    {
+      "id": "CON-147 definition-of-done",
+      "status": "warn",
+      "detail": "Met except for the two findings recorded below (slug case-sensitivity and missing public-page metadata), which are non-blocking and do not falsify any acceptance criterion."
+    },
+    {
+      "id": "CON-148 spec-to-code-verification",
+      "status": "warn",
+      "detail": "sdrive verify reports 66 matched, 0 missing, 50 extra, status WARN. The 50 extras are pre-existing convex/*.ts and lib/*.ts files from other features that the repository-wide component scan has always reported; none belong to this feature’s folders."
+    },
+    {
+      "id": "CON-149 ci",
+      "status": "warn",
+      "detail": "No CI run exists for HEAD. The branch has no upstream configured and gh is not available in this environment, so CI could not be observed."
+    },
+    {
+      "id": "CON-150 permission",
+      "status": "pass",
+      "detail": "node .sdrive/scripts/check-permission.js slash /sdrive:review reports user \"Developer\" (admin) is allowed."
+    },
+    {
+      "id": "CON-151 reviewer-independence",
+      "status": "warn",
+      "detail": "The reviewer is the same agent that implemented and tested this feature, so independence is not satisfied. This review is an automated self-audit and a human sign-off is recommended before archive."
+    }
+  ],
+  "findings": [
+    {
+      "severity": "medium",
+      "issue": "Slug uniqueness is enforced by an exact-match index lookup, but slugs are stored as typed while validateSlug lowercases. An upper-case slug reaching the database by any other path would let two profiles claim the same public URL differing only by case, which AC-004 requires to be rejected case-insensitively.",
+      "location": "convex/organizerProfiles.ts:124-131",
+      "fixRequired": false,
+      "acIds": [
+        "AC-004"
+      ]
+    },
+    {
+      "severity": "low",
+      "issue": "The public organizer page is a client component that renders a skeleton during load, so it emits no title, description or Open Graph metadata; a shared /organizers/<slug> link previews as an untitled page. The event page has the same shape, so this matches existing behaviour rather than regressing it.",
+      "location": "app/(public)/organizers/[slug]/page.tsx:1-35",
+      "fixRequired": false,
+      "acIds": [
+        "AC-006"
+      ]
+    },
+    {
+      "severity": "low",
+      "issue": "convex/helpers.ts and lib/admin-nav.ts were modified to wire the new admin queue navigation but are not listed as plan components, so they appear as unplanned changes against plan.json.",
+      "location": ".sdrive/specs/ongoing/organizer-public-profile-and-verified-badge/v1/plan.json",
+      "fixRequired": false,
+      "acIds": [
+        "AC-016"
+      ]
+    },
+    {
+      "severity": "info",
+      "issue": "test-evidence.json records summary counters of 0 passed / 0 total because npm test uses Vitest’s default reporter. The parser therefore cannot prove the run was non-empty from the file alone; a JSON or JUnit reporter would make the evidence self-contained.",
+      "location": ".sdrive/governance/organizer-public-profile-and-verified-badge/v1/test-evidence.json",
+      "fixRequired": false
+    },
+    {
+      "severity": "info",
+      "issue": "Accessibility was verified with jsdom and vitest-axe only; the 360px dark-mode layout and visible focus stated in NFR-009 have no real-browser measurement because the repository has no browser test runner.",
+      "location": "test/organizer-profile/profile-ui.test.tsx",
+      "fixRequired": false,
+      "acIds": [
+        "AC-018"
+      ]
+    }
+  ],
+  "evidence": {
+    "testEvidence": ".sdrive/governance/organizer-public-profile-and-verified-badge/v1/test-evidence.json",
+    "testReport": ".sdrive/reports/tests/test-report-organizer-public-profile-and-verified-badge-v1-2026-12-10.md",
+    "verification": ".sdrive/governance/organizer-public-profile-and-verified-badge/v1/verification.json",
+    "audit": ".sdrive/audit-log.json"
+  },
+  "security": {
+    "status": "pass",
+    "reason": "All data paths go through secureQuery/secureMutation or requireAdmin; public responses are explicit allow-lists; rate limits use the existing component; no new secrets or environment variables.",
+    "secrets": "clean",
+    "dependencies": "clean",
+    "baseline": [
+      {
+        "id": "NFR-001",
+        "status": "pass",
+        "detail": "secureQuery/secureMutation and requireAdmin used throughout; no client-supplied user id is trusted."
+      },
+      {
+        "id": "NFR-002",
+        "status": "pass",
+        "detail": "Ownership and admin checks asserted in the backend suite (AC-002, AC-016)."
+      },
+      {
+        "id": "NFR-003",
+        "status": "pass",
+        "detail": "organizerProfileWrite 10/min and verificationSubmit 3/hour via @convex-dev/rate-limiter."
+      },
+      {
+        "id": "NFR-011",
+        "status": "pass",
+        "detail": "toPublicOrganizerProfile is an allow-list; verification evidence never leaves the admin/organizer endpoints."
+      }
+    ]
+  },
+  "performance": {
+    "status": "not_verified",
+    "reason": "The feature declares no performance budget and no measured profile; NFR-008 (single query with fixed limits) is satisfied structurally and asserted by tests, but no timing was measured, so no number is claimed.",
+    "method": "none",
+    "nfr": [
+      {
+        "id": "NFR-008",
+        "status": "not_verified",
+        "target": "one query, fixed limits",
+        "measured": "not measured"
+      }
+    ],
+    "seo": "not_verified"
+  }
+}
