@@ -32,7 +32,13 @@ const CANDIDATE_ROOTS = [
   "messages",
   "locales",
   "i18n",
-  "content"
+  "content",
+  // Convex keeps its schema and server functions in a top-level `convex/`
+  // directory, which the conventional scan above did not cover.
+  "convex",
+  // Plans name their test files as components, so the test root has to be scanned
+  // too; Convex regenerates `_generated`, which is excluded separately.
+  "test"
 ];
 
 const IGNORED_DIRS = new Set([

@@ -1,13 +1,23 @@
 {
   "feature": "organizer-public-profile-and-verified-badge",
   "status": "warn",
-  "checkedAt": "2026-12-10T01:49:18.868Z",
+  "checkedAt": "2026-12-11T15:05:54.412Z",
   "summary": {
     "matched": 66,
     "missing": 0,
     "renamed": 0,
-    "extra": 52,
+    "extra": 50,
     "withdrawn": 0
+  },
+  "roots": {
+    "conventional": [
+      "convex",
+      "components",
+      "app",
+      "lib",
+      "test"
+    ],
+    "declared": []
   },
   "items": {
     "matched": [
@@ -803,18 +813,6 @@
         "type": "component",
         "name": "lib/utils.ts",
         "file": "lib/utils.ts"
-      },
-      {
-        "type": "endpoint",
-        "method": "GET",
-        "path": "/api/events/[slug]/calendar.ics",
-        "file": "app/api/events/[slug]/calendar.ics/route.ts"
-      },
-      {
-        "type": "endpoint",
-        "method": "POST",
-        "path": "/api/generate-event",
-        "file": "app/api/generate-event/route.ts"
       }
     ],
     "withdrawn": []

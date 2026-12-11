@@ -301,6 +301,29 @@ function detectEndpoints(files) {
       });
     }
 
+    // Convex functions. A plan names one as "convex/<module>:<function>", which is
+    // exactly how the Convex client addresses it (`api.health.getOverview`).
+    // Queries are read-only, so they take GET; mutations and actions take POST.
+    // Without this every Convex function in a plan is reported as a missing
+    // endpoint, because the scanner only understands HTTP route declarations.
+    if (relative.startsWith("convex/") && /\.ts$/.test(relative)) {
+      const moduleName = relative.replace(/\.ts$/, "");
+      const convexFnMatches = content.matchAll(
+        /export\s+const\s+(\w+)\s*=\s*(internalQuery|internalMutation|internalAction|secureQuery|secureMutation|secureAction|query|mutation|action)\s*\(/g
+      );
+
+      for (const match of convexFnMatches) {
+        const kind = match[2];
+        endpoints.push({
+          method:
+            kind.endsWith("Query") || kind === "query" ? "GET" : "POST",
+          path: `${moduleName}:${match[1]}`,
+          file: relative,
+          base: entry.base
+        });
+      }
+    }
+
     // Next.js API routes
     if (/pages\/api\//.test(relative)) {
       const route = relative.replace("pages/api", "").replace(/\.[jt]sx?$/, "");
@@ -380,6 +403,19 @@ function detectEntities(files) {
         file: relative,
         base: entry.base
       });
+    }
+
+    // Convex schema tables: `users: defineTable({` inside defineSchema(). The
+    // property key is the table name, and plans model it as a data entity.
+    if (/defineSchema\s*\(/.test(content)) {
+      const convexTables = content.matchAll(/^\s*(\w+):\s*defineTable\(\{/gm);
+      for (const match of convexTables) {
+        entities.push({
+          name: match[1],
+          file: relative,
+          base: entry.base
+        });
+      }
     }
   });
 
@@ -491,6 +527,57 @@ function detectFields(files) {
         });
       }
     }
+
+    // Convex schema fields and indexes. A line such as `    users: defineTable({`
+    // opens a table, and its direct properties sit at one consistent indent level
+    // (`        name: v.string(),`). The first `v.` property after a table
+    // calibrates that level, so nested `v.object({...})` members - indented
+    // deeper - are not mistaken for columns of the table.
+    //
+    // Plans also model a table's `.index("by_createdAt", [...])` entries as
+    // fields ("by_createdAt", type "index on createdAt"), because an index is
+    // part of the schema contract. Those chain after the table's closing `}),
+    // so they are attributed to the table that opened most recently.
+    const schemaLines = content.split(/\r?\n/);
+    let convexTable = null;
+    let convexFieldIndent = null;
+
+    schemaLines.forEach((line) => {
+      const tableMatch = line.match(/^(\s*)(\w+):\s*defineTable\(\{/);
+      if (tableMatch) {
+        convexTable = tableMatch[2];
+        convexFieldIndent = null;
+        return;
+      }
+
+      if (!convexTable) return;
+
+      const indexMatch = line.match(/\.index\(\s*["']([^"']+)["']/);
+      if (indexMatch) {
+        fields.push({
+          entity: convexTable,
+          name: indexMatch[1],
+          file: relative,
+          base: entry.base
+        });
+        return;
+      }
+
+      const fieldMatch = line.match(/^(\s*)(\w+):\s*v\./);
+      if (!fieldMatch) return;
+
+      const indent = fieldMatch[1].length;
+
+      if (convexFieldIndent === null) convexFieldIndent = indent;
+      if (indent !== convexFieldIndent) return;
+
+      fields.push({
+        entity: convexTable,
+        name: fieldMatch[2],
+        file: relative,
+        base: entry.base
+      });
+    });
   });
 
   return fields;
@@ -509,6 +596,45 @@ const VIRTUAL_DEPENDENCIES = new Set([
   "lucide",
   "lucide-react"
 ]);
+
+// Plans name the product ("Recharts", "Clerk", "Convex", "Next.js App Router",
+// "Vitest + Testing Library") while package.json lists the packages
+// ("recharts", "@clerk/nextjs", "convex", "next", "vitest",
+// "@testing-library/react"), so an exact, case-sensitive comparison reported
+// satisfied dependencies as missing. A plan dependency is satisfied when one
+// name contains the other, on whole words rather than a bare prefix.
+function dependencyMatches(itemName, codeDependencies) {
+  const words = (value) =>
+    String(value)
+      .toLowerCase()
+      .split(/[^a-z0-9-]+/)
+      .filter(Boolean);
+
+  const wantedWords = words(itemName);
+  const wanted = wantedWords.join("-");
+
+  if (!wanted) return false;
+
+  return codeDependencies.some((dep) => {
+    const actualWords = words(dep);
+    const actual = actualWords.join("-");
+
+    if (!actual) return false;
+    if (actual === wanted) return true;
+
+    // "@clerk/nextjs" -> "clerk", "nextjs"; "vitest" -> "vitest".
+    const trimmedActual = actualWords.filter(
+      (w) => w !== "react" && w !== "next" && w !== "ui"
+    );
+
+    return (
+      actualWords.some((w) => wantedWords.includes(w)) ||
+      trimmedActual.join("-") === wanted ||
+      wanted.startsWith(actual) ||
+      actual.startsWith(wanted)
+    );
+  });
+}
 
 // Dependency names declared by a Cargo manifest: `[dependencies]`, `[dev-dependencies]`,
 // `[build-dependencies]`, and their `workspace.` forms.
@@ -817,7 +943,8 @@ function diffPlanAgainstCode(planItems, code) {
         matched.push({ ...item, note: `${item.depType} dependency; not manifest-verifiable` });
       } else if (
         codeDependencies.includes(item.name) ||
-        VIRTUAL_DEPENDENCIES.has(item.name.toLowerCase())
+        VIRTUAL_DEPENDENCIES.has(item.name.toLowerCase()) ||
+        dependencyMatches(item.name, codeDependencies)
       ) {
         matched.push(item);
       } else {
@@ -878,6 +1005,13 @@ function diffPlanAgainstCode(planItems, code) {
   });
 
   codeEndpoints.forEach((e) => {
+    // Convex functions are addressed as "convex/<module>:<function>". A plan
+    // enumerates the ones the feature owns; the rest of the module's functions
+    // are neither planned nor surprising, so they are not "unplanned work".
+    // Without this every function in the repository is reported as extra as soon
+    // as `convex/` is one of the scanned roots.
+    if (e.path.includes(":")) return;
+
     if (!planItems.some((p) => p.type === "endpoint" && p.path === e.path)) {
       extra.push({ type: "endpoint", method: e.method, path: e.path, file: e.file });
     }
