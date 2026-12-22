@@ -1,22 +1,26 @@
 import { describe, expect, test, vi } from "vitest";
 import {
-  MAILTRAP_BULK_ENDPOINT,
-  MAILTRAP_SANDBOX_ENDPOINT,
-  MAILTRAP_SENDING_ENDPOINT,
-  buildMailtrapPayload,
+  MAILTRAP_DEFAULT_PORT,
+  MAILTRAP_SANDBOX_HOST,
+  buildSmtpMessage,
+  isSandboxEnabled,
   resolveMailtrapConfig,
-  selectMailtrapRoute,
   sendMailtrapEmail,
+  type MailtrapConfig,
+  type SmtpMessage,
+  type SmtpTransport,
 } from "../../convex/mailtrap";
 
-const liveEnv = {
-  MAILTRAP_API_KEY: "mt-token",
+const sandboxEnv = {
+  MAILTRAP_SMTP_USER: "inbox-user",
+  MAILTRAP_SMTP_PASS: "inbox-pass",
   MAILTRAP_FROM_EMAIL: "no-reply@ivent.test",
 };
 
-const bulkEnv = {
-  ...liveEnv,
-  MAILTRAP_BULK_API_KEY: "mt-bulk-token",
+const liveEnv = {
+  ...sandboxEnv,
+  MAILTRAP_SMTP_HOST: "live.smtp.mailtrap.io",
+  MAILTRAP_SMTP_PORT: "587",
 };
 
 const email = {
@@ -24,254 +28,148 @@ const email = {
   subject: "You've been invited",
   html: "<p>Hello</p>",
   text: "Hello",
-  category: "invite",
 };
 
-function jsonResponse(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+function fakeTransport(messageId = "msg-1") {
+  const sent: SmtpMessage[] = [];
+  const transport: SmtpTransport = {
+    sendMail: vi.fn(async (message: SmtpMessage) => {
+      sent.push(message);
+      return { messageId };
+    }),
+    close: vi.fn(),
+  };
+  return { transport, sent };
 }
 
-describe("Mailtrap transport", () => {
-  test("resolves live sending configuration and defaults the sender name", () => {
-    const resolved = resolveMailtrapConfig(liveEnv);
+function resolvedConfig(env: Record<string, string>): MailtrapConfig {
+  const resolved = resolveMailtrapConfig(env);
+  if (!resolved.ok) throw new Error("expected a resolved config");
+  return resolved.config;
+}
+
+describe("Mailtrap SMTP transport", () => {
+  test("defaults to the sandbox host and port and the Ivent sender name", () => {
+    const resolved = resolveMailtrapConfig(sandboxEnv);
 
     expect(resolved).toEqual({
       ok: true,
       config: {
-        apiToken: "mt-token",
-        bulkApiToken: null,
+        host: MAILTRAP_SANDBOX_HOST,
+        port: MAILTRAP_DEFAULT_PORT,
+        user: "inbox-user",
+        pass: "inbox-pass",
         fromEmail: "no-reply@ivent.test",
         fromName: "Ivent",
-        sandbox: false,
-        inboxId: null,
       },
     });
-
-    if (!resolved.ok) throw new Error("expected a resolved config");
-    expect(selectMailtrapRoute(resolved.config)).toEqual({
-      endpoint: `${MAILTRAP_SENDING_ENDPOINT}/api/send`,
-      token: "mt-token",
-      stream: "transactional",
-    });
+    expect(isSandboxEnabled(sandboxEnv)).toBe(true);
   });
 
-  test("sandbox mode routes to the test inbox and demands its id", () => {
-    const missingInbox = resolveMailtrapConfig({
+  test("live sending is chosen by host and credentials, not a mode flag", () => {
+    const config = resolvedConfig({
       ...liveEnv,
-      MAILTRAP_USE_SANDBOX: "true",
-    });
-    expect(missingInbox).toEqual({
-      ok: false,
-      error:
-        "MAILTRAP_INBOX_ID is required when MAILTRAP_USE_SANDBOX is enabled",
-    });
-
-    const resolved = resolveMailtrapConfig({
-      ...liveEnv,
-      MAILTRAP_USE_SANDBOX: "true",
-      MAILTRAP_INBOX_ID: " 123456 ",
       MAILTRAP_FROM_NAME: "Ivent Events",
     });
-    if (!resolved.ok) throw new Error("expected a resolved config");
 
-    expect(resolved.config.sandbox).toBe(true);
-    expect(resolved.config.inboxId).toBe("123456");
-    expect(resolved.config.fromName).toBe("Ivent Events");
-    expect(selectMailtrapRoute(resolved.config)).toEqual({
-      endpoint: `${MAILTRAP_SANDBOX_ENDPOINT}/api/send/123456`,
-      token: "mt-token",
-      stream: "sandbox",
-    });
+    expect(config.host).toBe("live.smtp.mailtrap.io");
+    expect(config.port).toBe(587);
+    expect(config.fromName).toBe("Ivent Events");
+    expect(isSandboxEnabled(liveEnv)).toBe(false);
   });
 
-  test("bulk is opt-in per token and sandbox always wins over it", () => {
-    const withBulk = resolveMailtrapConfig(bulkEnv);
-    if (!withBulk.ok) throw new Error("expected a resolved config");
+  test("rejects missing credentials, a malformed sender, and a bad port", () => {
+    expect(resolveMailtrapConfig({ ...sandboxEnv, MAILTRAP_SMTP_USER: " " }))
+      .toEqual({ ok: false, error: "MAILTRAP_SMTP_USER is not configured" });
 
-    expect(withBulk.config.bulkApiToken).toBe("mt-bulk-token");
-    expect(selectMailtrapRoute(withBulk.config, "bulk")).toEqual({
-      endpoint: `${MAILTRAP_BULK_ENDPOINT}/api/send`,
-      token: "mt-bulk-token",
-      stream: "bulk",
-    });
-    // Invites keep using the transactional stream even when bulk exists.
-    expect(selectMailtrapRoute(withBulk.config, "transactional")).toEqual({
-      endpoint: `${MAILTRAP_SENDING_ENDPOINT}/api/send`,
-      token: "mt-token",
-      stream: "transactional",
-    });
+    expect(resolveMailtrapConfig({ ...sandboxEnv, MAILTRAP_SMTP_PASS: "" }))
+      .toEqual({ ok: false, error: "MAILTRAP_SMTP_PASS is not configured" });
 
-    // Announcements asked for bulk but no bulk token is configured: fall back
-    // to a send that still works rather than failing the broadcast.
-    const withoutBulk = resolveMailtrapConfig(liveEnv);
-    if (!withoutBulk.ok) throw new Error("expected a resolved config");
-    expect(selectMailtrapRoute(withoutBulk.config, "bulk")).toEqual({
-      endpoint: `${MAILTRAP_SENDING_ENDPOINT}/api/send`,
-      token: "mt-token",
-      stream: "transactional",
-    });
-
-    // Mailtrap rejects bulk sends to a test inbox, so sandbox mode overrides it.
-    const sandboxWithBulk = resolveMailtrapConfig({
-      ...bulkEnv,
-      MAILTRAP_USE_SANDBOX: "true",
-      MAILTRAP_INBOX_ID: "42",
-    });
-    if (!sandboxWithBulk.ok) throw new Error("expected a resolved config");
-    expect(selectMailtrapRoute(sandboxWithBulk.config, "bulk")).toEqual({
-      endpoint: `${MAILTRAP_SANDBOX_ENDPOINT}/api/send/42`,
-      token: "mt-token",
-      stream: "sandbox",
-    });
-  });
-
-  test("rejects a missing token, a malformed sender, and a non-numeric inbox", () => {
-    expect(
-      resolveMailtrapConfig({ ...liveEnv, MAILTRAP_API_KEY: "  " })
-    ).toEqual({ ok: false, error: "MAILTRAP_API_KEY is not configured" });
+    expect(resolveMailtrapConfig({ ...sandboxEnv, MAILTRAP_FROM_EMAIL: "" }))
+      .toEqual({ ok: false, error: "MAILTRAP_FROM_EMAIL is not configured" });
 
     expect(
-      resolveMailtrapConfig({ ...liveEnv, MAILTRAP_FROM_EMAIL: "not-an-email" })
+      resolveMailtrapConfig({ ...sandboxEnv, MAILTRAP_FROM_EMAIL: "not-an-email" })
     ).toEqual({
       ok: false,
       error: "MAILTRAP_FROM_EMAIL is not a valid email address: not-an-email",
     });
 
     expect(
-      resolveMailtrapConfig({
-        ...liveEnv,
-        MAILTRAP_USE_SANDBOX: "true",
-        MAILTRAP_INBOX_ID: "inbox-one",
-      })
-    ).toEqual({ ok: false, error: "MAILTRAP_INBOX_ID must be numeric" });
+      resolveMailtrapConfig({ ...sandboxEnv, MAILTRAP_SMTP_PORT: "smtp" })
+    ).toEqual({
+      ok: false,
+      error: "MAILTRAP_SMTP_PORT is not a valid port number: smtp",
+    });
   });
 
-  test("builds the documented send payload and omits absent content", () => {
-    const resolved = resolveMailtrapConfig(liveEnv);
-    if (!resolved.ok) throw new Error("expected a resolved config");
+  test("builds the SMTP message and omits absent content", () => {
+    const config = resolvedConfig(sandboxEnv);
 
-    expect(buildMailtrapPayload(resolved.config, email)).toEqual({
-      from: { email: "no-reply@ivent.test", name: "Ivent" },
-      to: [{ email: "recipient@example.com" }],
+    expect(buildSmtpMessage(config, email)).toEqual({
+      from: { address: "no-reply@ivent.test", name: "Ivent" },
+      to: "recipient@example.com",
       subject: "You've been invited",
       html: "<p>Hello</p>",
       text: "Hello",
-      category: "invite",
     });
 
     expect(
-      buildMailtrapPayload(resolved.config, {
+      buildSmtpMessage(config, {
         to: "recipient@example.com",
         subject: "Text only",
         text: "Plain body",
       })
     ).toEqual({
-      from: { email: "no-reply@ivent.test", name: "Ivent" },
-      to: [{ email: "recipient@example.com" }],
+      from: { address: "no-reply@ivent.test", name: "Ivent" },
+      to: "recipient@example.com",
       subject: "Text only",
       text: "Plain body",
     });
 
     expect(() =>
-      buildMailtrapPayload(resolved.config, {
-        to: "recipient@example.com",
-        subject: "Empty",
-      })
+      buildSmtpMessage(config, { to: "recipient@example.com", subject: "Empty" })
     ).toThrow(/requires an html or text body/i);
   });
 
-  test("POSTs to Mailtrap with a bearer token and returns the message id", async () => {
-    const fetchMock = vi.fn(async () =>
-      jsonResponse({ success: true, message_ids: ["msg-1"] })
-    );
+  test("sends through the transport with the resolved config and returns the message id", async () => {
+    const { transport, sent } = fakeTransport("msg-1");
+    const createTransport = vi.fn(() => transport);
 
     const result = await sendMailtrapEmail(email, {
-      env: liveEnv,
-      fetchImpl: fetchMock as unknown as typeof fetch,
+      env: sandboxEnv,
+      createTransport,
     });
 
     expect(result).toEqual({ messageId: "msg-1" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toBe(`${MAILTRAP_SENDING_ENDPOINT}/api/send`);
-    expect(init.method).toBe("POST");
-    expect(init.headers).toMatchObject({
-      Authorization: "Bearer mt-token",
-      "Content-Type": "application/json",
-    });
-    expect(JSON.parse(String(init.body))).toEqual(
-      buildMailtrapPayload(resolvedLiveConfig(), email)
+    expect(createTransport).toHaveBeenCalledWith(
+      resolvedConfig(sandboxEnv),
+      expect.any(Number)
     );
+    expect(sent).toEqual([buildSmtpMessage(resolvedConfig(sandboxEnv), email)]);
+    expect(transport.close).toHaveBeenCalledTimes(1);
   });
 
-  test("announcements post to the Bulk stream with the bulk token", async () => {
-    const fetchMock = vi.fn(async () =>
-      jsonResponse({ success: true, message_ids: ["msg-bulk"] })
-    );
-
-    const result = await sendMailtrapEmail(
-      { ...email, category: "announcement", stream: "bulk" },
-      { env: bulkEnv, fetchImpl: fetchMock as unknown as typeof fetch }
-    );
-
-    expect(result).toEqual({ messageId: "msg-bulk" });
-
-    const [url, init] = fetchMock.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toBe(`${MAILTRAP_BULK_ENDPOINT}/api/send`);
-    expect(init.headers).toMatchObject({
-      Authorization: "Bearer mt-bulk-token",
-    });
-    expect(JSON.parse(String(init.body))).toMatchObject({
-      category: "announcement",
-    });
-  });
-
-  test("surfaces the provider error text instead of a generic failure", async () => {
-    const fetchMock = vi.fn(async () =>
-      jsonResponse(
-        {
-          success: false,
-          errors: ["The from address is not verified for this domain"],
-        },
-        422
-      )
-    );
+  test("surfaces the SMTP error text and still closes the transport", async () => {
+    const transport: SmtpTransport = {
+      sendMail: vi.fn(async () => {
+        throw new Error("535 Authentication failed");
+      }),
+      close: vi.fn(),
+    };
 
     await expect(
-      sendMailtrapEmail(email, {
-        env: liveEnv,
-        fetchImpl: fetchMock as unknown as typeof fetch,
-      })
-    ).rejects.toThrow(
-      /Mailtrap responded 422: The from address is not verified for this domain/
-    );
+      sendMailtrapEmail(email, { env: sandboxEnv, createTransport: () => transport })
+    ).rejects.toThrow("Mailtrap SMTP send failed: 535 Authentication failed");
+    expect(transport.close).toHaveBeenCalledTimes(1);
   });
 
-  test("fails before any request when the token is missing", async () => {
-    const fetchMock = vi.fn();
+  test("fails before opening a transport when credentials are missing", async () => {
+    const createTransport = vi.fn();
 
     await expect(
-      sendMailtrapEmail(email, {
-        env: {},
-        fetchImpl: fetchMock as unknown as typeof fetch,
-      })
-    ).rejects.toThrow("MAILTRAP_API_KEY is not configured");
-    expect(fetchMock).not.toHaveBeenCalled();
+      sendMailtrapEmail(email, { env: {}, createTransport })
+    ).rejects.toThrow("MAILTRAP_SMTP_USER is not configured");
+    expect(createTransport).not.toHaveBeenCalled();
   });
 });
-
-function resolvedLiveConfig() {
-  const resolved = resolveMailtrapConfig(liveEnv);
-  if (!resolved.ok) throw new Error("expected a resolved config");
-  return resolved.config;
-}

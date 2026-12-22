@@ -31,20 +31,23 @@ export default function SystemHealthPage() {
 
   const config = data?.config;
   const messagingTransport = config?.mailtrapSandbox
-    ? "Mailtrap Email Testing (sandbox)"
-    : config?.mailtrapBulkApiKeyPresent
-      ? "Mailtrap Email Sending (bulk stream for announcements)"
-      : "Mailtrap Email Sending (transactional stream)";
+    ? "Mailtrap SMTP (Email Testing sandbox)"
+    : "Mailtrap SMTP (live sending)";
   const configRows = [
     {
-      label: "Mailtrap API key",
-      present: config?.mailtrapApiKeyPresent ?? false,
+      label: "Mailtrap SMTP username",
+      present: config?.mailtrapSmtpUserPresent ?? false,
       hint: "Required for invite and announcement email",
+    },
+    {
+      label: "Mailtrap SMTP password",
+      present: config?.mailtrapSmtpPassPresent ?? false,
+      hint: "SMTP password or sending API token",
     },
     {
       label: "Mailtrap from address",
       present: config?.mailtrapFromAddressPresent ?? false,
-      hint: "Must sit on a domain verified in Mailtrap",
+      hint: "Live sending needs a domain verified in Mailtrap",
     },
     {
       label: "Site URL",
@@ -244,7 +247,7 @@ export default function SystemHealthPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <ul className="grid gap-2 sm:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
               {configRows.map((row) => (
                 <li key={row.label} className="rounded-lg border p-3">
                   <p className="flex items-center gap-1.5 text-sm font-medium">

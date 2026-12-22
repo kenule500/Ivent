@@ -7,7 +7,7 @@ import { sendMailtrapEmail } from "./mailtrap";
 /**
  * Shared Mailtrap transport (T5.6).
  * Every send is logged to emailEvents so system health can report failures.
- * The API token is read inside the transport and never returned to callers.
+ * SMTP credentials are read inside the transport and never returned to callers.
  *
  * Lifecycle sends (BP-001) pass `registrationId`/`idempotencyKey`: those rows are
  * claimed and settled by the lifecycle dispatch itself, so this transport does
@@ -46,9 +46,6 @@ export async function sendEmail(ctx: ActionCtx, args: SendEmailArgs) {
       subject: args.subject,
       html: args.html,
       text: args.text,
-      category: args.template,
-      // Announcements belong on the bulk stream; everything else transactional.
-      stream: args.template === "announcement" ? "bulk" : "transactional",
     });
     messageId = result.messageId;
   } catch (sendError) {

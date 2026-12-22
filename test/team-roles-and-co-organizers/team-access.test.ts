@@ -145,9 +145,11 @@ describe("Team roles and co-organizers", () => {
 
   test("AC-014 TEST-014: an email failure leaves the invitation pending and the copy link working", async () => {
     const { t, eventId } = await setup();
-    const savedToken = process.env.MAILTRAP_API_KEY;
+    const savedUser = process.env.MAILTRAP_SMTP_USER;
+    const savedPass = process.env.MAILTRAP_SMTP_PASS;
     const savedFrom = process.env.MAILTRAP_FROM_EMAIL;
-    process.env.MAILTRAP_API_KEY = "";
+    process.env.MAILTRAP_SMTP_USER = "";
+    process.env.MAILTRAP_SMTP_PASS = "";
     process.env.MAILTRAP_FROM_EMAIL = "";
 
     try {
@@ -165,8 +167,10 @@ describe("Team roles and co-organizers", () => {
       expect(preview?.status).toBe("pending");
       expect(preview?.emailMasked).not.toBe("offline@example.com");
     } finally {
-      if (savedToken === undefined) delete process.env.MAILTRAP_API_KEY;
-      else process.env.MAILTRAP_API_KEY = savedToken;
+      if (savedUser === undefined) delete process.env.MAILTRAP_SMTP_USER;
+      else process.env.MAILTRAP_SMTP_USER = savedUser;
+      if (savedPass === undefined) delete process.env.MAILTRAP_SMTP_PASS;
+      else process.env.MAILTRAP_SMTP_PASS = savedPass;
       if (savedFrom === undefined) delete process.env.MAILTRAP_FROM_EMAIL;
       else process.env.MAILTRAP_FROM_EMAIL = savedFrom;
     }

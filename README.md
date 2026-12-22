@@ -34,12 +34,12 @@ Copy the variables below into `.env.local`. All of them are server-side except t
 | `NEXT_PUBLIC_UNSPLASH_SECRET_KEY` | Unsplash cover-image search |
 | `GEMINI_API_KEY` | Google AI |
 | `CEREBRAS_API_KEY` | AI event generation (`/api/generate-event`) |
-| `MAILTRAP_API_KEY` | Transactional email (Mailtrap Email Sending token) |
-| `MAILTRAP_BULK_API_KEY` | Optional bulk-stream token; when set, announcements use the Bulk stream |
-| `MAILTRAP_FROM_EMAIL` | From address for outbound email, on a domain verified in Mailtrap |
+| `MAILTRAP_SMTP_HOST` | SMTP host; defaults to `sandbox.smtp.mailtrap.io` (Email Testing). Use `live.smtp.mailtrap.io` for real delivery |
+| `MAILTRAP_SMTP_PORT` | SMTP port; defaults to `2525` (`465` uses implicit TLS) |
+| `MAILTRAP_SMTP_USER` | SMTP username (inbox username for sandbox, `api` for live) |
+| `MAILTRAP_SMTP_PASS` | SMTP password (inbox password for sandbox, sending API token for live) |
+| `MAILTRAP_FROM_EMAIL` | From address for outbound email; live sending needs a domain verified in Mailtrap |
 | `MAILTRAP_FROM_NAME` | Sender display name (defaults to `Ivent`) |
-| `MAILTRAP_USE_SANDBOX` | `true` routes mail to a Mailtrap Email Testing inbox instead of real recipients |
-| `MAILTRAP_INBOX_ID` | Mailtrap test inbox id, required only when `MAILTRAP_USE_SANDBOX=true` |
 | `BROADCAST_SENDING_ENABLED` | Set to `true` to enable admin broadcasts |
 
 ## Scripts

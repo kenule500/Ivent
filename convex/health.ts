@@ -127,8 +127,8 @@ export const getOverview = query({
         buckets: bucketRows,
       },
       config: {
-        mailtrapApiKeyPresent: Boolean(process.env.MAILTRAP_API_KEY),
-        mailtrapBulkApiKeyPresent: Boolean(process.env.MAILTRAP_BULK_API_KEY),
+        mailtrapSmtpUserPresent: Boolean(process.env.MAILTRAP_SMTP_USER),
+        mailtrapSmtpPassPresent: Boolean(process.env.MAILTRAP_SMTP_PASS),
         mailtrapFromAddressPresent: Boolean(process.env.MAILTRAP_FROM_EMAIL),
         mailtrapSandbox: isSandboxEnabled(process.env),
         siteUrlPresent: Boolean(process.env.SITE_URL),
