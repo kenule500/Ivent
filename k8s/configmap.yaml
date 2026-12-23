@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ivent-config
+data:
+  # Public origin of the app; used for SEO metadata and email links.
+  # Replace with the URL the app is actually reachable at.
+  SITE_URL: "https://ivent.example.com"
+  NEXT_PUBLIC_CONVEX_URL: "https://adjoining-hawk-389.convex.cloud"

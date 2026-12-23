@@ -5,11 +5,13 @@ import {
   buildSmtpMessage,
   isSandboxEnabled,
   resolveMailtrapConfig,
-  sendMailtrapEmail,
   type MailtrapConfig,
   type SmtpMessage,
-  type SmtpTransport,
 } from "../../convex/mailtrap";
+import {
+  sendMailtrapEmail,
+  type SmtpTransport,
+} from "../../convex/mailtrapNode";
 
 const sandboxEnv = {
   MAILTRAP_SMTP_USER: "inbox-user",

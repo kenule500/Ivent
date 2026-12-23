@@ -46,10 +46,10 @@ export const getEventsByLocation = query({
     if (args.city) {
       events = await ctx.db
         .query("events")
-        .filter((q) => q.neq(q.field("status"), "cancelled"))
- .withIndex("by_city_startDate", (q) =>
+        .withIndex("by_city_startDate", (q) =>
           q.eq("city", args.city).gte("startDate", now)
         )
+        .filter((q) => q.neq(q.field("status"), "cancelled"))
         .order("asc")
         .take(take);
 
@@ -59,10 +59,10 @@ export const getEventsByLocation = query({
     } else if (args.state) {
       events = await ctx.db
         .query("events")
-        .filter((q) => q.neq(q.field("status"), "cancelled"))
- .withIndex("by_state_startDate", (q) =>
+        .withIndex("by_state_startDate", (q) =>
           q.eq("state", args.state).gte("startDate", now)
         )
+        .filter((q) => q.neq(q.field("status"), "cancelled"))
         .order("asc")
         .take(take);
     } else {
@@ -87,10 +87,10 @@ export const getEventsByCategory = query({
 
     const events = await ctx.db
       .query("events")
-      .filter((q) => q.neq(q.field("status"), "cancelled"))
- .withIndex("by_category_startDate", (q) =>
+      .withIndex("by_category_startDate", (q) =>
         q.eq("category", args.category).gte("startDate", now)
       )
+      .filter((q) => q.neq(q.field("status"), "cancelled"))
       .order("asc")
       .take(offset + limit);
 

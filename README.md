@@ -33,7 +33,7 @@ Copy the variables below into `.env.local`. All of them are server-side except t
 | `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY` | Unsplash cover-image search |
 | `NEXT_PUBLIC_UNSPLASH_SECRET_KEY` | Unsplash cover-image search |
 | `GEMINI_API_KEY` | Google AI |
-| `CEREBRAS_API_KEY` | AI event generation (`/api/generate-event`) |
+| `CLOD_API_KEY` | AI event generation (`/api/generate-event`, CLōD OpenAI-compatible API) |
 | `MAILTRAP_SMTP_HOST` | SMTP host; defaults to `sandbox.smtp.mailtrap.io` (Email Testing). Use `live.smtp.mailtrap.io` for real delivery |
 | `MAILTRAP_SMTP_PORT` | SMTP port; defaults to `2525` (`465` uses implicit TLS) |
 | `MAILTRAP_SMTP_USER` | SMTP username (inbox username for sandbox, `api` for live) |
@@ -196,5 +196,59 @@ npx vitest run test/admin-dashboard-update   # one feature
 
 ## Deployment
 
+### Vercel
+
 The app builds with `npm run build` and deploys to Vercel. Convex functions deploy
 separately with the Convex CLI. Set the environment variables above in both places.
+
+### Docker + Kubernetes (no Docker Desktop needed)
+
+The image is built in the cloud by GitHub Actions
+(`.github/workflows/docker.yml`) on every push to `main` and pushed to
+`ghcr.io/kenule500/ivent`. Kubernetes manifests live in `k8s/`.
+
+One-time GitHub setup (repo → Settings → Secrets and variables → Actions):
+
+| Kind | Name | Value |
+| --- | --- | --- |
+| Variable | `NEXT_PUBLIC_CONVEX_URL` | `https://adjoining-hawk-389.convex.cloud` |
+| Secret | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
+| Secret | `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY` | Unsplash access key |
+
+`NEXT_PUBLIC_*` values are inlined at build time, so they are passed as Docker
+build args — changing them requires a rebuild. After the first successful
+workflow run, make the GHCR package public (GitHub profile → Packages → ivent →
+Package settings → Change visibility) so the cluster can pull it without a
+registry secret.
+
+Deploying into a free browser sandbox such as
+[Killercoda](https://killercoda.com/playgrounds) (Kubernetes playground):
+
+```bash
+git clone https://github.com/kenule500/Ivent.git && cd Ivent
+
+# Create the secret from the template and fill in real values (never committed).
+cp k8s/secret.example.yaml k8s/secret.yaml
+vi k8s/secret.yaml   # CLERK_SECRET_KEY, CLOD_API_KEY
+
+kubectl apply -f k8s/secret.yaml
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/deployment.yaml
+kubectl apply -f k8s/service.yaml
+
+kubectl get pods -w   # wait until both replicas are Ready
+```
+
+The service is a NodePort on `30080`. In Killercoda use the "Traffic / Ports"
+panel to expose port 30080, or `curl http://localhost:30080` from the sandbox
+terminal. Set `SITE_URL` in `k8s/configmap.yaml` to the URL the app is actually
+reachable at.
+
+Notes:
+
+- Convex and Clerk stay hosted — the cluster only runs the Next.js frontend, so
+  the Convex deployment env vars (Mailtrap SMTP etc.) are unchanged.
+- Sandbox sessions are ephemeral: everything disappears when the session ends;
+  re-apply the manifests in a new session.
+- On a cloud cluster, switch `k8s/service.yaml` to `type: LoadBalancer` or put
+  an Ingress in front instead of the NodePort.

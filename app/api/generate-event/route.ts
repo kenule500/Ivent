@@ -1,10 +1,13 @@
-import { Cerebras } from "@cerebras/cerebras_cloud_sdk";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
 const MAX_PROMPT_LENGTH = 500;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+
+const CLOD_API_URL = "https://api.clod.io/v1/chat/completions";
+const CLOD_MODEL = "clod/gpt-oss-20b";
+const REQUEST_TIMEOUT_MS = 30_000;
 
 // Per-process token bucket. Serverless instances each hold their own window,
 // so this bounds a single instance rather than the whole deployment.
@@ -26,8 +29,7 @@ function consumeGenerationQuota(userId: string) {
   return true;
 }
 
-// 1. Define a strict, linter-approved interface for the Cerebras response shape
-interface CerebrasCompletion {
+interface ClodCompletion {
   choices: Array<{
     message: {
       content: string | null;
@@ -35,18 +37,60 @@ interface CerebrasCompletion {
   }>;
 }
 
-// Initialize the official Cerebras client (lazy load to avoid build errors)
-let client: Cerebras | null = null;
-
-function getClient(): Cerebras {
-  const apiKey = process.env.CEREBRAS_API_KEY;
+async function generateEventDetails(systemPrompt: string): Promise<string> {
+  const apiKey = process.env.CLOD_API_KEY;
   if (!apiKey) {
-    throw new Error("Missing CEREBRAS_API_KEY environment variable");
+    throw new Error("Missing CLOD_API_KEY environment variable");
   }
-  if (!client) {
-    client = new Cerebras({ apiKey });
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  let response: Response;
+  try {
+    response = await fetch(CLOD_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: CLOD_MODEL,
+        messages: [{ role: "user", content: systemPrompt }],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    const message = controller.signal.aborted
+      ? `CLōD request timed out after ${REQUEST_TIMEOUT_MS}ms`
+      : `CLōD request failed: ${
+          error instanceof Error ? error.message : "unknown network error"
+        }`;
+    throw new Error(message);
+  } finally {
+    clearTimeout(timer);
   }
-  return client;
+
+  const body = await response.text();
+  if (!response.ok) {
+    let detail = body.trim().slice(0, 500) || "empty response body";
+    try {
+      const parsed = JSON.parse(body) as { error?: { message?: string } };
+      if (parsed.error?.message) detail = parsed.error.message;
+    } catch {
+      // Not JSON: keep the raw body excerpt.
+    }
+    throw new Error(`CLōD responded ${response.status}: ${detail}`);
+  }
+
+  const text = (JSON.parse(body) as ClodCompletion).choices?.[0]?.message
+    ?.content;
+  if (!text) {
+    throw new Error("Empty response returned from CLōD.");
+  }
+  return text;
 }
 
 export async function POST(req: NextRequest) {
@@ -117,36 +161,15 @@ export async function POST(req: NextRequest) {
     - suggestedTicketType should be either "free" or "paid".
     `;
 
-    // Define parameters cleanly
-    const params: Cerebras.Chat.ChatCompletionCreateParams = {
-      model: "gemma-4-31b", // Fast, accurate engine model
-      messages: [
-        {
-          role: "user",
-          content: systemPrompt,
-        },
-      ],
-      response_format: { type: "json_object" }, // Guarantees JSON structured output
-      temperature: 0.7,
-    };
+    const text = await generateEventDetails(systemPrompt);
 
-    // Make the ultra-fast completion call
-    const response = await getClient().chat.completions.create(params);
-
-    // 2. Safe Double-Casting to bypass both "unknown" and "no-explicit-any" ESLint checks
-    const text = (response as unknown as CerebrasCompletion).choices?.[0]?.message?.content;
-
-    if (!text) {
-      throw new Error("Empty response returned from Cerebras.");
-    }
-
-    // Since we forced response_format: "json_object", we can parse safely
+    // response_format: "json_object" guarantees structured output
     const eventData = JSON.parse(text.trim());
 
     return NextResponse.json(eventData);
   } catch (error) {
-    console.error("Error generating event with Cerebras:", error);
-    
+    console.error("Error generating event with CLōD:", error);
+
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred";
 
     return NextResponse.json(

@@ -2,7 +2,7 @@
 
 import { internal } from "./_generated/api";
 import type { ActionCtx } from "./_generated/server";
-import { sendMailtrapEmail } from "./mailtrap";
+import { sendMailtrapEmail } from "./mailtrapNode";
 
 /**
  * Shared Mailtrap transport (T5.6).

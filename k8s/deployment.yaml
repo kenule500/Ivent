@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ivent
+  labels:
+    app: ivent
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ivent
+  template:
+    metadata:
+      labels:
+        app: ivent
+    spec:
+      containers:
+        - name: ivent
+          image: ghcr.io/kenule500/ivent:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: ivent-config
+            - secretRef:
+                name: ivent-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20

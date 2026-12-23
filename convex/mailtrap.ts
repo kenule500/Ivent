@@ -1,5 +1,8 @@
 /**
- * Mailtrap transport over SMTP (nodemailer).
+ * Mailtrap SMTP configuration and message building (runtime-agnostic).
+ *
+ * The actual nodemailer send lives in mailtrapNode.ts ("use node"); this file
+ * stays importable from the default runtime (e.g. health.ts).
  *
  * Sandbox vs. live is decided by the SMTP credentials, not a mode flag:
  *   - Email Testing: sandbox.smtp.mailtrap.io with the inbox SMTP user/pass
@@ -17,8 +20,6 @@
  *                         domain verified in Mailtrap)
  *   MAILTRAP_FROM_NAME  - sender display name (defaults to "Ivent")
  */
-
-import nodemailer from "nodemailer";
 
 export const MAILTRAP_SANDBOX_HOST = "sandbox.smtp.mailtrap.io";
 export const MAILTRAP_DEFAULT_PORT = 2525;
@@ -55,18 +56,6 @@ export interface SmtpMessage {
   subject: string;
   html?: string;
   text?: string;
-}
-
-/** Minimal transport surface so tests can inject a fake. */
-export interface SmtpTransport {
-  sendMail(message: SmtpMessage): Promise<{ messageId?: string }>;
-  close(): void;
-}
-
-export interface SendMailtrapOptions {
-  env?: MailtrapEnv;
-  timeoutMs?: number;
-  createTransport?: (config: MailtrapConfig, timeoutMs: number) => SmtpTransport;
 }
 
 function readEnv(env: MailtrapEnv, key: string): string {
@@ -147,48 +136,4 @@ export function buildSmtpMessage(
     ...(email.html ? { html: email.html } : {}),
     ...(email.text ? { text: email.text } : {}),
   };
-}
-
-function defaultCreateTransport(
-  config: MailtrapConfig,
-  timeoutMs: number
-): SmtpTransport {
-  return nodemailer.createTransport({
-    host: config.host,
-    port: config.port,
-    secure: config.port === 465,
-    auth: { user: config.user, pass: config.pass },
-    connectionTimeout: timeoutMs,
-    greetingTimeout: timeoutMs,
-    socketTimeout: timeoutMs,
-  });
-}
-
-/**
- * Send one email through Mailtrap SMTP and return its message id.
- * Throws an Error whose message is safe to persist in the email log.
- */
-export async function sendMailtrapEmail(
-  email: OutboundEmail,
-  options: SendMailtrapOptions = {}
-): Promise<{ messageId: string | null }> {
-  const resolved = resolveMailtrapConfig(options.env ?? process.env);
-  if (!resolved.ok) throw new Error(resolved.error);
-
-  const config = resolved.config;
-  const message = buildSmtpMessage(config, email);
-  const timeoutMs = options.timeoutMs ?? MAILTRAP_SEND_TIMEOUT_MS;
-  const createTransport = options.createTransport ?? defaultCreateTransport;
-
-  const transport = createTransport(config, timeoutMs);
-  try {
-    const info = await transport.sendMail(message);
-    return { messageId: info.messageId ?? null };
-  } catch (error) {
-    const detail =
-      error instanceof Error ? error.message : "unknown SMTP error";
-    throw new Error(`Mailtrap SMTP send failed: ${detail}`);
-  } finally {
-    transport.close();
-  }
 }

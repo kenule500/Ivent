@@ -1,0 +1,14 @@
+# NodePort works in bare sandboxes (Killercoda) without a cloud load balancer.
+# On a cloud cluster, switch type to LoadBalancer or put an Ingress in front.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ivent
+spec:
+  type: NodePort
+  selector:
+    app: ivent
+  ports:
+    - port: 80
+      targetPort: 3000
+      nodePort: 30080

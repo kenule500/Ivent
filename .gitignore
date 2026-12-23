@@ -51,3 +51,6 @@ pm run lighthouse\; keep only the analysed report.
 # Lighthouse CI default output directory (raw traces, regenerated).
 .lighthouseci/
 
+# Filled-in Kubernetes secret (use k8s/secret.example.yaml as the template).
+k8s/secret.yaml
+

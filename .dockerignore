@@ -28,3 +28,13 @@ dist
 # Docker files (optional, but keeps context clean)
 Dockerfile
 .dockerignore
+
+# Not needed inside the image
+.github
+k8s
+test
+coverage
+.sdrive
+.lighthouseci
+*.tsbuildinfo
+README.md
