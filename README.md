@@ -9,6 +9,7 @@ and Clerk for authentication.
 ## Getting started
 
 ```bash
+cp .env.example .env.local   # then fill in your keys (see Environment below)
 npm install
 npm run dev
 ```
@@ -17,22 +18,30 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Environment
 
-Copy the variables below into `.env.local`. All of them are server-side except the
-`NEXT_PUBLIC_*` ones, which are exposed to the browser by design.
+[`.env.example`](.env.example) is the template — it lists every variable with
+comments and is split into two sections:
+
+1. **Next.js variables** → copy into `.env.local` (used by `npm run dev`,
+   `npm run build` and the Docker image).
+2. **Convex deployment variables** (Mailtrap SMTP, Clerk JWT issuer, …) → set
+   these on the Convex deployment itself, not in `.env.local`:
+   `npx convex env set MAILTRAP_SMTP_USER your_user` etc., or use the Convex
+   dashboard → Settings → Environment Variables.
+
+All variables are server-side except the `NEXT_PUBLIC_*` ones, which are
+exposed to the browser by design.
 
 | Variable | Purpose |
 |----------|---------|
 | `CONVEX_DEPLOYMENT` | Convex deployment identifier |
 | `NEXT_PUBLIC_CONVEX_URL` | Convex client URL |
-| `NEXT_PUBLIC_CONVEX_SITE_URL` | Convex HTTP site URL |
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Clerk publishable key |
 | `CLERK_SECRET_KEY` | Clerk secret key (server only) |
-| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in route |
-| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Sign-up route |
+| `NEXT_PUBLIC_CLERK_SIGN_IN_URL` | Sign-in route (`/signin`) |
+| `NEXT_PUBLIC_CLERK_SIGN_UP_URL` | Sign-up route (`/signup`) |
 | `CLERK_JWT_ISSUER_DOMAIN` | Clerk JWT issuer, validated by Convex |
+| `SITE_URL` | Public origin of the app; used for SEO metadata and email links |
 | `NEXT_PUBLIC_UNSPLASH_ACCESS_KEY` | Unsplash cover-image search |
-| `NEXT_PUBLIC_UNSPLASH_SECRET_KEY` | Unsplash cover-image search |
-| `GEMINI_API_KEY` | Google AI |
 | `CLOD_API_KEY` | AI event generation (`/api/generate-event`, CLōD OpenAI-compatible API) |
 | `MAILTRAP_SMTP_HOST` | SMTP host; defaults to `sandbox.smtp.mailtrap.io` (Email Testing). Use `live.smtp.mailtrap.io` for real delivery |
 | `MAILTRAP_SMTP_PORT` | SMTP port; defaults to `2525` (`465` uses implicit TLS) |
@@ -201,13 +210,49 @@ npx vitest run test/admin-dashboard-update   # one feature
 The app builds with `npm run build` and deploys to Vercel. Convex functions deploy
 separately with the Convex CLI. Set the environment variables above in both places.
 
+### Running locally with Docker (optional)
+
+If you do have Docker installed locally, you can build and run the image
+yourself. Values come from your `.env.local` (created from
+[`.env.example`](.env.example) — see [Environment](#environment)).
+`NEXT_PUBLIC_*` values are baked in at build time, so they are passed as build
+args; server-only secrets are passed at run time.
+
+In Git Bash / Linux / macOS:
+
+```bash
+# Load .env.local into the shell
+set -a; source .env.local; set +a
+
+docker build -t ivent-app:latest \
+  --build-arg NEXT_PUBLIC_CONVEX_URL="$NEXT_PUBLIC_CONVEX_URL" \
+  --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" \
+  --build-arg NEXT_PUBLIC_UNSPLASH_ACCESS_KEY="$NEXT_PUBLIC_UNSPLASH_ACCESS_KEY" \
+  .
+
+docker run --rm -p 3000:3000 --env-file .env.local ivent-app:latest
+```
+
+`--env-file .env.local` supplies the runtime secrets (`CLERK_SECRET_KEY`,
+`CLOD_API_KEY`, `SITE_URL`, …). In PowerShell, replace the `source` step by
+reading the file and setting the variables manually, or pass literal values to
+`--build-arg`.
+
+Then open http://localhost:3000. Without the build args the app still starts,
+but sign-in and Convex data will not work.
+
+Troubleshooting: if `npm ci` fails inside the build because `package.json` and
+`package-lock.json` are out of sync, run `npm install` locally to regenerate the
+lock file, commit it, and rebuild.
+
 ### Docker + Kubernetes (no Docker Desktop needed)
 
 The image is built in the cloud by GitHub Actions
 (`.github/workflows/docker.yml`) on every push to `main` and pushed to
 `ghcr.io/kenule500/ivent`. Kubernetes manifests live in `k8s/`.
 
-One-time GitHub setup (repo → Settings → Secrets and variables → Actions):
+One-time GitHub setup (repo → Settings → Secrets and variables → Actions).
+Use the same values as in your `.env.local`:
 
 | Kind | Name | Value |
 | --- | --- | --- |
@@ -228,6 +273,7 @@ Deploying into a free browser sandbox such as
 git clone https://github.com/kenule500/Ivent.git && cd Ivent
 
 # Create the secret from the template and fill in real values (never committed).
+# Use CLERK_SECRET_KEY and CLOD_API_KEY from your .env.local.
 cp k8s/secret.example.yaml k8s/secret.yaml
 vi k8s/secret.yaml   # CLERK_SECRET_KEY, CLOD_API_KEY
 
@@ -243,6 +289,21 @@ The service is a NodePort on `30080`. In Killercoda use the "Traffic / Ports"
 panel to expose port 30080, or `curl http://localhost:30080` from the sandbox
 terminal. Set `SITE_URL` in `k8s/configmap.yaml` to the URL the app is actually
 reachable at.
+
+Useful `kubectl` commands once deployed:
+
+```bash
+kubectl get pods,svc                  # overview of pods and the service
+kubectl logs -l app=ivent --tail=50   # app logs from both replicas
+kubectl port-forward svc/ivent 8080:80  # then open http://localhost:8080
+kubectl rollout restart deployment/ivent  # re-pull :latest after a new CI build
+kubectl scale deployment/ivent --replicas=3
+kubectl delete -f k8s/                # tear everything down
+```
+
+After changing `k8s/configmap.yaml` or `k8s/secret.yaml`, re-apply the file and
+run `kubectl rollout restart deployment/ivent` — pods only pick up new values
+on restart.
 
 Notes:
 
