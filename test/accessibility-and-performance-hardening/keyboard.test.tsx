@@ -122,9 +122,12 @@ describe("AC-002: dialogs take and return focus", () => {
     const dialog = await screen.findByRole("dialog");
 
     // The accessible name comes from DialogTitle, and focus lands inside the
-    // popup rather than staying on the page behind it.
+    // popup rather than staying on the page behind it. Focus is moved in an
+    // effect after the popup mounts, so wait for it like the sibling test.
     expect(dialog).toHaveAccessibleName(/register for event/i);
-    expect(dialog.contains(document.activeElement)).toBe(true);
+    await waitFor(() => {
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    });
   });
 });
 

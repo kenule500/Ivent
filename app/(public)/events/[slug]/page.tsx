@@ -419,7 +419,7 @@ export default function EventDetailPage() {
                 ) : isOrganizer ? (
                   <Button
                     className="w-full"
-                    onClick={() => router.push(`/events/${event.slug}/manage`)}
+                    onClick={() => router.push(`/my-events/${event._id}`)}
                   >
                     Manage Event
                   </Button>

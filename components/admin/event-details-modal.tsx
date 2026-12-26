@@ -50,7 +50,7 @@ export function EventDetailsModal({ isOpen, onClose, event, onDelete }: EventDet
 
   const handleCopyLink = async () => {
     try {
-      const url = `${window.location.origin}/events/${event._id}`;
+      const url = `${window.location.origin}/events/${event.slug}`;
       await navigator.clipboard.writeText(url);
       setCopied(true);
       toast.success("Event link copied!");
